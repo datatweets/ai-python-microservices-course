@@ -132,12 +132,13 @@ def apply_guardrails(result: dict[str, Any], pipeline: DiagnosisPipeline) -> Che
         warnings.append("embedding: question not in the shipped query cache; used local vectors")
 
     retrieved_ids = {doc.metadata["chunk_id"] for doc in evidence.kept}
+    no_warnings: list[str] = []  # typed, so mypy knows what call_guardrail returns
     answer, found = guardrails.call_guardrail(
         "enforce_citations",
         guardrails.enforce_citations,
         answer,
         retrieved_ids,
-        default=(answer, []),
+        default=(answer, no_warnings),
         warnings=warnings,
     )
     warnings += found
@@ -146,7 +147,7 @@ def apply_guardrails(result: dict[str, Any], pipeline: DiagnosisPipeline) -> Che
         guardrails.check_unsupported_claims,
         answer,
         evidence.kept,
-        default=(answer, []),
+        default=(answer, no_warnings),
         warnings=warnings,
     )
     warnings += found

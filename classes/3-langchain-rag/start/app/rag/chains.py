@@ -32,8 +32,11 @@ def build_summary_chain(llm: BaseChatModel) -> Runnable[dict[str, Any], str]:
     )
 
 
-def build_triage_chain(llm: BaseChatModel) -> Runnable[dict[str, Any], TriageHint]:
-    """A chain that turns {"model": ..., "symptoms": ...} into a TriageHint object."""
+def build_triage_chain(llm: BaseChatModel) -> Runnable[dict[str, Any], Any]:
+    """A chain that turns {"model": ..., "symptoms": ...} into a TriageHint object.
+
+    The return type says Any because with_structured_output is typed as "dict or BaseModel";
+    at runtime it gives back a TriageHint (the tests check that)."""
     # TODO(lab3.1): Pipe TRIAGE_PROMPT into the structured model.
     # Shape: prompt -> structured model (two steps). llm.with_structured_output(SomeModel)
     # is a Runnable that sends SomeModel's JSON schema to the model and parses the reply into

@@ -94,7 +94,7 @@ def screen_documents(docs: list[Document]) -> Evidence:
     """Quarantine chunks with hidden instructions; drop sections a newer manual replaced."""
     evidence = Evidence(kept=[])
     for doc in docs:
-        found = guardrails.call_guardrail(
+        found: list[str] = guardrails.call_guardrail(
             "flag_injection",
             guardrails.flag_injection,
             doc.page_content,

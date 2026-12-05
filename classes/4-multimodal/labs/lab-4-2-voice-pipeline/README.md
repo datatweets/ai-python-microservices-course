@@ -148,7 +148,7 @@ Four rules:
 
 <details><summary>Hint</summary>
 
-Set defaults first, so every path has values: `answer, cache = None, "bypass"` and `audio_base64 = None`. `DiagnosisRequest(inspection_id=inspection_id, model=model, question=question)`: Pydantic accepts the Python field names. `base64.b64encode(wav).decode("ascii")` makes the string for `audioBase64`. Build the reply with `VoiceAnswer(transcript=..., answer=..., cache=..., audio_base64=...)` and send it with the given `send_message(websocket, reply)`.
+Set typed defaults first, so every path has values: `answer: DiagnosisResponse | None = None`, `cache: CacheStatus = "bypass"` and `audio_base64 = None`. The type on `cache` tells mypy it can only be one of the four `X-Cache` values. `DiagnosisRequest(inspection_id=inspection_id, model=model, question=question)`: Pydantic accepts the Python field names. `base64.b64encode(wav).decode("ascii")` makes the string for `audioBase64`. Build the reply with `VoiceAnswer(transcript=..., answer=..., cache=..., audio_base64=...)` and send it with the given `send_message(websocket, reply)`.
 </details>
 
 Check:

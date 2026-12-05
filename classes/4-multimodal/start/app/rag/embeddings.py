@@ -46,7 +46,7 @@ def build_gemini_embeddings(
         model=settings.embedding_model,
         task_type=task_type,  # RETRIEVAL_DOCUMENT for chunks, RETRIEVAL_QUERY for questions
         output_dimensionality=settings.embedding_dim,
-        google_api_key=settings.google_api_key,
+        api_key=settings.google_api_key,
         vertexai=settings.google_use_vertex,
         project=settings.google_cloud_project,
         location=settings.google_cloud_location,
