@@ -48,7 +48,7 @@ from typing import Annotated, Any, Literal
 import numpy as np
 import redis
 from fastapi import Depends
-from redis.commands.search.field import TagField, VectorField
+from redis.commands.search.field import Field, TagField, VectorField
 from redis.commands.search.index_definition import IndexDefinition, IndexType
 from redis.commands.search.query import Query  # noqa: F401 (used in a TODO)
 from starlette.requests import HTTPConnection
@@ -110,7 +110,7 @@ def ensure_index(client: redis.Redis, dim: int = 768) -> None:
         return
     except redis.ResponseError:
         pass  # "Unknown index name": create it
-    schema = (
+    schema: list[Field] = [
         TagField("tenant"),
         TagField("version"),
         TagField("model"),
@@ -119,7 +119,7 @@ def ensure_index(client: redis.Redis, dim: int = 768) -> None:
         VectorField(
             "embedding", "HNSW", {"TYPE": "FLOAT32", "DIM": dim, "DISTANCE_METRIC": "COSINE"}
         ),
-    )
+    ]
     definition = IndexDefinition(prefix=[f"{KEY_PREFIX}:"], index_type=IndexType.HASH)
     try:
         client.ft(INDEX_NAME).create_index(schema, definition=definition)

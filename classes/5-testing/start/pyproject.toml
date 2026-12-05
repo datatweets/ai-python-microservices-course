@@ -102,3 +102,10 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 [tool.mypy]
 python_version = "3.12"
 ignore_missing_imports = true
+
+# Starlette types every exception handler as taking any Exception. Ours take a specific
+# subclass (AppError, RequestValidationError), which is correct at runtime, so mypy's
+# strict check on add_exception_handler is relaxed for that one module.
+[[tool.mypy.overrides]]
+module = "app.errors"
+disable_error_code = ["arg-type"]

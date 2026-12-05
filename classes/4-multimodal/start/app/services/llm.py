@@ -15,7 +15,7 @@ ourselves, visibly, so a slow or rate-limited API can't hang the class for minut
 from __future__ import annotations
 
 import time
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from operator import itemgetter
 from pathlib import Path
 from typing import Annotated, Any
@@ -59,7 +59,7 @@ def estimate_tokens(text: str) -> int:
 
 def usage_of(message: AIMessage | None, settings: Settings) -> Usage:
     """Tokens from a model reply's `usage_metadata`, and their price on live Gemini."""
-    meta = (message.usage_metadata if message is not None else None) or {}
+    meta: Mapping[str, Any] = (message.usage_metadata if message is not None else None) or {}
     input_tokens = int(meta.get("input_tokens", 0))
     output_tokens = int(meta.get("output_tokens", 0))
     return Usage(

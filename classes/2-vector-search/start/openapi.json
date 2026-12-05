@@ -34,7 +34,7 @@
           "health"
         ],
         "summary": "Ready",
-        "description": "Readiness: 200 if the ACL answers (http mode), 503 \"degraded\" if it doesn't.",
+        "description": "Readiness: 200 if the ACL (http mode) and the database answer, else 503 \"degraded\".",
         "operationId": "ready",
         "responses": {
           "200": {

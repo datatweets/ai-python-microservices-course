@@ -38,10 +38,18 @@ from app.errors import AppError, BadAudioError, KnowledgeStoreUnavailableError
 from app.logging import get_logger
 from app.middleware import bind_websocket_correlation_id
 from app.models.common import CamelModel
-from app.models.diagnosis import DiagnosisRequest  # noqa: F401 (used in a TODO)
+from app.models.diagnosis import (  # noqa: F401 (used in a TODO)
+    DiagnosisRequest,
+    DiagnosisResponse,
+)
 from app.models.inspection import EquipmentModel
 from app.models.media import AudioAck, AudioError
-from app.models.multimodal import Transcript, VoiceAnswer, VoiceError  # noqa: F401
+from app.models.multimodal import (  # noqa: F401
+    CacheStatus,
+    Transcript,
+    VoiceAnswer,
+    VoiceError,
+)
 from app.services.cache import CacheOutcome, cached_diagnose, get_tenant
 from app.services.media import AudioBuffer
 from app.services.multimodal import (
