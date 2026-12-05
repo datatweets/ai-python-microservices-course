@@ -1,0 +1,87 @@
+{
+  "about": "Synthetic rack photos drawn by data/scripts/make_rack_images.py. expected = the ground truth for Class 4 evaluation and Class 5 tests.",
+  "size": [
+    1024,
+    768
+  ],
+  "images": [
+    {
+      "file": "rack-01-rx200-ok.png",
+      "sha256": "0128374fade1169ee10b0fd76a6f0d159713914d8a0e98673b5fe22bba90a2b2",
+      "model": "RX-200",
+      "site": "SITE-0042",
+      "expected": {
+        "verdict": "ok",
+        "findings": []
+      }
+    },
+    {
+      "file": "rack-02-px50-ok.png",
+      "sha256": "aab2b544c74425ab729637c728c310041df6a4f3edf0800291d03c86ca5ab85b",
+      "model": "PX-50",
+      "site": "SITE-0017",
+      "expected": {
+        "verdict": "ok",
+        "findings": []
+      }
+    },
+    {
+      "file": "rack-03-rx200-txrx-swapped.png",
+      "sha256": "ad0fec6c85d27e20425a814fe89ab835d8b2f118ff043ec9d0ed39c04693749e",
+      "model": "RX-200",
+      "site": "SITE-0042",
+      "expected": {
+        "verdict": "miswired",
+        "findings": [
+          {
+            "component": "TX/RX jumpers",
+            "issue": "TX OUT is cabled to the duplexer RX OUT and RX IN to TX IN (swapped)",
+            "severity": "high"
+          }
+        ]
+      }
+    },
+    {
+      "file": "rack-04-px50-fan-unplugged.png",
+      "sha256": "fbba30e79b732b8c17d76849b1ced6d7ef3b3e0dbe6020ebbb80fd7e8e7c60e1",
+      "model": "PX-50",
+      "site": "SITE-0017",
+      "expected": {
+        "verdict": "miswired",
+        "findings": [
+          {
+            "component": "fan connector J7",
+            "issue": "the fan lead is hanging loose; J7 is empty",
+            "severity": "high"
+          }
+        ]
+      }
+    },
+    {
+      "file": "rack-05-rx200-no-ground.png",
+      "sha256": "700f871cd6370ccce8336ec011af7bacd1c70498ae402605f865ca90536b00e0",
+      "model": "RX-200",
+      "site": "SITE-0063",
+      "expected": {
+        "verdict": "miswired",
+        "findings": [
+          {
+            "component": "ground strap",
+            "issue": "no strap between the chassis GND stud and the rack ground bar",
+            "severity": "medium"
+          }
+        ]
+      }
+    },
+    {
+      "file": "rack-06-px50-blurry.png",
+      "sha256": "34c86d53f3fff098cc5ddbc1d143c7ccf6065fe83ed6333b852e13f1f7ddc6ab",
+      "model": "PX-50",
+      "site": "SITE-0081",
+      "expected": {
+        "verdict": "cannot_tell",
+        "findings": []
+      }
+    }
+  ]
+}

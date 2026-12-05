@@ -1,0 +1,45 @@
+{
+  "name": "AI-Enabled Python Microservices",
+  // Built from .devcontainer/Dockerfile (Microsoft's Python 3.12 image + one apt fix).
+  "build": { "dockerfile": "Dockerfile" },
+  "features": {
+    // Use the host's Docker from inside the container (for docker compose and Testcontainers).
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+  },
+  // Lets the container reach services published on the host (mock ACL, Postgres, Redis).
+  "runArgs": ["--add-host=host.docker.internal:host-gateway"],
+  "remoteEnv": {
+    "FIELDASSIST_ACL_BASE_URL": "http://host.docker.internal:8080",
+    "FIELDASSIST_DATABASE_URL": "postgresql://course:course@host.docker.internal:5432/knowledge",
+    "FIELDASSIST_REDIS_URL": "redis://host.docker.internal:6379/0",
+    "TESTCONTAINERS_HOST_OVERRIDE": "host.docker.internal",
+    // This repo's path on your laptop. The laptop's Docker makes the bind mounts, so
+    // `make e2e-up` (Class 5) mounts data/ from there, not from /workspaces/...
+    "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}"
+  },
+  "forwardPorts": [8000, 8080],
+  "portsAttributes": {
+    "8000": { "label": "Python API (make run)" },
+    "8080": { "label": "Mock C# ACL" }
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff",
+        "ms-azuretools.vscode-docker",
+        "bierner.markdown-preview-github-styles"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/classes/1-fastapi-pydantic/start/.venv/bin/python",
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff",
+          "editor.formatOnSave": true
+        },
+        "python.testing.pytestEnabled": true
+      }
+    }
+  }
+}

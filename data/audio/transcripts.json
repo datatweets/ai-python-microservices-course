@@ -1,0 +1,114 @@
+{
+  "about": "Technician voice questions (16 kHz mono PCM16 WAV) made by data/scripts/make_audio.sh. spoken = the words the macOS voice said. recorded = the real Gemini speech-to-text answer (trainer, make record-multimodal), replayed offline and looked up by pcmSha256 (sha256 of the PCM samples, no header).",
+  "sampleRate": 16000,
+  "clips": [
+    {
+      "id": "q01-fan-alarm",
+      "file": "q01-fan-alarm.wav",
+      "model": "RX-200",
+      "kind": "answerable",
+      "spoken": "The cooling fan on the amplifier stopped, and the fan light is blinking red. What should I check first?",
+      "durationSeconds": 5.96,
+      "pcmSha256": "b10220d99ddd2e18d26b81e145bc59a1c47fd633d0b20432aa3b2f63dd4c46ac",
+      "recorded": {
+        "model": "gemini-3.5-flash-lite",
+        "transcript": "The cooling fan on the amplifier stopped and the fan light is blinking red. What should I check first?",
+        "usage": {
+          "input_tokens": 211,
+          "output_tokens": 21
+        },
+        "recordedAt": "2026-11-28T04:07:20+00:00"
+      }
+    },
+    {
+      "id": "q02-gps-holdover",
+      "file": "q02-gps-holdover.wav",
+      "model": "RX-300",
+      "kind": "answerable",
+      "spoken": "The RX-300 lost its GPS reference. How long will it keep transmitting on its own?",
+      "durationSeconds": 6.15,
+      "pcmSha256": "bf8ae631bdb221b77093411d48425cd6668c946209524efa69b2053e66fed7fd",
+      "recorded": {
+        "model": "gemini-3.5-flash-lite",
+        "transcript": "The RX-300 lost its GPS reference. How long will it keep transmitting on its own?",
+        "usage": {
+          "input_tokens": 216,
+          "output_tokens": 21
+        },
+        "recordedAt": "2026-11-28T04:07:29+00:00"
+      }
+    },
+    {
+      "id": "q03-hot-module",
+      "file": "q03-hot-module.wav",
+      "model": "PX-50",
+      "kind": "answerable",
+      "spoken": "The amplifier shelf is running hot, and only one module is affected. What should I do?",
+      "durationSeconds": 5.25,
+      "pcmSha256": "a3a571a0357a596de270a4f37936149bc0a5ae2aa9ecfac8764801ca17395709",
+      "recorded": {
+        "model": "gemini-3.5-flash-lite",
+        "transcript": "The amplifier shelf is running hot and only one module is affected. What should I do?",
+        "usage": {
+          "input_tokens": 194,
+          "output_tokens": 18
+        },
+        "recordedAt": "2026-11-28T04:07:37+00:00"
+      }
+    },
+    {
+      "id": "q04-fan-torque",
+      "file": "q04-fan-torque.wav",
+      "model": "RX-200",
+      "kind": "answerable",
+      "spoken": "What torque should I use on the fan mounting screws when I replace the PA fan?",
+      "durationSeconds": 5.1,
+      "pcmSha256": "7d30f8947971f7a4ad4073f982a992d9c7a2e7754eb77743555103892f678b4e",
+      "recorded": {
+        "model": "gemini-3.5-flash-lite",
+        "transcript": "What torque should I use on the fan mounting screws when I replace the PA fan?",
+        "usage": {
+          "input_tokens": 190,
+          "output_tokens": 17
+        },
+        "recordedAt": "2026-11-28T04:07:46+00:00"
+      }
+    },
+    {
+      "id": "q05-storm-noisy",
+      "file": "q05-storm-noisy.wav",
+      "model": "RX-200",
+      "kind": "noisy",
+      "spoken": "Coverage dropped after a lightning storm, and the TX light is amber. What could cause it?",
+      "durationSeconds": 5.18,
+      "pcmSha256": "3e2c7ecd2e9e2f605667bad00b47ac02243a40b3c61e433d79704410bf82fe83",
+      "recorded": {
+        "model": "gemini-3.5-flash-lite",
+        "transcript": "Coverage dropped after a lightning storm and the TX-Lite is amber. What could cause it?",
+        "usage": {
+          "input_tokens": 192,
+          "output_tokens": 19
+        },
+        "recordedAt": "2026-11-28T04:07:54+00:00"
+      }
+    },
+    {
+      "id": "q06-warranty-out-of-scope",
+      "file": "q06-warranty-out-of-scope.wav",
+      "model": "RX-300",
+      "kind": "out_of_scope",
+      "spoken": "What is the warranty period on an RX-300?",
+      "durationSeconds": 3.41,
+      "pcmSha256": "62bf7a4e64860e8f39c65854ef6dd9cae7bda5466aad97de4c0c99b43a32caef",
+      "recorded": {
+        "model": "gemini-3.5-flash-lite",
+        "transcript": "What is the warranty period on an RX-300?",
+        "usage": {
+          "input_tokens": 148,
+          "output_tokens": 13
+        },
+        "recordedAt": "2026-11-28T04:08:03+00:00"
+      }
+    }
+  ]
+}

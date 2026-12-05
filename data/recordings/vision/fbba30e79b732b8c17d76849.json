@@ -1,0 +1,14 @@
+{
+  "key": "fbba30e79b732b8c17d76849",
+  "model": "gemini-3.5-flash-lite",
+  "file": "rack-04-px50-fan-unplugged.png",
+  "sha256": "fbba30e79b732b8c17d76849b1ced6d7ef3b3e0dbe6020ebbb80fd7e8e7c60e1",
+  "recordedAt": "2026-11-28T04:06:38+00:00",
+  "response": {
+    "content": "{\n  \"verdict\": \"miswired\",\n  \"findings\": [\n    {\n      \"component\": \"J7 FAN\",\n      \"issue\": \"The fan tray lead plug is lying outside the J7 FAN socket, leaving the socket pins exposed.\",\n      \"severity\": \"high\"\n    }\n  ],\n  \"confidence\": 0.99\n}",
+    "usage": {
+      "input_tokens": 818,
+      "output_tokens": 82
+    }
+  }
+}

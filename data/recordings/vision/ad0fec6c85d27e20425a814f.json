@@ -1,0 +1,14 @@
+{
+  "key": "ad0fec6c85d27e20425a814f",
+  "model": "gemini-3.5-flash-lite",
+  "file": "rack-03-rx200-txrx-swapped.png",
+  "sha256": "ad0fec6c85d27e20425a814fe89ab835d8b2f118ff043ec9d0ed39c04693749e",
+  "recordedAt": "2026-11-28T04:06:22+00:00",
+  "response": {
+    "content": "{\n  \"verdict\": \"ok\",\n  \"findings\": [],\n  \"confidence\": 1\n}",
+    "usage": {
+      "input_tokens": 818,
+      "output_tokens": 25
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "siteId": "SITE-9999",
+  "technicianId": "TECH-0007",
+  "equipment": {
+    "model": "RX-300",
+    "serialNumber": "NW-K2M9Q7ZT",
+    "firmwareVersion": "5.0.2"
+  },
+  "symptoms": ["No carrier on sector B"],
+  "severity": "critical",
+  "observedAt": "2026-11-22T06:40:00Z"
+}

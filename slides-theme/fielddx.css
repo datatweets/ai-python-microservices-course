@@ -1,0 +1,78 @@
+/* @theme fielddx */
+/* Shared slide theme for every class deck. Plain, high-contrast, readable at the back of a room. */
+@import 'default';
+
+:root {
+  --ink: #1b2430;
+  --muted: #5b6675;
+  --accent: #0b6bcb;
+  --accent-soft: #e8f1fb;
+  --warn: #b54708;
+  --ok: #157f3b;
+  --paper: #ffffff;
+  --code-bg: #f4f6f8;
+}
+
+section {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  font-size: 30px;
+  line-height: 1.45;
+  padding: 56px 72px;
+}
+
+h1 { color: var(--accent); font-size: 1.7em; margin-bottom: 0.3em; }
+h2 { color: var(--ink); font-size: 1.25em; border-bottom: 3px solid var(--accent-soft); padding-bottom: 0.15em; }
+strong { color: var(--accent); }
+a { color: var(--accent); }
+
+code { background: var(--code-bg); border-radius: 4px; padding: 0.05em 0.3em; font-size: 0.9em; }
+pre { background: var(--code-bg); border-radius: 8px; font-size: 0.72em; line-height: 1.4; }
+pre code { background: transparent; padding: 0; }
+
+table { font-size: 0.75em; border-collapse: collapse; }
+th { background: var(--accent-soft); }
+th, td { padding: 0.35em 0.7em; }
+
+blockquote {
+  border-left: 6px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+  padding: 0.4em 0.9em;
+  font-size: 0.9em;
+}
+
+footer, header { color: var(--muted); font-size: 0.5em; }
+section::after { color: var(--muted); font-size: 0.5em; } /* page number */
+
+/* Section divider: <!-- _class: divider --> */
+section.divider {
+  background: var(--accent);
+  color: #fff;
+  justify-content: center;
+}
+section.divider h1, section.divider h2, section.divider strong { color: #fff; border: none; }
+section.divider p { color: #dce9f7; font-size: 0.85em; }
+
+/* Lab slide: <!-- _class: lab --> */
+section.lab { background: #f3faf5; }
+section.lab h1 { color: var(--ok); }
+section.lab h1::before { content: "LAB · "; font-weight: 400; }
+
+/* Title slide: <!-- _class: title --> */
+section.title { justify-content: center; }
+section.title h1 { font-size: 2em; }
+section.title p { color: var(--muted); }
+
+/* C# bridge callout: <div class="bridge">…</div> */
+.bridge {
+  border: 2px dashed var(--accent);
+  border-radius: 8px;
+  padding: 0.4em 0.8em;
+  font-size: 0.85em;
+}
+.bridge::before { content: "Coming from C#  "; font-weight: 700; color: var(--accent); }
+
+.warn { color: var(--warn); font-weight: 600; }
+.small { font-size: 0.7em; color: var(--muted); }

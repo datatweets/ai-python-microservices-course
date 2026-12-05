@@ -1,0 +1,123 @@
+# The same pipeline as .github/workflows/ci.yml, in Azure DevOps YAML (given, for comparison).
+#
+# GitHub Actions             Azure DevOps
+# ------------------------   ------------------------------------------------
+# workflow (a file)          pipeline (a file)
+# on: push / pull_request    trigger: / pr:
+# jobs.<name>                stages: (one stage per job here) and jobs:
+# needs: lint                dependsOn: Lint
+# runs-on: ubuntu-latest     pool: vmImage: ubuntu-latest
+# uses: actions/checkout@v4  checkout: self (a step, implicit by default)
+# uses: astral-sh/setup-uv   a script step (no official uv task yet)
+# services: pgvector         resources: containers: + services: on the job
+# env: (workflow level)      variables:
+#
+# Not tested on a real Azure DevOps agent: it shows the mapping, line by line.
+
+trigger:
+  branches:
+    include: [main]
+pr:
+  branches:
+    include: ["*"]
+
+variables:
+  # Never call Gemini from CI: replay the recorded answers.
+  FIELDASSIST_LLM_PROVIDER: recorded
+  UV_VERSION: "0.13.10"
+  PROJECT_DIR: classes/5-testing/start
+
+pool:
+  vmImage: ubuntu-latest
+
+# A service container for the eval gate (GitHub: services: under the job).
+resources:
+  containers:
+    - container: pgvector
+      image: pgvector/pgvector:pg17
+      ports:
+        - 5432:5432
+      env:
+        POSTGRES_USER: course
+        POSTGRES_PASSWORD: course
+        POSTGRES_DB: knowledge
+      # The agent waits for a service container only if it has a health check. The
+      # pgvector image has none, so add one, as on GitHub.
+      options: >-
+        --health-cmd "pg_isready -U course -d knowledge"
+        --health-interval 5s
+        --health-timeout 3s
+        --health-retries 10
+
+stages:
+  - stage: Lint
+    jobs:
+      - job: lint
+        steps:
+          - checkout: self
+          # Install uv the documented way (GitHub uses the astral-sh/setup-uv action).
+          - script: curl -LsSf https://astral.sh/uv/$(UV_VERSION)/install.sh | sh
+            displayName: Install uv
+          - script: echo "##vso[task.prependpath]$HOME/.local/bin"
+            displayName: Put uv on the PATH
+          - script: uv sync --locked
+            workingDirectory: $(PROJECT_DIR)
+          - script: make lint
+            workingDirectory: $(PROJECT_DIR)
+
+  - stage: Unit
+    dependsOn: Lint            # GitHub: needs: lint
+    jobs:
+      - job: unit
+        steps:
+          - checkout: self
+          - script: curl -LsSf https://astral.sh/uv/$(UV_VERSION)/install.sh | sh
+          - script: echo "##vso[task.prependpath]$HOME/.local/bin"
+          - script: uv sync --locked
+            workingDirectory: $(PROJECT_DIR)
+          - script: uv run pytest -m "not db and not redis and not eval"
+            workingDirectory: $(PROJECT_DIR)
+
+  - stage: Integration
+    dependsOn: Unit
+    jobs:
+      - job: integration
+        # Microsoft-hosted Ubuntu agents have Docker, so Testcontainers works here too.
+        variables:
+          FIELDASSIST_REQUIRE_DOCKER: "1"
+        steps:
+          - checkout: self
+          - script: curl -LsSf https://astral.sh/uv/$(UV_VERSION)/install.sh | sh
+          - script: echo "##vso[task.prependpath]$HOME/.local/bin"
+          - script: uv sync --locked
+            workingDirectory: $(PROJECT_DIR)
+          - script: uv run pytest -m "db or redis"
+            workingDirectory: $(PROJECT_DIR)
+
+  - stage: EvalGate
+    dependsOn: Integration
+    jobs:
+      - job: eval_gate
+        services:
+          pgvector: pgvector   # the container from resources: above
+        variables:
+          FIELDASSIST_DATABASE_URL: postgresql://course:course@localhost:5432/knowledge
+        steps:
+          - checkout: self
+          - script: curl -LsSf https://astral.sh/uv/$(UV_VERSION)/install.sh | sh
+          - script: echo "##vso[task.prependpath]$HOME/.local/bin"
+          - script: uv sync --locked
+            workingDirectory: $(PROJECT_DIR)
+          # An explicit wait as well, to be safe: this file hasn't run on a real agent.
+          - script: |
+              for i in $(seq 1 30); do
+                docker run --rm --network host pgvector/pgvector:pg17 \
+                  pg_isready -h localhost -U course -d knowledge && exit 0
+                sleep 2
+              done
+              exit 1
+            displayName: Wait for pgvector
+          - script: make index
+            workingDirectory: $(PROJECT_DIR)
+          - script: make eval   # exits 1 below the thresholds: that fails the stage
+            workingDirectory: $(PROJECT_DIR)

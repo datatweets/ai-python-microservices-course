@@ -1,0 +1,111 @@
+<!doctype html>
+<!-- Optional Lab 4.4 (given): the browser side of the WebRTC demo.
+     Open http://localhost:8000/webrtc while `make run` is going (needs `uv sync --group webrtc`).
+     Browsers allow the microphone on http://localhost; any other host needs https. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Field Diagnosis: WebRTC voice</title>
+  <style>
+    :root { --bg: #f6f6f3; --fg: #1d1f22; --muted: #5d6168; --accent: #1f5fbf; --card: #ffffff; --line: #d9dad5; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #16181b; --fg: #e9e9e6; --muted: #a2a6ad; --accent: #79a8f2; --card: #202328; --line: #33373d; }
+    }
+    body { margin: 0; padding: 24px 16px; background: var(--bg); color: var(--fg);
+           font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 640px; margin: 0 auto; }
+    h1 { font-size: 1.4rem; margin: 0 0 4px; }
+    p.lead { color: var(--muted); margin: 0 0 20px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+    button { font: inherit; padding: 8px 18px; border-radius: 8px; border: 1px solid var(--accent);
+             background: var(--accent); color: #fff; cursor: pointer; margin-right: 8px; }
+    button:disabled { opacity: .45; cursor: default; }
+    #status { color: var(--muted); margin-top: 12px; }
+    #transcript { font-size: 1.15rem; margin-top: 12px; min-height: 1.5em; }
+    pre { white-space: pre-wrap; word-break: break-word; color: var(--muted); font-size: .85rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Ask by voice over WebRTC</h1>
+  <p class="lead">Your microphone goes to the service as an Opus stream over UDP. The service
+    resamples it to 16 kHz mono PCM16, buffers it, and transcribes it when you press Stop.</p>
+  <div class="card">
+    <button id="start">Start talking</button>
+    <button id="stop" disabled>Stop</button>
+    <div id="status">Idle.</div>
+    <div id="transcript"></div>
+    <pre id="details"></pre>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let pc = null, channel = null, stream = null;
+
+function status(text) { $("status").textContent = text; }
+
+// aiortc does not use trickle ICE: wait until the offer lists every candidate.
+function iceGatheringComplete(peer) {
+  if (peer.iceGatheringState === "complete") return Promise.resolve();
+  return new Promise((resolve) => {
+    peer.addEventListener("icegatheringstatechange", () => {
+      if (peer.iceGatheringState === "complete") resolve();
+    });
+  });
+}
+
+$("start").onclick = async () => {
+  $("transcript").textContent = ""; $("details").textContent = "";
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (err) {
+    status("No microphone: " + err.message); return;
+  }
+  pc = new RTCPeerConnection();
+  stream.getAudioTracks().forEach((track) => pc.addTrack(track, stream));
+  channel = pc.createDataChannel("control");
+  channel.onmessage = (event) => {
+    const message = JSON.parse(event.data);
+    if (message.type === "transcript") {
+      $("transcript").textContent = message.text;
+      $("details").textContent = JSON.stringify(message, null, 2);
+      status("Done.");
+      hangUp();
+    }
+  };
+  pc.onconnectionstatechange = () => status("Connection: " + pc.connectionState);
+
+  status("Signalling...");
+  await pc.setLocalDescription(await pc.createOffer());
+  await iceGatheringComplete(pc);
+  const reply = await fetch("/api/v1/webrtc/offer", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sdp: pc.localDescription.sdp, type: pc.localDescription.type }),
+  });
+  if (!reply.ok) {
+    const problem = await reply.json().catch(() => ({}));
+    status("The server said " + reply.status + ": " + (problem.detail || problem.title || ""));
+    hangUp(); return;
+  }
+  await pc.setRemoteDescription(await reply.json());
+  status("Listening... ask your question, then press Stop.");
+  $("start").disabled = true; $("stop").disabled = false;
+};
+
+$("stop").onclick = () => {
+  $("stop").disabled = true;
+  status("Transcribing...");
+  if (channel && channel.readyState === "open") channel.send("stop");
+};
+
+function hangUp() {
+  if (stream) stream.getTracks().forEach((track) => track.stop());
+  if (pc) pc.close();
+  pc = null; channel = null; stream = null;
+  $("start").disabled = false; $("stop").disabled = true;
+}
+</script>
+</body>
+</html>

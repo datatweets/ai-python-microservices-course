@@ -1,0 +1,13 @@
+{
+  "siteId": "SITE-0017",
+  "technicianId": "TECH-0003",
+  "equipment": {
+    "model": "PX-50",
+    "serialNumber": "NW-3HX8LM2D",
+    "firmwareVersion": "3.9.4"
+  },
+  "symptoms": ["Burning smell near PSU", "Fan noise"],
+  "severity": "medium",
+  "observedAt": "2026-11-21T14:02:00Z",
+  "notes": "Medium severity, but 'burning' bumps the priority from P3 to P2."
+}
