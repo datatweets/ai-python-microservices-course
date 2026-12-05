@@ -1,0 +1,65 @@
+# Sample requests for the mock ACL. Open in VS Code (REST Client) or Rider/Visual Studio.
+@base = http://localhost:8080
+
+### Health
+GET {{base}}/acl/v1/health
+
+### Create a work order (201). Send it again: same body back with 200 (idempotent replay).
+POST {{base}}/acl/v1/work-orders
+Content-Type: application/json
+Idempotency-Key: demo-key-001
+X-Correlation-ID: demo-corr-001
+
+{
+  "inspectionId": "9c56782b-d4e9-529a-9d78-4ddeaa712fc6",
+  "siteId": "SITE-0042",
+  "equipmentSerial": "NW-7Q2K9P4M",
+  "priority": "P2",
+  "summary": "RX-200 NW-7Q2K9P4M: PA fan alarm; Tx power low"
+}
+
+### Unknown site -> 404 ProblemDetails
+POST {{base}}/acl/v1/work-orders
+Content-Type: application/json
+Idempotency-Key: demo-key-002
+
+{
+  "inspectionId": "0b0c7f7e-0000-4000-8000-000000000002",
+  "siteId": "SITE-9999",
+  "equipmentSerial": "NW-K2M9Q7ZT",
+  "priority": "P1",
+  "summary": "RX-300 NW-K2M9Q7ZT: No carrier on sector B"
+}
+
+### Missing Idempotency-Key -> 400
+POST {{base}}/acl/v1/work-orders
+Content-Type: application/json
+
+{
+  "inspectionId": "0b0c7f7e-0000-4000-8000-000000000003",
+  "siteId": "SITE-0042",
+  "equipmentSerial": "NW-7Q2K9P4M",
+  "priority": "P3",
+  "summary": "test"
+}
+
+### Chaos: fail the first 2 attempts for this key with 503. Send it 3 times: 503, 503, 201.
+POST {{base}}/acl/v1/work-orders
+Content-Type: application/json
+Idempotency-Key: demo-key-chaos-1
+X-Mock-Fail-Times: 2
+
+{
+  "inspectionId": "0b0c7f7e-0000-4000-8000-000000000004",
+  "siteId": "SITE-0042",
+  "equipmentSerial": "NW-7Q2K9P4M",
+  "priority": "P2",
+  "summary": "retry demo"
+}
+
+### Chaos: answer after 3 seconds (longer than the Python client's 2 s timeout)
+GET {{base}}/acl/v1/health
+X-Mock-Delay-Ms: 3000
+
+### Read a work order back
+GET {{base}}/acl/v1/work-orders/WO-000101

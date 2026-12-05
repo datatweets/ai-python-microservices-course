@@ -1,0 +1,104 @@
+[project]
+name = "field-diagnosis-class5"
+version = "1.0.0"
+description = "Class 5: testing the Field Diagnosis Assistant. Unit, contract, real-container and AI-behavior tests, a CI pipeline and an end-to-end run."
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastapi[standard]==0.165.0",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.3",
+    "httpx==0.29.0",
+    "tenacity==9.1.4",
+    "pillow==13.0.0",
+    "python-multipart==0.0.34",
+    "uvicorn[standard]==0.54.0",
+    # Used by scripts/send_audio.py (a small WebSocket client).
+    "websockets==17.4",
+    # Class 2: Postgres + pgvector, embeddings, corporate TLS.
+    "psycopg[binary]==3.3.9",
+    "pgvector==0.5.1",
+    "numpy==2.5.5",
+    "google-genai==3.6.1",
+    "truststore==0.10.5",
+    # Class 3: LangChain (chains, prompts, retrievers, splitters) + Gemini chat.
+    "langchain==1.5.2",
+    "langchain-core==1.8.5",
+    "langchain-text-splitters==1.2.0",
+    "langchain-google-genai==4.5.3",
+    # Class 4: the Redis semantic cache (Redis 8 Query Engine: vector search).
+    "redis==8.2.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "respx==0.23.1",
+    "ruff==0.17.6",
+    "mypy==2.4.1",
+    "testcontainers[postgres,redis]==4.15.0",
+    # Class 5: tests/test_lab5_4_ci.py reads the CI workflow (YAML).
+    "pyyaml==6.0.4",
+]
+# Optional Lab 2.5 only (not needed for `make check`): uv sync --group pinecone
+pinecone = [
+    "langchain-pinecone==0.2.13",
+]
+# Optional Lab 4.4 only (WebRTC receiver, not part of `make check`): uv sync --group webrtc
+webrtc = [
+    "aiortc==1.16.0",
+    "av==19.0.2",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Short tracebacks: the line that failed and the assert message, without pages of internals.
+addopts = "--tb=short"
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "lab1_3: Lab 1.3 Inspection intake API",
+    "lab1_4: Lab 1.4 Contracts and the C# ACL",
+    "lab1_5: Lab 1.5 Image upload and audio streaming",
+    "lab2_1: Lab 2.1 Flatten and sanitize legacy data",
+    "lab2_2: Lab 2.2 Chunk and embed with provenance",
+    "lab2_3: Lab 2.3 Knowledge index and search API",
+    "lab2_4: Lab 2.4 Retrieval quality and a Testcontainers test",
+    "integration: needs the mock C# ACL running (skipped if it is not)",
+    "lab3_1: Lab 3.1 First chains and splitters",
+    "lab3_2: Lab 3.2 The /api/v1/diagnose RAG chain",
+    "lab3_3: Lab 3.3 Guardrails",
+    "lab3_4: Lab 3.4 Eval harness",
+    "eval: the golden-set eval gate (thresholds; needs Docker for the database)",
+    "lab4_1: Lab 4.1 Rack-photo check (vision)",
+    "lab4_2: Lab 4.2 Voice pipeline (STT, diagnose, TTS)",
+    "lab4_3: Lab 4.3 Redis semantic cache",
+    "lab4_4: Lab 4.4 WebRTC receiver (optional; make webrtc-check)",
+    "redis: needs Docker: starts a real Redis 8 with Testcontainers (skipped without Docker)",
+    "webrtc: needs the optional webrtc packages (uv sync --group webrtc); not in make check",
+    "db: needs Docker: starts a real pgvector database with Testcontainers (skipped without Docker)",
+    "lab5_1: Lab 5.1 Unit and API tests",
+    "lab5_2: Lab 5.2 Contract tests and real-container tests",
+    "lab5_3: Lab 5.3 AI behavior tests",
+    "lab5_4: Lab 5.4 CI workflow",
+]
+filterwarnings = [
+    # testcontainers and the docker SDK warn about their own internals; not your code.
+    "ignore::DeprecationWarning:testcontainers.*",
+    "ignore::DeprecationWarning:docker.*",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true

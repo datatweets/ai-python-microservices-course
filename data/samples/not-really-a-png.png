@@ -1,0 +1,2 @@
+This is a plain text file with a .png name.
+The API must reject it (415) because its first bytes are not the PNG magic bytes.

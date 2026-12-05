@@ -1,0 +1,51 @@
+# CI for the Field Diagnosis Assistant (Class 5, Lab 5.4).
+#
+# Read it like an Azure DevOps pipeline (ci/azure-pipelines.yml is the same pipeline):
+#   workflow = pipeline      job = job           step = step (a script or a task)
+#   needs: = dependsOn:      runs-on: = pool: vmImage:     uses: = a marketplace task
+#   services: = service containers (resources: containers:)
+#
+# GitHub only runs workflows from .github/workflows/ at the ROOT of a repository. This
+# project lives in classes/5-testing/start of the course repo: copy this file to the
+# repo root's .github/workflows/ and keep `working-directory` pointing at the project.
+# Check it locally first: make ci-local (runs every job's commands in order).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A new push to the same branch cancels the run still going (saves runner minutes).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Never call Gemini from CI: replay the recorded answers (free and deterministic).
+  FIELDASSIST_LLM_PROVIDER: recorded
+  # Keep uv's own output short in the logs.
+  UV_NO_PROGRESS: "1"
+
+defaults:
+  run:
+    working-directory: classes/5-testing/start
+
+jobs:
+  # TODO(lab5.4): Write the four jobs: lint, unit, integration and eval-gate, in that order.
+  # Every job: runs-on: ubuntu-latest, then the steps
+  #   - uses: actions/checkout@v4
+  #   - uses: astral-sh/setup-uv@v6   (with: version: "0.13.10" and enable-cache: true)
+  #   - run: uv sync --locked         (fails if uv.lock is out of date)
+  # lint:        run: make lint
+  # unit:        needs: lint;  run: uv run pytest -m "not db and not redis and not eval"
+  # integration: needs: unit;  env: FIELDASSIST_REQUIRE_DOCKER: "1";
+  #              run: uv run pytest -m "db or redis"   (Testcontainers uses the runner's Docker)
+  # eval-gate:   needs: integration; a pgvector/pgvector:pg17 service on port 5432 (user,
+  #              password course, database knowledge, a pg_isready health check);
+  #              env: FIELDASSIST_DATABASE_URL: postgresql://course:course@localhost:5432/knowledge
+  #              run: make index, then run: make eval (exits 1 below the thresholds).

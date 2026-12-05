@@ -1,0 +1,21 @@
+{
+  "model": "gemini-embedding-001",
+  "dimension": 768,
+  "normalized": true,
+  "document_task_type": "RETRIEVAL_DOCUMENT",
+  "query_task_type": "RETRIEVAL_QUERY",
+  "chunker": {
+    "function": "app.ingest.chunking.chunk_markdown",
+    "max_chars": 1200,
+    "overlap": 150
+  },
+  "chunks": 477,
+  "per_source": {
+    "manual": 68,
+    "work_order": 300,
+    "log": 109
+  },
+  "queries": 59,
+  "generated": "2026-11-28",
+  "gemini_api_calls": 1
+}

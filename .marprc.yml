@@ -1,0 +1,7 @@
+# Marp settings shared by every class deck.
+# Export one deck:   npx @marp-team/marp-cli --no-stdin --config-file .marprc.yml classes/1-fastapi-pydantic/slides/deck.md --pdf --allow-local-files
+# Live preview:      install the "Marp for VS Code" extension and open a deck.md
+themeSet:
+  - ./slides-theme
+allowLocalFiles: true
+html: true

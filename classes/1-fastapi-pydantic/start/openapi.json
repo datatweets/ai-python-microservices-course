@@ -1,0 +1,640 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Field Diagnosis Assistant",
+    "description": "\nIntake service for the **Field Diagnosis Assistant**. A field technician sends an\ninspection (site, equipment, symptoms), optionally a rack photo or a voice question.\nThe service validates it, computes a priority and registers a work order with the\nC# Anti-Corruption Layer (ACL). Errors use ProblemDetails (RFC 9457).\n",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health/live": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Live",
+        "description": "Liveness: answer 200 as long as the process can serve requests.",
+        "operationId": "live",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Ready",
+        "description": "Readiness: 200 if the ACL answers (http mode), 503 \"degraded\" if it doesn't.",
+        "operationId": "ready",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyStatus"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inspections": {
+      "post": {
+        "tags": [
+          "inspections"
+        ],
+        "summary": "Register a field inspection",
+        "description": "Validate an inspection, give it a priority and open a work order in the C# ACL.\n\nSend the same `Idempotency-Key` again (e.g. after a timeout) and you get the same\n`inspectionId` and work order back, instead of a duplicate.",
+        "operationId": "createInspection",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InspectionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspectionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/inspections/{inspection_id}/images": {
+      "post": {
+        "tags": [
+          "media"
+        ],
+        "summary": "Upload a rack photo (multipart/form-data)",
+        "description": "Accept a PNG or JPEG photo up to `max_image_bytes`, checked by its magic bytes.",
+        "operationId": "uploadImage",
+        "parameters": [
+          {
+            "name": "inspection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Inspection Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_uploadImage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageReceipt"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/inspections/{inspection_id}/images:base64": {
+      "post": {
+        "tags": [
+          "media"
+        ],
+        "summary": "Upload a rack photo as Base64 in JSON",
+        "description": "Same as the multipart upload, but the image is Base64 text inside JSON.\n\nBase64 makes the payload about 33% bigger and the whole thing must sit in memory,\nwhich is why multipart is the better choice for photos (see Lesson 1.7).",
+        "operationId": "uploadImageBase64",
+        "parameters": [
+          {
+            "name": "inspection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Inspection Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageBase64Request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageReceipt"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Body_uploadImage": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "A PNG or JPEG photo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_uploadImage"
+      },
+      "Equipment": {
+        "properties": {
+          "model": {
+            "$ref": "#/components/schemas/EquipmentModel"
+          },
+          "serialNumber": {
+            "type": "string",
+            "pattern": "^NW-[A-Z0-9]{8}$",
+            "title": "Serialnumber"
+          },
+          "firmwareVersion": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$",
+            "title": "Firmwareversion"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model",
+          "serialNumber",
+          "firmwareVersion"
+        ],
+        "title": "Equipment",
+        "description": "The unit the technician is looking at."
+      },
+      "EquipmentModel": {
+        "type": "string",
+        "enum": [
+          "RX-200",
+          "RX-300",
+          "PX-50"
+        ],
+        "title": "EquipmentModel",
+        "description": "Northwind Radio Systems models we support."
+      },
+      "FieldError": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "message"
+        ],
+        "title": "FieldError",
+        "description": "One invalid field in a 422 response, e.g. `equipment.serialNumber`."
+      },
+      "ImageBase64Request": {
+        "properties": {
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "image/png",
+              "image/jpeg"
+            ],
+            "title": "Contenttype"
+          },
+          "dataBase64": {
+            "type": "string",
+            "title": "Database64"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contentType",
+          "dataBase64"
+        ],
+        "title": "ImageBase64Request",
+        "description": "JSON body for POST .../images:base64, the alternative to a multipart upload."
+      },
+      "ImageReceipt": {
+        "properties": {
+          "imageId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Imageid"
+          },
+          "inspectionId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Inspectionid"
+          },
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "image/png",
+              "image/jpeg"
+            ],
+            "title": "Contenttype"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "title": "Sizebytes"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "imageId",
+          "inspectionId",
+          "contentType",
+          "sizeBytes",
+          "sha256",
+          "width",
+          "height"
+        ],
+        "title": "ImageReceipt",
+        "description": "What we return after storing an image (201)."
+      },
+      "InspectionRequest": {
+        "properties": {
+          "siteId": {
+            "type": "string",
+            "pattern": "^SITE-\\d{4}$",
+            "title": "Siteid"
+          },
+          "technicianId": {
+            "type": "string",
+            "pattern": "^TECH-\\d{4}$",
+            "title": "Technicianid"
+          },
+          "equipment": {
+            "$ref": "#/components/schemas/Equipment"
+          },
+          "symptoms": {
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 3
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Symptoms"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observedat"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "siteId",
+          "technicianId",
+          "equipment",
+          "symptoms",
+          "severity",
+          "observedAt"
+        ],
+        "title": "InspectionRequest",
+        "description": "What a technician sends to POST /api/v1/inspections."
+      },
+      "InspectionResponse": {
+        "properties": {
+          "inspectionId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Inspectionid"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "registered"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "workOrderId": {
+            "type": "string",
+            "title": "Workorderid"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Receivedat"
+          },
+          "correlationId": {
+            "type": "string",
+            "title": "Correlationid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "inspectionId",
+          "priority",
+          "workOrderId",
+          "receivedAt",
+          "correlationId"
+        ],
+        "title": "InspectionResponse",
+        "description": "What POST /api/v1/inspections returns (201)."
+      },
+      "LiveStatus": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status",
+            "default": "ok"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "LiveStatus",
+        "description": "The process is up."
+      },
+      "Priority": {
+        "type": "string",
+        "enum": [
+          "P1",
+          "P2",
+          "P3",
+          "P4"
+        ],
+        "title": "Priority",
+        "description": "Work-order priority. P1 is the most urgent."
+      },
+      "ProblemDetails": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "instance": {
+            "type": "string",
+            "title": "Instance"
+          },
+          "correlationId": {
+            "type": "string",
+            "title": "Correlationid"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status"
+        ],
+        "title": "ProblemDetails",
+        "description": "RFC 9457 error body. ASP.NET Core returns the same shape from `Results.Problem()`."
+      },
+      "ReadyStatus": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "title": "Status"
+          },
+          "checks": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "ok",
+                "fail",
+                "skipped"
+              ]
+            },
+            "type": "object",
+            "title": "Checks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "checks"
+        ],
+        "title": "ReadyStatus",
+        "description": "Whether our dependencies answer, one entry per dependency."
+      },
+      "Severity": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ],
+        "title": "Severity",
+        "description": "How bad the technician thinks it is. A StrEnum serializes as its value, e.g. \"high\"."
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "siteId": "site-42",
+  "technicianId": "TECH-0007",
+  "technicianName": "Should never be sent",
+  "equipment": {
+    "model": "RX-999",
+    "serialNumber": "7Q2K9P4M",
+    "firmwareVersion": "4.2"
+  },
+  "symptoms": [],
+  "severity": "urgent",
+  "observedAt": "2026-11-20T08:15:00"
+}

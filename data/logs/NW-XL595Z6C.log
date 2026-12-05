@@ -1,0 +1,40 @@
+2026-10-27T00:03:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=72 heatsink_c=46 fwd_w=38.9 vswr=1.29 sync=locked
+2026-10-28T00:01:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=96 heatsink_c=48 fwd_w=39.4 vswr=1.34 sync=locked
+2026-10-29T00:05:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=120 heatsink_c=48 fwd_w=38.8 vswr=1.24 sync=locked
+2026-10-30T00:00:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=144 heatsink_c=34 fwd_w=39.1 vswr=1.24 sync=locked
+2026-10-30T16:01:00Z rx200-site-0056-a nwrs-ctl[927]: NOTICE CONFIG snmp trap target set to 10.44.0.28 serial=NW-XL595Z6C model=RX-200 fw=4.2.1 by user=noc.felix.strand@northwind-ops.example src=10.43.211.185
+2026-10-31T00:02:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=168 heatsink_c=45 fwd_w=40.4 vswr=1.14 sync=locked
+2026-11-01T00:01:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=192 heatsink_c=36 fwd_w=40.3 vswr=1.1 sync=locked
+2026-11-01T15:47:00Z rx200-site-0056-a nwrs-auth[930]: NOTICE AUTH login ok serial=NW-XL595Z6C model=RX-200 fw=4.2.1 user=noc.amara.adeyemi@northwind-ops.example src=10.43.183.128 via=ssh
+2026-11-02T00:01:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=216 heatsink_c=46 fwd_w=38.9 vswr=1.12 sync=locked
+2026-11-03T00:04:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=240 heatsink_c=35 fwd_w=38.8 vswr=1.32 sync=locked
+2026-11-03T07:29:00Z rx200-site-0056-a nwrs-ctl[927]: NOTICE CONFIG snmp trap target set to 10.44.0.11 serial=NW-XL595Z6C model=RX-200 fw=4.2.1 by user=noc.amara.adeyemi@northwind-ops.example src=10.41.65.106
+2026-11-04T00:02:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=264 heatsink_c=45 fwd_w=38.5 vswr=1.2 sync=locked
+2026-11-05T00:00:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=288 heatsink_c=47 fwd_w=39.7 vswr=1.14 sync=locked
+2026-11-06T00:01:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=312 heatsink_c=40 fwd_w=40.2 vswr=1.24 sync=locked
+2026-11-07T00:01:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=336 heatsink_c=48 fwd_w=39.1 vswr=1.34 sync=locked
+2026-11-08T00:05:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=360 heatsink_c=36 fwd_w=40.2 vswr=1.16 sync=locked
+2026-11-09T00:04:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=384 heatsink_c=44 fwd_w=38.5 vswr=1.4 sync=locked
+2026-11-10T00:01:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=408 heatsink_c=42 fwd_w=38.8 vswr=1.11 sync=locked
+2026-11-11T00:03:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=432 heatsink_c=47 fwd_w=39.8 vswr=1.3 sync=locked
+2026-11-12T00:04:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=456 heatsink_c=48 fwd_w=38.9 vswr=1.36 sync=locked
+2026-11-12T18:30:00Z rx200-site-0056-a nwrs-ctl[927]: MAJOR PA_FAN_FAIL raised serial=NW-XL595Z6C model=RX-200 fw=4.2.1 fan=1 rpm=1180 min_rpm=2400
+2026-11-12T18:30:25Z rx200-site-0056-a nwrs-ctl[927]: MAJOR PA_FAN_FAIL PA output reduced by 3 dB to protect heatsink temp_c=69
+2026-11-12T21:02:00Z rx200-site-0056-a nwrs-ctl[927]: INFO PA_FAN_FAIL cleared serial=NW-XL595Z6C model=RX-200 fw=4.2.1 fan=1 rpm=3591
+2026-11-13T00:05:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=480 heatsink_c=47 fwd_w=40.2 vswr=1.14 sync=locked
+2026-11-14T00:00:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=504 heatsink_c=35 fwd_w=39.6 vswr=1.32 sync=locked
+2026-11-15T00:02:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=528 heatsink_c=40 fwd_w=39.8 vswr=1.19 sync=locked
+2026-11-16T00:02:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=552 heatsink_c=40 fwd_w=39.4 vswr=1.36 sync=locked
+2026-11-17T00:04:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=576 heatsink_c=34 fwd_w=39.2 vswr=1.25 sync=locked
+2026-11-18T00:05:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=600 heatsink_c=38 fwd_w=40.1 vswr=1.26 sync=locked
+2026-11-19T00:03:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=624 heatsink_c=47 fwd_w=39.4 vswr=1.14 sync=locked
+2026-11-20T00:02:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=648 heatsink_c=48 fwd_w=38.7 vswr=1.32 sync=locked
+2026-11-20T17:41:00Z rx200-site-0056-a nwrs-auth[930]: NOTICE AUTH login ok serial=NW-XL595Z6C model=RX-200 fw=4.2.1 user=ops.lena.marsh@northwind-ops.example src=10.43.205.58 via=ssh
+2026-11-21T00:05:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=672 heatsink_c=38 fwd_w=39.0 vswr=1.36 sync=locked
+2026-11-22T00:04:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=696 heatsink_c=40 fwd_w=39.3 vswr=1.2 sync=locked
+2026-11-23T00:04:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=720 heatsink_c=34 fwd_w=39.1 vswr=1.11 sync=locked
+2026-11-23T05:51:00Z rx200-site-0056-a nwrs-ctl[927]: MAJOR TX_POWER_LOW raised serial=NW-XL595Z6C model=RX-200 fw=4.2.1 fwd_w=28.6 setting_w=40.0 delta_db=-3.4
+2026-11-23T05:51:09Z rx200-site-0056-a nwrs-ctl[927]: MAJOR TX_POWER_LOW TX LED amber; coverage degraded
+2026-11-23T12:36:00Z rx200-site-0056-a nwrs-ctl[927]: INFO TX_POWER_LOW cleared serial=NW-XL595Z6C model=RX-200 fw=4.2.1 fwd_w=40.0
+2026-11-24T00:00:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=744 heatsink_c=39 fwd_w=39.4 vswr=1.27 sync=locked
+2026-11-25T00:01:00Z rx200-site-0056-a nwrs-ctl[927]: INFO HEARTBEAT serial=NW-XL595Z6C model=RX-200 fw=4.2.1 uptime_h=768 heatsink_c=35 fwd_w=40.1 vswr=1.31 sync=locked

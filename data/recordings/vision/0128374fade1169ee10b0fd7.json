@@ -1,0 +1,14 @@
+{
+  "key": "0128374fade1169ee10b0fd7",
+  "model": "gemini-3.5-flash-lite",
+  "file": "rack-01-rx200-ok.png",
+  "sha256": "0128374fade1169ee10b0fd76a6f0d159713914d8a0e98673b5fe22bba90a2b2",
+  "recordedAt": "2026-11-28T04:06:03+00:00",
+  "response": {
+    "content": "{\n  \"verdict\": \"ok\",\n  \"findings\": [],\n  \"confidence\": 1\n}",
+    "usage": {
+      "input_tokens": 818,
+      "output_tokens": 25
+    }
+  }
+}

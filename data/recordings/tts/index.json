@@ -1,0 +1,54 @@
+{
+  "items": [
+    {
+      "key": "a9b8ed51af0f58c0798efafa",
+      "label": "q01-fan-alarm",
+      "model": "gemini-3.8-flash-lite-tts",
+      "voice": "Kore",
+      "text": "The cooling fan stopped and the FAN LED is blinking red due to a loose fan connector J7 or J8.",
+      "file": "a9b8ed51af0f58c0798efafa.wav",
+      "bytes": 376828,
+      "recordedAt": "2026-11-28T04:12:27+00:00"
+    },
+    {
+      "key": "e1702e7f12e442ba913f8a8b",
+      "label": "q02-gps-holdover",
+      "model": "gemini-3.8-flash-lite-tts",
+      "voice": "Kore",
+      "text": "The RX-300 manual version 2.0 states that holdover lasts up to 24 hours on the RX-300 before E-42 shuts down the carriers.",
+      "file": "e1702e7f12e442ba913f8a8b.wav",
+      "bytes": 532348,
+      "recordedAt": "2026-11-28T04:12:46+00:00"
+    },
+    {
+      "key": "897b92adc5a12bc7755119b1",
+      "label": "q04-fan-torque",
+      "model": "gemini-3.8-flash-lite-tts",
+      "voice": "Kore",
+      "text": "When replacing the PA fan assembly, the four fan mounting screws should be tightened to 0.6 N\u00b7m using a calibrated torque driver, according to version 3.1 of the manual.",
+      "file": "897b92adc5a12bc7755119b1.wav",
+      "bytes": 605308,
+      "recordedAt": "2026-11-28T04:12:57+00:00"
+    },
+    {
+      "key": "aad78d9d78bbacb1014cf1b1",
+      "label": "q06-warranty-out-of-scope",
+      "model": "gemini-3.8-flash-lite-tts",
+      "voice": "Kore",
+      "text": "I don't have enough evidence in the manuals or the service history to answer this safely. Please escalate to second-line support.",
+      "file": "aad78d9d78bbacb1014cf1b1.wav",
+      "bytes": 382588,
+      "recordedAt": "2026-11-28T04:13:07+00:00"
+    },
+    {
+      "key": "1f018d430424033a09a15aca",
+      "label": "nothing-heard",
+      "model": "gemini-3.8-flash-lite-tts",
+      "voice": "Kore",
+      "text": "Sorry, I could not hear a question. Please try again.",
+      "file": "1f018d430424033a09a15aca.wav",
+      "bytes": 187708,
+      "recordedAt": "2026-11-28T04:13:17+00:00"
+    }
+  ]
+}

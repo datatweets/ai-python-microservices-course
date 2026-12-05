@@ -1,0 +1,47 @@
+2026-10-27T00:01:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=72 heatsink_c=36 fwd_w=40.1 vswr=1.29 sync=locked
+2026-10-28T00:03:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=96 heatsink_c=45 fwd_w=39.5 vswr=1.38 sync=locked
+2026-10-29T00:00:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=120 heatsink_c=43 fwd_w=39.8 vswr=1.33 sync=locked
+2026-10-30T00:03:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=144 heatsink_c=38 fwd_w=39.0 vswr=1.27 sync=locked
+2026-10-31T00:01:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=168 heatsink_c=47 fwd_w=40.0 vswr=1.38 sync=locked
+2026-10-31T16:41:00Z px50-site-0040-d nwrs-ctl[1615]: MINOR TEMP_HIGH raised serial=NW-367PJ6AF model=PX-50 fw=1.4.0 heatsink_c=75 threshold_c=70 intake_c=46
+2026-10-31T16:41:56Z px50-site-0040-d nwrs-ctl[1615]: MINOR TEMP_HIGH fans at 100 %
+2026-10-31T20:35:00Z px50-site-0040-d nwrs-ctl[1615]: INFO TEMP_HIGH cleared serial=NW-367PJ6AF model=PX-50 fw=1.4.0 heatsink_c=58
+2026-11-01T00:03:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=192 heatsink_c=39 fwd_w=38.9 vswr=1.22 sync=locked
+2026-11-02T00:05:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=216 heatsink_c=45 fwd_w=39.4 vswr=1.13 sync=locked
+2026-11-02T08:12:00Z px50-site-0040-d nwrs-ctl[1615]: NOTICE CONFIG snmp trap target set to 10.44.0.23 serial=NW-367PJ6AF model=PX-50 fw=1.4.0 by user=noc.felix.strand@northwind-ops.example src=10.48.141.92
+2026-11-03T00:01:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=240 heatsink_c=44 fwd_w=40.0 vswr=1.1 sync=locked
+2026-11-04T00:01:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=264 heatsink_c=39 fwd_w=39.3 vswr=1.15 sync=locked
+2026-11-05T00:03:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=288 heatsink_c=47 fwd_w=39.2 vswr=1.39 sync=locked
+2026-11-06T00:01:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=312 heatsink_c=35 fwd_w=40.0 vswr=1.36 sync=locked
+2026-11-07T00:05:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=336 heatsink_c=45 fwd_w=39.6 vswr=1.37 sync=locked
+2026-11-08T00:03:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=360 heatsink_c=37 fwd_w=39.3 vswr=1.24 sync=locked
+2026-11-08T11:12:00Z px50-site-0040-d nwrs-ctl[1615]: NOTICE CONFIG snmp trap target set to 10.44.0.15 serial=NW-367PJ6AF model=PX-50 fw=1.4.0 by user=noc.amara.adeyemi@northwind-ops.example src=10.41.149.224
+2026-11-09T00:02:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=384 heatsink_c=37 fwd_w=38.7 vswr=1.25 sync=locked
+2026-11-10T00:00:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=408 heatsink_c=45 fwd_w=39.7 vswr=1.18 sync=locked
+2026-11-10T08:00:00Z px50-site-0040-d nwrs-auth[1618]: NOTICE AUTH login ok serial=NW-367PJ6AF model=PX-50 fw=1.4.0 user=ops.gideon.thorne@northwind-ops.example src=10.49.58.227 via=ssh
+2026-11-10T16:09:00Z px50-site-0040-d nwrs-ctl[1615]: MAJOR TX_POWER_LOW raised serial=NW-367PJ6AF model=PX-50 fw=1.4.0 fwd_w=29.8 setting_w=40.0 delta_db=-3.2
+2026-11-10T16:09:05Z px50-site-0040-d nwrs-ctl[1615]: MAJOR TX_POWER_LOW TX LED amber; coverage degraded
+2026-11-10T22:03:00Z px50-site-0040-d nwrs-ctl[1615]: INFO TX_POWER_LOW cleared serial=NW-367PJ6AF model=PX-50 fw=1.4.0 fwd_w=40.0
+2026-11-11T00:02:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=432 heatsink_c=41 fwd_w=38.5 vswr=1.29 sync=locked
+2026-11-11T11:28:00Z px50-site-0040-d nwrs-ctl[1615]: MINOR TEMP_HIGH raised serial=NW-367PJ6AF model=PX-50 fw=1.4.0 heatsink_c=77 threshold_c=70 intake_c=46
+2026-11-11T11:29:19Z px50-site-0040-d nwrs-ctl[1615]: MINOR TEMP_HIGH fans at 100 %
+2026-11-11T13:15:00Z px50-site-0040-d nwrs-ctl[1615]: INFO TEMP_HIGH cleared serial=NW-367PJ6AF model=PX-50 fw=1.4.0 heatsink_c=58
+2026-11-12T00:03:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=456 heatsink_c=35 fwd_w=39.0 vswr=1.36 sync=locked
+2026-11-12T19:21:00Z px50-site-0040-d nwrs-ctl[1615]: MAJOR TX_POWER_LOW raised serial=NW-367PJ6AF model=PX-50 fw=1.4.0 fwd_w=18.1 setting_w=40.0 delta_db=-2.8
+2026-11-12T19:21:18Z px50-site-0040-d nwrs-ctl[1615]: MAJOR TX_POWER_LOW TX LED amber; coverage degraded
+2026-11-13T00:04:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=480 heatsink_c=47 fwd_w=39.2 vswr=1.35 sync=locked
+2026-11-13T01:11:00Z px50-site-0040-d nwrs-ctl[1615]: INFO TX_POWER_LOW cleared serial=NW-367PJ6AF model=PX-50 fw=1.4.0 fwd_w=40.0
+2026-11-13T10:57:00Z px50-site-0040-d nwrs-auth[1618]: NOTICE AUTH login ok serial=NW-367PJ6AF model=PX-50 fw=1.4.0 user=ops.lena.marsh@northwind-ops.example src=10.47.128.123 via=ssh
+2026-11-13T12:44:00Z px50-site-0040-d nwrs-ctl[1615]: NOTICE CONFIG snmp trap target set to 10.44.0.27 serial=NW-367PJ6AF model=PX-50 fw=1.4.0 by user=ops.lena.marsh@northwind-ops.example src=10.46.28.66
+2026-11-14T00:02:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=504 heatsink_c=41 fwd_w=40.2 vswr=1.17 sync=locked
+2026-11-15T00:03:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=528 heatsink_c=46 fwd_w=39.5 vswr=1.37 sync=locked
+2026-11-16T00:02:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=552 heatsink_c=38 fwd_w=39.8 vswr=1.15 sync=locked
+2026-11-17T00:02:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=576 heatsink_c=41 fwd_w=39.7 vswr=1.18 sync=locked
+2026-11-18T00:03:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=600 heatsink_c=47 fwd_w=39.5 vswr=1.38 sync=locked
+2026-11-19T00:00:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=624 heatsink_c=40 fwd_w=38.6 vswr=1.12 sync=locked
+2026-11-20T00:04:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=648 heatsink_c=34 fwd_w=39.9 vswr=1.39 sync=locked
+2026-11-21T00:01:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=672 heatsink_c=42 fwd_w=39.3 vswr=1.14 sync=locked
+2026-11-22T00:03:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=696 heatsink_c=46 fwd_w=38.7 vswr=1.35 sync=locked
+2026-11-23T00:04:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=720 heatsink_c=35 fwd_w=38.6 vswr=1.15 sync=locked
+2026-11-24T00:02:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=744 heatsink_c=38 fwd_w=39.7 vswr=1.19 sync=locked
+2026-11-25T00:00:00Z px50-site-0040-d nwrs-ctl[1615]: INFO HEARTBEAT serial=NW-367PJ6AF model=PX-50 fw=1.4.0 uptime_h=768 heatsink_c=37 fwd_w=38.9 vswr=1.2 sync=locked

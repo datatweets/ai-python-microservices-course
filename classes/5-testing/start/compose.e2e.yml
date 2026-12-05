@@ -1,0 +1,84 @@
+# The whole assistant, end to end: the mock C# ACL, pgvector, Redis and OUR API (built
+# from this folder's Dockerfile). Start it with `make e2e-up`, stop it with `make e2e-down`.
+#
+# Only the API is published on your machine (E2E_PORT, default 8000). The other services
+# talk to each other by service name on the compose network (http://mock-acl:8080, ...),
+# so they never clash with what `make acl-up`, `db-up` or `redis-up` already started.
+# The Makefile sets COURSE_ROOT (the course repo root: mock-acl/ and data/), and
+# HOST_COURSE_ROOT, the same folder as the Docker daemon on your laptop sees it (they differ
+# inside the Dev Container). Builds read COURSE_ROOT; the data/ bind mount needs HOST_COURSE_ROOT.
+
+name: fielddx-e2e
+
+services:
+  mock-acl:
+    # Reuses the image `make acl-up` built in Class 1, if you have it; builds it otherwise.
+    # The name is <course folder>-mock-acl; the Makefile works it out (MOCK_ACL_IMAGE).
+    image: ${MOCK_ACL_IMAGE:-ai-python-microservices-course-mock-acl}
+    build: ${COURSE_ROOT:?run this through make e2e-up}/mock-acl
+
+  pgvector:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: course
+      POSTGRES_PASSWORD: course
+      POSTGRES_DB: knowledge
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U course -d knowledge"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8.2
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    image: fielddx-class5:e2e
+    build: .
+    # Load the shipped index first (precomputed vectors, no API calls; a no-op when it is
+    # already there), then serve. Like a migration step before the app starts.
+    command:
+      - sh
+      - -c
+      - >-
+        python -m app.ingest.build --embedder precomputed &&
+        exec uvicorn app.main:app --host 0.0.0.0 --port 8000
+    environment:
+      FIELDASSIST_ENVIRONMENT: dev
+      FIELDASSIST_ACL_MODE: http
+      FIELDASSIST_ACL_BASE_URL: http://mock-acl:8080
+      FIELDASSIST_DATABASE_URL: postgresql://course:course@pgvector:5432/knowledge
+      FIELDASSIST_REDIS_URL: redis://redis:6379/0
+      FIELDASSIST_CACHE_ENABLED: "true"
+      FIELDASSIST_DATA_DIR: /data
+      # recorded = real Gemini answers, replayed: no key, no cost (the default).
+      FIELDASSIST_LLM_PROVIDER: ${FIELDASSIST_LLM_PROVIDER:-recorded}
+      # Behind a corporate proxy, calls between containers must not go through it.
+      NO_PROXY: localhost,127.0.0.1,mock-acl,pgvector,redis
+    volumes:
+      - ${HOST_COURSE_ROOT:?run this through make e2e-up}/data:/data:ro
+    ports:
+      - "${E2E_PORT:-8000}:8000"
+    depends_on:
+      mock-acl:
+        condition: service_started
+      pgvector:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      # Ready = the ACL and the database answer (GET /health/ready returns 200).
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready', timeout=3)"
+      interval: 3s
+      timeout: 5s
+      retries: 30
+      start_period: 10s

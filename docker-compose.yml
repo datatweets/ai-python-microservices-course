@@ -1,0 +1,46 @@
+# Supporting services for the course. Start only what you need, e.g.:
+#   docker compose up -d --build mock-acl      (Class 1)
+#   docker compose up -d pgvector              (Class 2)
+#   docker compose up -d redis                 (Class 4)
+# Our Python service itself runs with `make run` inside classes/<N>/start.
+
+services:
+  # The mock C# Anti-Corruption Layer (work orders). Used from Class 1.
+  mock-acl:
+    build: ./mock-acl
+    ports:
+      - "${ACL_PORT:-8080}:8080"  # port 8080 busy? ACL_PORT=8081 docker compose up -d mock-acl
+    restart: unless-stopped
+
+  # Postgres + the pgvector extension: the knowledge store. Used from Class 2 (not needed in Class 1).
+  pgvector:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: course
+      POSTGRES_PASSWORD: course
+      POSTGRES_DB: knowledge
+    ports:
+      - "${PG_PORT:-5432}:5432"  # port 5432 busy? PG_PORT=55432 docker compose up -d pgvector
+    volumes:
+      - pgvector-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U course -d knowledge"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Redis: the answer cache. Used from Class 4 (not needed in Classes 1-3).
+  redis:
+    image: redis:8.2
+    # A cache needs no disk: no snapshots, no append-only file, so a stop really empties it.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"  # port 6379 busy? REDIS_PORT=6380 docker compose up -d redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgvector-data:

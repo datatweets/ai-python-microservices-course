@@ -1,0 +1,45 @@
+2026-10-27T00:01:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=72 heatsink_c=36 fwd_w=39.1 vswr=1.23 sync=locked
+2026-10-28T00:00:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=96 heatsink_c=36 fwd_w=38.6 vswr=1.22 sync=locked
+2026-10-28T19:27:00Z rx300-site-0016-a nwrs-ctl[844]: MAJOR TX_POWER_LOW raised serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 fwd_w=29.9 setting_w=40.0 delta_db=-3.8
+2026-10-28T19:27:17Z rx300-site-0016-a nwrs-ctl[844]: MAJOR TX_POWER_LOW TX LED amber; coverage degraded
+2026-10-28T22:56:00Z rx300-site-0016-a nwrs-ctl[844]: INFO TX_POWER_LOW cleared serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 fwd_w=40.0
+2026-10-29T00:03:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=120 heatsink_c=39 fwd_w=38.7 vswr=1.13 sync=locked
+2026-10-30T00:05:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=144 heatsink_c=45 fwd_w=38.9 vswr=1.37 sync=locked
+2026-10-31T00:00:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=168 heatsink_c=43 fwd_w=38.9 vswr=1.18 sync=locked
+2026-11-01T00:05:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=192 heatsink_c=44 fwd_w=40.1 vswr=1.19 sync=locked
+2026-11-02T00:05:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=216 heatsink_c=43 fwd_w=39.4 vswr=1.37 sync=locked
+2026-11-02T09:44:00Z rx300-site-0016-a nwrs-ctl[844]: CRITICAL VSWR_HIGH raised serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 vswr=4.4 fwd_w=17.0 refl_w=4.3
+2026-11-02T09:44:18Z rx300-site-0016-a nwrs-ctl[844]: CRITICAL VSWR_HIGH transmitter shut down; retry in 300 s
+2026-11-02T11:38:00Z rx300-site-0016-a nwrs-ctl[844]: INFO VSWR_HIGH cleared serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 vswr=1.3 after retry
+2026-11-03T00:03:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=240 heatsink_c=37 fwd_w=39.1 vswr=1.35 sync=locked
+2026-11-04T00:01:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=264 heatsink_c=47 fwd_w=38.7 vswr=1.29 sync=locked
+2026-11-05T00:01:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=288 heatsink_c=35 fwd_w=39.1 vswr=1.13 sync=locked
+2026-11-06T00:05:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=312 heatsink_c=39 fwd_w=39.1 vswr=1.14 sync=locked
+2026-11-07T00:00:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=336 heatsink_c=35 fwd_w=40.1 vswr=1.16 sync=locked
+2026-11-08T00:02:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=360 heatsink_c=48 fwd_w=39.5 vswr=1.4 sync=locked
+2026-11-08T12:25:00Z rx300-site-0016-a nwrs-auth[847]: NOTICE AUTH login ok serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 user=noc.amara.adeyemi@northwind-ops.example src=10.47.224.141 via=ssh
+2026-11-09T00:00:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=384 heatsink_c=43 fwd_w=40.1 vswr=1.37 sync=locked
+2026-11-10T00:00:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=408 heatsink_c=36 fwd_w=39.0 vswr=1.12 sync=locked
+2026-11-11T00:02:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=432 heatsink_c=47 fwd_w=40.4 vswr=1.18 sync=locked
+2026-11-12T00:00:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=456 heatsink_c=34 fwd_w=39.1 vswr=1.25 sync=locked
+2026-11-13T00:04:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=480 heatsink_c=47 fwd_w=39.8 vswr=1.13 sync=locked
+2026-11-14T00:03:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=504 heatsink_c=45 fwd_w=39.1 vswr=1.38 sync=locked
+2026-11-14T04:23:00Z rx300-site-0016-a nwrs-ctl[844]: MAJOR TX_POWER_LOW raised serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 fwd_w=22.4 setting_w=40.0 delta_db=-3.5
+2026-11-14T04:23:19Z rx300-site-0016-a nwrs-ctl[844]: MAJOR TX_POWER_LOW TX LED amber; coverage degraded
+2026-11-14T06:50:00Z rx300-site-0016-a nwrs-ctl[844]: INFO TX_POWER_LOW cleared serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 fwd_w=40.0
+2026-11-15T00:02:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=528 heatsink_c=43 fwd_w=38.6 vswr=1.13 sync=locked
+2026-11-16T00:05:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=552 heatsink_c=48 fwd_w=39.8 vswr=1.27 sync=locked
+2026-11-16T13:36:00Z rx300-site-0016-a nwrs-auth[847]: NOTICE AUTH login ok serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 user=noc.amara.adeyemi@northwind-ops.example src=10.40.153.72 via=ssh
+2026-11-17T00:00:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=576 heatsink_c=34 fwd_w=39.8 vswr=1.31 sync=locked
+2026-11-18T00:05:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=600 heatsink_c=46 fwd_w=38.7 vswr=1.24 sync=locked
+2026-11-19T00:02:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=624 heatsink_c=48 fwd_w=39.8 vswr=1.23 sync=locked
+2026-11-19T16:46:00Z rx300-site-0016-a nwrs-ctl[844]: MAJOR TX_POWER_LOW raised serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 fwd_w=20.2 setting_w=40.0 delta_db=-2.4
+2026-11-19T16:46:38Z rx300-site-0016-a nwrs-ctl[844]: MAJOR TX_POWER_LOW TX LED amber; coverage degraded
+2026-11-19T19:11:00Z rx300-site-0016-a nwrs-ctl[844]: INFO TX_POWER_LOW cleared serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 fwd_w=40.0
+2026-11-20T00:04:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=648 heatsink_c=40 fwd_w=39.9 vswr=1.26 sync=locked
+2026-11-21T00:05:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=672 heatsink_c=43 fwd_w=39.9 vswr=1.1 sync=locked
+2026-11-21T13:22:00Z rx300-site-0016-a nwrs-auth[847]: NOTICE AUTH login ok serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 user=ops.lena.marsh@northwind-ops.example src=10.42.173.147 via=ssh
+2026-11-22T00:00:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=696 heatsink_c=39 fwd_w=38.8 vswr=1.15 sync=locked
+2026-11-23T00:02:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=720 heatsink_c=35 fwd_w=39.0 vswr=1.13 sync=locked
+2026-11-24T00:00:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=744 heatsink_c=45 fwd_w=38.6 vswr=1.29 sync=locked
+2026-11-25T00:05:00Z rx300-site-0016-a nwrs-ctl[844]: INFO HEARTBEAT serial=NW-LLWLAWYZ model=RX-300 fw=5.0.2 uptime_h=768 heatsink_c=37 fwd_w=39.0 vswr=1.23 sync=locked
