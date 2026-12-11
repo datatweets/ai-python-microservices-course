@@ -4,7 +4,7 @@
 
 ## 1. Bytes, Base64 and the bill
 
-A technician uploads a 4000 × 3000 JPEG of 4 MB. `prepare_image` turns it into a 1024 × 768 JPEG. Name three things that changed, and say which one lowers the **token** cost. When would you send the image as Base64 instead of raw bytes?
+A technician uploads a 4000 × 3000 JPEG of 4 MB. `prepare_image` turns it into a 1024 × 768 JPEG. Name three things that changed. Does any of them lower the **token** cost on Gemini 3, and if not, what does? When would you send the image as Base64 instead of raw bytes?
 
 ## 2. Upright first
 

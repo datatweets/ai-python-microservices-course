@@ -165,7 +165,7 @@ Then look at your log line in the `make run` terminal:
 "originalBytes": 26303, "sentBytes": 64920, "sentSize": "1024x768"
 ```
 
-Our shipped PNGs are small drawings, so the JPEG we send is bigger than the original. Real phone photos are the opposite, and either way the token bill follows the pixels (1024 × 768), not the bytes.
+Our shipped PNGs are small drawings, so the JPEG we send is bigger than the original. Real phone photos are the opposite: megabytes in, tens of kilobytes out. Either way the token bill is the same, because Gemini 3 bills an image by the media resolution we ask for (`MEDIUM`, about 540 tokens), not by its pixels or bytes. `sentSize` proves the upload stayed small.
 
 ## Check your work
 

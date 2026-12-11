@@ -81,7 +81,7 @@ make check      # every test + progress
 ## A fresh `make check`
 
 ```text
-33 failed, 203 passed, 6 skipped, 1 xfailed, 6 errors
+33 failed, 220 passed, 6 skipped, 1 xfailed, 6 errors
   ✔ Lab 1.3 … ✔ Lab 4.3
   ✘ Lab 5.1   0/4 passing   (4 to go)
   ✘ Lab 5.2   0/13 passing   (13 to go)
@@ -625,8 +625,8 @@ ruff     no Docker  db or redis      make index
 ## `make ci-local`
 
 ```text
-> job unit  ... 216 passed, 6 skipped, 34 deselected, 1 xfailed
-> job integration  ... 34 passed, 1 skipped, 222 deselected
+> job unit  ... 233 passed, 6 skipped, 34 deselected, 1 xfailed
+> job integration  ... 34 passed, 1 skipped, 239 deselected
 > job eval-gate
     service pgvector: healthy
   ✔ answerable_accuracy  0.87   (gate: >= 0.80)
@@ -636,7 +636,7 @@ ruff     no Docker  db or redis      make index
 Local CI run (26 s):  ✔ lint  ✔ unit  ✔ integration  ✔ eval-gate
 ```
 
-- 216 + 34 = 250: nothing lost, nothing twice
+- 233 + 34 = 267: nothing lost, nothing twice
 
 ---
 
@@ -705,8 +705,22 @@ make e2e-down     # all gone, data included
 5. ✔ "What is the warranty period on an RX-300?" -> insufficient_evidence
 6. ✔ the same voice question: X-Cache hit-exact, 0 input tokens, 31 ms
    ✔ the typed question: X-Cache hit-semantic, distance 0.0224
-✔ 17/17 checks passed
 ```
+
+---
+
+## The checklist (7): one connection
+
+```text
+7. ✔ rack-01: match: TX OUT goes to TX IN, as the spec says.
+     [rx-200-wiring-v3.1#tx-out]
+   ✔ rack-03: possible_mismatch: sees RX OUT, port boxed at
+     (449, 368) [recorded]
+✔ 19/19 checks passed
+```
+
+- rack-03: Class 4 said `ok`. Now caught.
+- Same model: one question per cable, a sharper look
 
 ---
 
@@ -721,6 +735,32 @@ make e2e-down     # all gone, data included
 
 ---
 
+## See, then decide
+
+```text
+photo ──> Gemini: "what is each cable plugged into?"
+                   TX OUT <-> RX OUT, box_2d [...]
+spec  ──> data/wiring: TX OUT -> TX IN  (cited)
+Python ─> match | possible_mismatch | need_clearer_photo
+```
+
+- The model reports; Python compares
+- Unsure → `need_clearer_photo`, never a guess
+- No spec (RX-300) → 422, no model call
+
+---
+
+<!-- _class: lab -->
+
+# Lab 5.5: Verify one rack connection
+
+**Goal:** three photos: match, mismatch, too blurry
+**First:** `cp labs-extra/capstone/test_lab5_5_capstone.py tests/`
+**Check:** `make lab N=5` → `✔ Lab 5.5   4/4 passing   [1 known bug (xfail)]`
+**Time:** 20 min
+
+---
+
 ## The full suite, Docker required
 
 ```bash
@@ -728,10 +768,10 @@ make test-all
 ```
 
 ```text
-256 passed, 5 skipped, 1 xfailed in 38.64s
+277 passed, 5 skipped, 2 xfailed in 36.40s
 ```
 
-- 250 + the 6 WebRTC tests
+- 271 + the 6 WebRTC tests
 - 5 skipped: mock ACL on `localhost:8080`
 - No Docker: it **fails**, loudly
 
@@ -753,7 +793,7 @@ the quiz, what you built, next steps
 | 2 | clean data, pgvector search | hit@5, MRR, Testcontainers |
 | 3 | cited RAG, guardrails | eval gate on recordings |
 | 4 | vision, voice, cache | real Redis, an eval |
-| 5 | contracts, containers, CI | 17/17, `make test-all` |
+| 5 | contracts, containers, CI, one cited rack check | 19/19, `make test-all` |
 
 ---
 

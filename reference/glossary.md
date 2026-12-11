@@ -45,6 +45,8 @@
 
 **Base64**: a way to write binary data (like an image) as plain text using 64 safe characters. It makes data about a third bigger. Our API also accepts Base64 JSON at `images:base64`, but multipart is the main path. In Class 4, a JSON body to a vision model carries the image as Base64, while the Python SDK takes raw bytes and encodes them itself; the voice socket sends spoken answers as `audioBase64`. *C#:* `Convert.ToBase64String`. (Lessons 1.7 and 4.1)
 
+**`box_2d`**: where a vision model says an object is in an image: four numbers `[ymin, xmin, ymax, xmax]`, each scaled to 0–1000 whatever the image size. Multiply by the real width and height to get pixels (`pixel_box` in the capstone), so an app can draw a box around the port the model read. *C#:* like a `RectangleF` in relative units. (Class 5 capstone)
+
 ## C
 
 **cache hit / miss / bypass (`X-Cache`)**: what the answer cache did for one request, in the `X-Cache` header of `/diagnose`. `hit-exact`: the same normalized question was cached. `hit-semantic`: a close question was (see `X-Cache-Distance`). `miss`: the chain ran and the answer was stored. `bypass`: the cache was off, Redis was down, or Lab 4.3 wasn't done; the request still works. (Lesson 4.4, Lab 4.3)
@@ -274,6 +276,8 @@
 **marker (pytest)**: a label on a test or test file, such as `pytest.mark.lab1_3` or `pytest.mark.db`, used to select tests with `-m`. `-m` takes a Boolean expression: `-m "not db and not redis and not eval"` is everything that needs no Docker (the CI unit job). Markers are registered in `pyproject.toml`. *C#:* `[Trait("Category", "Db")]` with `dotnet test --filter`. (Pre-work 06, Lesson 5.1)
 
 **`match` statement**: Python's pattern-matching branch: `match value:` followed by `case` blocks, with `case _:` as the default. *C#:* a `switch` statement or expression, with no fall-through. (Pre-work 02)
+
+**media resolution**: the setting that tells Gemini how many tokens to spend on each image: about 270 at `LOW`, 540 at `MEDIUM` and 1,100 at `HIGH` on Gemini 3. It, not the photo's pixels or file size, sets an image's token cost. We use `MEDIUM` for the Class 4 rack check and `HIGH` in the Class 5 capstone, where the model must follow crossing cables. (Lesson 4.1, Lab 4.1)
 
 **middleware**: code that runs around every request and response, such as our correlation-ID and logging middleware. *C#:* ASP.NET Core middleware (`app.Use(...)`). (Lesson 1.5)
 
@@ -547,6 +551,8 @@
 
 **WebSocket**: a long-lived, two-way connection over one TCP socket, started with an HTTP upgrade. We use one to stream audio chunks from the technician and send acknowledgments back. *C#:* ASP.NET Core WebSockets or, at a higher level, SignalR. (Lesson 1.7)
 
+**wiring spec**: an approved table of which port each cable must connect to, one row per connection (`data/wiring/rx-200-wiring.md`). The capstone looks a rule up by model and port, then compares it with what the vision model saw, in plain Python. A lookup finds the rule or says there is none; unlike a vector search, it never returns "the closest" one. (Class 5 capstone)
+
 **`with` statement**: runs a block inside a context manager, so cleanup always happens: `with open(path) as f:`. `async with` is the async version. *C#:* `using` and `await using`. (Pre-work 05)
 
 **work order**: the record the C# ACL creates for each inspection, with an ID like `WO-000123`. The ACL owns it; our service only asks for it. (Lesson 1.6)
@@ -555,4 +561,4 @@
 
 ## X
 
-**xfail (pytest)**: a result that means "this test runs, and we expect it to fail because of a known bug": `@pytest.mark.xfail(strict=True, raises=AssertionError, reason="...")`. `raises=` limits the expected failure to that exception, so a crash isn't hidden as the known bug. It documents the bug and keeps it visible (`[1 known bug (xfail)]` in our progress table). With `strict=True`, a test that unexpectedly passes (**XPASS**) fails the run, so a fixed bug gets noticed. Ours: rack-03, which the recorded model reads as `ok`. *C#:* no direct match; the closest is a test asserting the current wrong behavior with a `// BUG` comment. (Lesson 5.5, Lab 5.3)
+**xfail (pytest)**: a result that means "this test runs, and we expect it to fail because of a known bug": `@pytest.mark.xfail(strict=True, raises=AssertionError, reason="...")`. `raises=` limits the expected failure to that exception, so a crash isn't hidden as the known bug. It documents the bug and keeps it visible (`[1 known bug (xfail)]` in our progress table). With `strict=True`, a test that unexpectedly passes (**XPASS**) fails the run, so a fixed bug gets noticed. Ours: rack-03, which the recorded model reads as `ok` (Lab 5.3), and the seated fan plug on rack-01, which it reads as an empty socket (capstone, Lab 5.5). *C#:* no direct match; the closest is a test asserting the current wrong behavior with a `// BUG` comment. (Lesson 5.5, Lab 5.3)

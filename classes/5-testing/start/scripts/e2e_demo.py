@@ -9,6 +9,7 @@ Usage (after `make e2e-up`):  make e2e-demo        (or: uv run python -m scripts
 4. Voice question over the WebSocket: transcript, a cited answer, and a spoken answer.
 5. An unsupported question (warranty) is declined, not guessed.
 6. The same voice question again is a cache hit (0 tokens), and so is the typed version.
+7. Verify one connection: TX OUT matches the wiring spec on rack-01, not on rack-03.
 
 It prints a ✔/✘ checklist and exits 1 if anything is ✘. Each run uses a new tenant id,
 so the first voice question is always a cache miss.
@@ -38,6 +39,7 @@ from tests.fakes import valid_inspection
 
 FRAME_BYTES = 32_000  # 1 s of 16 kHz mono PCM16, like a phone app would send
 RACK_PHOTO = "rack-04-px50-fan-unplugged.png"
+CONNECTION_PHOTOS = ("rack-01-rx200-ok.png", "rack-03-rx200-txrx-swapped.png")
 ANSWERABLE_CLIP = "q01-fan-alarm"
 DECLINE_CLIP = "q06-warranty-out-of-scope"
 TYPED_QUESTION = (  # golden g01: the typed version of what q01 says out loud
@@ -250,6 +252,43 @@ def step_repeat(http: httpx.Client, scenario: Scenario, first: dict[str, Any], t
     )
 
 
+def verify_tx_out(http: httpx.Client, scenario: Scenario, photo: str) -> dict[str, Any]:
+    """POST one photo to verify-connection for the RX-200's TX OUT port."""
+    path = scenario.data_dir / "images" / photo
+    response = http.post(
+        f"/api/v1/inspections/{uuid.uuid4()}/verify-connection",
+        files={"file": (path.name, path.read_bytes(), "image/png")},
+        data={"model": "RX-200", "port": "TX OUT"},
+    )
+    return {"status": response.status_code, **response.json()}
+
+
+def step_connection(http: httpx.Client, scenario: Scenario, todo: Checklist) -> None:
+    """7. The capstone feature: the model says what it sees, Python compares with the spec."""
+    todo.section("7. Verify one connection (TX OUT against the RX-200 wiring spec)")
+    good = verify_tx_out(http, scenario, CONNECTION_PHOTOS[0])
+    todo.check(
+        good["status"] == 200
+        and good.get("verdict") == "match"
+        and good.get("citation", {}).get("id") == "rx-200-wiring-v3.1#tx-out",
+        f"rack-01: {good.get('verdict')}: {good.get('reason')} "
+        f"[{good.get('citation', {}).get('id')}]",
+        str(good)[:200],
+    )
+    bad = verify_tx_out(http, scenario, CONNECTION_PHOTOS[1])
+    box = bad.get("box") or {}
+    todo.check(
+        bad["status"] == 200
+        and bad.get("verdict") == "possible_mismatch"
+        and bad.get("observed") == "RX OUT"
+        and bad.get("provider") == "recorded"
+        and bool(box),
+        f"rack-03: {bad.get('verdict')}: sees {bad.get('observed')}, port boxed at "
+        f"({box.get('x')}, {box.get('y')}) [{bad.get('provider')}]",
+        str(bad)[:200],
+    )
+
+
 def main() -> int:
     """Run the scenario; exit 0 only if every check is ✔."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -268,6 +307,7 @@ def main() -> int:
                 step_decline(scenario, todo)
                 if first:
                     step_repeat(http, scenario, first, todo)
+                step_connection(http, scenario, todo)
     except (httpx.HTTPError, OSError) as exc:
         todo.check(False, f"could not talk to {scenario.server}", f"{type(exc).__name__}: {exc}")
     passed = sum(todo.results)

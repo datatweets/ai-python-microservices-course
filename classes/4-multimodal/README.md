@@ -8,7 +8,7 @@
 
 ## What you'll be able to do by 17:00
 
-1. Send images to a vision model the cost-aware way: raw bytes vs Base64, downscale to 1024 px, strip EXIF, cap the tokens.
+1. Send images to a vision model the cost-aware way: raw bytes vs Base64, downscale to 1024 px, strip EXIF, pick the media resolution (it sets an image's token cost), cap the tokens.
 2. Get a structured, checked verdict (`RackCheck`), including an honest `cannot_tell`, and explain why a confident model can still be wrong.
 3. Handle audio correctly: PCM16, sample rate, WAV headers, buffering WebSocket chunks; speech-to-text with Gemini; short, cached text-to-speech.
 4. Build a Redis semantic cache: exact and semantic keys, tenant and source-version isolation, TTL and invalidation, with measured latency and tokens saved.

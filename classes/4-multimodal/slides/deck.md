@@ -140,12 +140,12 @@ One switch for all four · `provider` says who **really** answered
 
 ---
 
-## Tokens follow pixels
+## Tokens follow the resolution setting
 
-- A model bills an image by its pixels
-- Not by its file size
-- 4000 px photo: several times the tokens
-- Labels still readable at 1024 px
+- Gemini 3: a token budget per image
+- `MEDIUM` ≈ 540 tokens, at any pixel size
+- `LOW` ≈ 270 · `HIGH` ≈ 1,100
+- Still shrink: smaller, faster upload
 - `image.thumbnail((1024, 1024))`
 - Our checks: about 818 input tokens each
 

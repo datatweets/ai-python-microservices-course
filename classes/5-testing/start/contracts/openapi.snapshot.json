@@ -476,6 +476,94 @@
         }
       }
     },
+    "/api/v1/inspections/{inspection_id}/verify-connection": {
+      "post": {
+        "tags": [
+          "vision"
+        ],
+        "summary": "Check one cable in a rack photo against the approved wiring spec",
+        "description": "Find the rule, read the photo, let the model say what it sees, let Python decide.",
+        "operationId": "verifyConnection",
+        "parameters": [
+          {
+            "name": "inspection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Inspection Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_verifyConnection"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionCheck"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/api/v1/webrtc/offer": {
       "post": {
         "tags": [
@@ -563,6 +651,34 @@
         ],
         "title": "Body_uploadImage"
       },
+      "Body_verifyConnection": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "A PNG or JPEG photo of the rack"
+          },
+          "model": {
+            "$ref": "#/components/schemas/EquipmentModel",
+            "description": "The equipment in the photo"
+          },
+          "port": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Port",
+            "description": "e.g. TX OUT"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "model",
+          "port"
+        ],
+        "title": "Body_verifyConnection"
+      },
       "Citation": {
         "properties": {
           "chunkId": {
@@ -601,6 +717,80 @@
         ],
         "title": "Citation",
         "description": "Where a step came from: enough for a client to show and link the source."
+      },
+      "ConnectionCheck": {
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "match",
+              "possible_mismatch",
+              "need_clearer_photo"
+            ],
+            "title": "Verdict"
+          },
+          "model": {
+            "$ref": "#/components/schemas/EquipmentModel"
+          },
+          "port": {
+            "type": "string",
+            "title": "Port"
+          },
+          "expected": {
+            "type": "string",
+            "title": "Expected"
+          },
+          "observed": {
+            "type": "string",
+            "title": "Observed"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "citation": {
+            "$ref": "#/components/schemas/SpecCitation"
+          },
+          "box": {
+            "$ref": "#/components/schemas/PixelBox"
+          },
+          "visionModel": {
+            "type": "string",
+            "title": "Visionmodel"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "fake",
+              "recorded",
+              "gemini"
+            ],
+            "title": "Provider"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "verdict",
+          "model",
+          "port",
+          "expected",
+          "observed",
+          "reason",
+          "citation",
+          "visionModel",
+          "provider"
+        ],
+        "title": "ConnectionCheck",
+        "description": "POST /api/v1/inspections/{id}/verify-connection: one port, checked against the spec."
       },
       "DiagnosisRequest": {
         "properties": {
@@ -1121,6 +1311,36 @@
         "title": "LiveStatus",
         "description": "The process is up."
       },
+      "PixelBox": {
+        "properties": {
+          "x": {
+            "type": "integer",
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "title": "Y"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height"
+        ],
+        "title": "PixelBox",
+        "description": "Where the port is in the uploaded photo, in pixels (to draw a box around it)."
+      },
       "Priority": {
         "type": "string",
         "enum": [
@@ -1305,6 +1525,36 @@
         ],
         "title": "Severity",
         "description": "How bad the technician thinks it is. A StrEnum serializes as its value, e.g. \"high\"."
+      },
+      "SpecCitation": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "section": {
+            "type": "string",
+            "title": "Section"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "version",
+          "section"
+        ],
+        "title": "SpecCitation",
+        "description": "Where the expected wiring comes from: an approved wiring-spec excerpt in data/wiring."
       },
       "Usage": {
         "properties": {

@@ -218,3 +218,19 @@ class BadAudioError(ValidationFailedError):
     """Class 4: audio that is not 16 kHz, mono, 16-bit PCM (or not a WAV file at all)."""
 
     title = "The audio is not 16 kHz mono PCM16"
+
+
+class NoWiringSpecError(AppError):
+    """Capstone: there is no approved wiring spec for this model, so we don't guess."""
+
+    status = 422
+    type_slug = "no-wiring-spec"
+    title = "There is no approved wiring spec for this model"
+
+
+class UnknownPortError(AppError):
+    """Capstone: the wiring spec has no rule for this port."""
+
+    status = 422
+    type_slug = "unknown-port"
+    title = "The wiring spec has no rule for this port"

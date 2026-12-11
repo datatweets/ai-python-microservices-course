@@ -85,6 +85,8 @@ class Settings(BaseSettings):
     # Below this confidence a rack check says "cannot_tell" instead of guessing.
     vision_min_confidence: float = 0.6
     vision_max_output_tokens: int = 400
+    # Capstone: what the model sees at each port (4 ports with boxes is about 300 tokens).
+    ports_max_output_tokens: int = 800
     stt_max_output_tokens: int = 200
     # Spoken answers are short: at most this many words (cost rule 5).
     tts_max_words: int = 40

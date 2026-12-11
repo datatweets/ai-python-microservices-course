@@ -52,7 +52,8 @@ RETRY_WAIT_SECONDS = 2.0
 RETRY_CODES = {429, 500, 502, 503, 504}
 # Gemini 3 "thinks" before answering, and thinking tokens count against the output cap.
 THINKING = types.ThinkingConfig(thinking_level=types.ThinkingLevel.MINIMAL)
-# MEDIUM keeps the labels on a 1024 px photo readable for fewer tokens than HIGH.
+# The image's token cost: MEDIUM is about 540 tokens per photo, at any pixel size (LOW about
+# 270, HIGH about 1,100; measured on gemini-3.5-flash-lite). MEDIUM keeps our labels readable.
 MEDIA_RESOLUTION = types.MediaResolution.MEDIA_RESOLUTION_MEDIUM
 
 STT_PROMPT = (
@@ -266,8 +267,15 @@ class RecordedVisionModel:
 class GeminiVisionModel:
     """Live Gemini: images + prompt in, JSON in the given schema out."""
 
-    def __init__(self, client: Any, model: str, max_output_tokens: int) -> None:
+    def __init__(
+        self,
+        client: Any,
+        model: str,
+        max_output_tokens: int,
+        media_resolution: types.MediaResolution = MEDIA_RESOLUTION,
+    ) -> None:
         self.client, self.model, self.max_output_tokens = client, model, max_output_tokens
+        self.media_resolution = media_resolution
 
     def generate(
         self, contents: Sequence[Any], *, schema: type[BaseModel], image_sha256: str
@@ -279,7 +287,7 @@ class GeminiVisionModel:
             max_output_tokens=self.max_output_tokens,
             temperature=0.0,
             thinking_config=THINKING,
-            media_resolution=MEDIA_RESOLUTION,
+            media_resolution=self.media_resolution,
         )
         parts = [to_sdk_part(content) for content in contents]
         response = call_gemini(

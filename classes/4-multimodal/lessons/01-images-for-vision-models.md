@@ -34,9 +34,21 @@ What goes in `data` depends on how you talk to the API:
 
 `to_inline_part(img, mode="bytes" | "base64")` builds both, so you can see the difference. The given `to_sdk_part` in `app/services/multimodal.py` turns a Base64 string back into bytes before the SDK sees it. Inline data is fine for our small images. For files of many megabytes (long videos, for example), Gemini has a separate Files API; we don't need it.
 
-### Why shrink to 1024 px
+### What an image costs, and why we still shrink it
 
-A vision model bills an image by its **pixels**, not by its file size: it cuts the picture into pieces and turns each into tokens. A 4000 × 3000 photo costs several times more than the same photo at 1024 × 768, and the port labels are still readable at 1024. So `prepare_image` calls `image.thumbnail((1024, 1024))`. It keeps the aspect ratio and never makes a small image bigger. The given model code also asks Gemini for `MEDIA_RESOLUTION_MEDIUM`: our recorded checks used about 818 input tokens each (photo plus prompt).
+Gemini 3 bills an image by the **media resolution** you ask for, not by its pixels or its file size. The setting is a token budget per image: about 270 tokens at `LOW`, 540 at `MEDIUM` and 1,100 at `HIGH`. We measured it on `gemini-3.5-flash-lite` with one rack photo saved at three sizes:
+
+| Photo sent | File | Image tokens at `MEDIUM` |
+| --- | --- | --- |
+| 384 × 288 | 15 KB | about 540 |
+| 1024 × 768 | 63 KB | about 540 |
+| 4000 × 3000 | 392 KB | about 540 |
+
+So the cost dial is the resolution setting. The given model code asks for `MEDIA_RESOLUTION_MEDIUM`, which keeps our port labels readable: our recorded checks used about 818 input tokens each (photo plus prompt). Need finer detail, like small labels or crossing cables? `HIGH` doubles the image tokens.
+
+`prepare_image` still shrinks the photo with `image.thumbnail((1024, 1024))`, for three reasons. A 4000-pixel phone photo is a big, slow upload, and inline requests stop at 20 MB. At a fixed budget of about 540 tokens, the extra pixels add no detail the model can use. And we re-encode the photo anyway to drop EXIF (next section), so shrinking it costs nothing extra. `thumbnail` keeps the aspect ratio and never makes a small image bigger.
+
+> **Watch out:** older Gemini models and some other vendors' vision models do bill by pixels (by tiles of the image). There, shrinking also cuts tokens. Check the pricing page of the model you use.
 
 ### Why strip EXIF
 
@@ -100,7 +112,7 @@ Tag 271 is the camera maker, 274 the orientation, 34853 the GPS block. All gone.
 
 - A vision model reads images and text in one request; the image is an inline part.
 - Raw bytes with the SDK, Base64 (33% bigger) in a JSON body.
-- Tokens follow pixels: downscale to 1024 px with `thumbnail`.
+- An image's tokens follow the media resolution setting (about 540 at `MEDIUM`), not its pixels or bytes. Shrink to 1024 px anyway: a smaller, faster upload.
 - Turn the photo upright, then re-encode: the new JPEG has no EXIF, so no GPS leaks.
 - Keep the sha256 of the original: it's the photo's id.
 

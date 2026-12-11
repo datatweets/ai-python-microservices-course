@@ -24,7 +24,7 @@ Local CI run (26 s):
 Run `make lab N=4` and `make ci-local` now:
 
 ```text
-================ 11 failed, 1 skipped, 245 deselected in 0.33s =================
+================ 11 failed, 1 skipped, 262 deselected in 0.33s =================
 ================================= Lab progress =================================
   ✘ Lab 5.4   0/11 passing   (11 to go)
 
@@ -74,7 +74,7 @@ make lab N=4
 ```
 
 ```text
-============ 8 failed, 3 passed, 1 skipped, 245 deselected in 0.30s ============
+============ 8 failed, 3 passed, 1 skipped, 262 deselected in 0.30s ============
 ```
 
 The failures now say what's missing: `AssertionError: Missing jobs: ['unit', 'integration', 'eval-gate']. Use exactly these names: ['lint', 'unit', 'integration', 'eval-gate']`.
@@ -138,7 +138,7 @@ make lab N=4
 ```
 
 ```text
-================ 11 passed, 1 skipped, 245 deselected in 0.21s =================
+================ 11 passed, 1 skipped, 262 deselected in 0.21s =================
 ================================= Lab progress =================================
   ✔ Lab 5.4   11/11 passing
 ```
@@ -165,17 +165,17 @@ It runs each job's `run:` steps in `needs` order, skips the `uses:` actions (you
     run   uv sync --locked
     run   make lint
 All checks passed!
-107 files already formatted
+113 files already formatted
 
 ▶ job unit  (Unit and API tests (no Docker))
     ...
     run   uv run pytest -m "not db and not redis and not eval"
-=========== 216 passed, 6 skipped, 34 deselected, 1 xfailed in 1.77s ===========
+=========== 233 passed, 6 skipped, 34 deselected, 1 xfailed in 2.33s ===========
 
 ▶ job integration  (Integration tests (Testcontainers pgvector and Redis))
     ...
     run   uv run pytest -m "db or redis"
-================ 34 passed, 1 skipped, 222 deselected in 9.46s =================
+================ 34 passed, 1 skipped, 239 deselected in 7.92s =================
 
 ▶ job eval-gate  (Eval gate (golden set, recorded answers))
     service pgvector: healthy
@@ -202,7 +202,7 @@ Local CI run (26 s):
 
 Read it like a pipeline run:
 
-- **unit + integration = everything.** 216 + 34 = 250 passed, the same as `make check` (with Lab 5.1's 9 table rows; each extra row adds one to `unit`). The markers split the suite cleanly, with nothing lost and nothing run twice.
+- **unit + integration = everything.** 233 + 34 = 267 passed, the same as `make check` (with Lab 5.1's 9 table rows; each extra row adds one to `unit`). The markers split the suite cleanly, with nothing lost and nothing run twice.
 - **The eval gate** builds a fresh index in an empty database (`477 to insert`) and scores the golden set with recorded answers: Class 3's 0.87 / 1.00 / 1.00, at no cost.
 - **Two ✘ lines in a green gate.** The lines cut from the output above include `✘ g03 answerable insufficient_evidence declined or wrong source` and the same for g10, each with `↳ model-output-invalid: the model's reply did not match DiagnosisAnswer`. Those are Class 3's known misses: the recorded model's reply was cut off at the 512-token cap, and the guardrail turned it into a safe decline. 13 of 15 answerable questions is 0.87, above the 0.80 gate, so the job passes. A gate checks a score with a threshold, not every single question; a third miss (0.80) would still pass, a fourth (0.73) would fail it.
 - **The service container** got a free local port, so it doesn't clash with your `make db-up` on 5432. It's removed when the job ends.
@@ -241,7 +241,7 @@ make ci-local      # ✔ lint ✔ unit ✔ integration ✔ eval-gate
 With all four labs done, the end of `make check` (Docker running) is:
 
 ```text
-================== 250 passed, 6 skipped, 1 xfailed in 10.07s ==================
+================== 267 passed, 6 skipped, 1 xfailed in 9.76s ==================
   ...
   ✔ Lab 5.1   12/12 passing
   ✔ Lab 5.2   13/13 passing

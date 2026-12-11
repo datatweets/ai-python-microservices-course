@@ -85,6 +85,7 @@ markers = [
     "lab5_2: Lab 5.2 Contract tests and real-container tests",
     "lab5_3: Lab 5.3 AI behavior tests",
     "lab5_4: Lab 5.4 CI workflow",
+    "lab5_5: Lab 5.5 Capstone: verify one rack connection",
 ]
 filterwarnings = [
     # testcontainers and the docker SDK warn about their own internals; not your code.

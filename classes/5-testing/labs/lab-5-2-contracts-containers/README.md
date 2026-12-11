@@ -31,7 +31,7 @@ Run `make lab N=2` now:
 ERROR tests/test_lab5_2_containers.py::test_filters_run_in_sql_and_hybrid_finds_exact_codes
 ERROR tests/test_lab5_2_containers.py::test_a_cached_answer_expires_after_its_ttl
 ERROR tests/test_lab5_2_containers.py::test_each_test_starts_with_an_empty_cache_and_tenants_stay_apart
-============ 9 failed, 1 skipped, 243 deselected, 4 errors in 0.33s ============
+============ 9 failed, 1 skipped, 260 deselected, 4 errors in 0.33s ============
 ================================= Lab progress =================================
   ✘ Lab 5.2   0/13 passing   (13 to go)
 ```
@@ -62,7 +62,7 @@ uv run pytest -m lab5_2 -k snapshot
 ```
 
 ```text
-================= 1 passed, 1 skipped, 255 deselected in 0.12s =================
+================= 1 passed, 1 skipped, 272 deselected in 0.12s =================
 ```
 
 (The `1 skipped` is the optional WebRTC file, as in Lab 5.1. The `deselected` number depends on how many table rows you wrote there.)
@@ -83,7 +83,7 @@ uv run pytest -m lab5_2 -k csharp
 ```
 
 ```text
-================= 1 passed, 1 skipped, 255 deselected in 0.13s =================
+================= 1 passed, 1 skipped, 272 deselected in 0.13s =================
 ```
 
 ### Step 3: Invalid payloads never reach the ACL
@@ -109,7 +109,7 @@ tests/test_lab5_2_contracts.py::test_an_invalid_payload_never_reaches_the_acl[no
 tests/test_lab5_2_contracts.py::test_an_invalid_payload_never_reaches_the_acl[in-the-future] PASSED [ 71%]
 tests/test_lab5_2_contracts.py::test_an_invalid_payload_never_reaches_the_acl[no-timezone] PASSED [ 85%]
 tests/test_lab5_2_contracts.py::test_an_invalid_payload_never_reaches_the_acl[extra-field] PASSED [100%]
-================= 7 passed, 1 skipped, 249 deselected in 0.14s =================
+================= 7 passed, 1 skipped, 266 deselected in 0.14s =================
 ```
 
 `a-name-not-an-id` matters most: `technicianId` must be an id like `TECH-0007`, never a person's name, so a name is rejected before it can reach the system of record.
@@ -199,7 +199,7 @@ uv run pytest -m lab5_2 -k "seeded or filters"
 ```text
 NOT DONE YET → TODO(lab5.2): Seed 5 chunks and check the top hit.
 NOT DONE YET → TODO(lab5.2): Check the filters and a hybrid search.
-================= 2 failed, 1 skipped, 254 deselected in 4.40s =================
+================= 2 failed, 1 skipped, 271 deselected in 4.40s =================
 ```
 
 Errors became failures: setup now works (a real container started, in about 4 s), and the tests reach their own TODOs.
@@ -220,7 +220,7 @@ uv run pytest -m lab5_2 -k seeded
 ```
 
 ```text
-================= 1 passed, 1 skipped, 255 deselected in 1.79s =================
+================= 1 passed, 1 skipped, 272 deselected in 1.79s =================
 ```
 
 ### Step 7: Filters and hybrid search, in real SQL
@@ -249,7 +249,7 @@ SETUP    S pgvector_container
         TEARDOWN F knowledge_db
 TEARDOWN S pgvector_container
 TEARDOWN S event_loop_policy
-================= 2 passed, 1 skipped, 254 deselected in 1.81s =================
+================= 2 passed, 1 skipped, 271 deselected in 1.81s =================
 ```
 
 One container (`S`, session) and a fresh, empty index per test (`F`, function). The first and last lines are `event_loop_policy`, pytest-asyncio's own session fixture (Lesson 5.4); ignore it.
@@ -267,7 +267,7 @@ uv run pytest -m lab5_2 -k "ttl or tenants"
 ```text
 NOT DONE YET → TODO(lab5.2): Store with a 1 s TTL and watch it expire.
 NOT DONE YET → TODO(lab5.2): Prove isolation per test and per tenant.
-================= 2 failed, 1 skipped, 254 deselected in 0.76s =================
+================= 2 failed, 1 skipped, 271 deselected in 0.76s =================
 ```
 
 Redis starts in well under a second once the image is local.
@@ -291,7 +291,7 @@ uv run pytest -m lab5_2 -k ttl --durations=1
 
 ```text
 1.52s call     tests/test_lab5_2_containers.py::test_a_cached_answer_expires_after_its_ttl
-================= 1 passed, 1 skipped, 255 deselected in 2.17s =================
+================= 1 passed, 1 skipped, 272 deselected in 2.17s =================
 ```
 
 This is the one test today that waits on the clock. It waits 1.5 s for a 1 s TTL (a safe margin) and asserts on the keys being gone, not on a time.
@@ -307,7 +307,7 @@ uv run pytest -m lab5_2 -k tenants
 ```
 
 ```text
-================= 1 passed, 1 skipped, 255 deselected in 0.58s =================
+================= 1 passed, 1 skipped, 272 deselected in 0.58s =================
 ```
 
 **Break it, and watch it fail.** A passing test proves something only if it *can* fail. In `tests/containers.py`, put a `#` in front of `client.flushdb()` in the `cache_redis` fixture, then run Steps 9 and 10 together (Step 10 alone runs first, so there's nothing to flush):
@@ -320,7 +320,7 @@ uv run pytest -m lab5_2 -k "ttl or tenants"
 E   AssertionError: cache_redis should hand every test an empty Redis
 E   assert 2 == 0
 ...
-============ 1 failed, 1 passed, 1 skipped, 254 deselected in 2.32s ============
+============ 1 failed, 1 passed, 1 skipped, 271 deselected in 2.32s ============
 ```
 
 The 2 is Step 9's `globex` keys. Remove the `#` again. Before Step 9 left those keys, this test passed even without `flushdb()`: Step 9's own keys had expired, so "empty" was true by luck. That's a **vacuous** test (Lesson 5.5).
@@ -332,7 +332,7 @@ make lab N=2
 ```
 
 ```text
-================ 13 passed, 1 skipped, 243 deselected in 3.83s =================
+================ 13 passed, 1 skipped, 260 deselected in 3.83s =================
 ================================= Lab progress =================================
   ✔ Lab 5.2   13/13 passing
 ```

@@ -16,10 +16,12 @@ use the fictional 555-01xx range and e-mails use `.example` domains.
 | `recordings/rag/` | real Gemini answers to the golden and demo requests (and the Class 4 voice questions), replayed offline | Classes 3–5 |
 | `embeddings/` | pre-computed Gemini and local vectors, query cache | Classes 2–5 |
 | `samples/` | small request bodies, a rack photo and a voice clip | Class 1 |
-| `images/` | 6 rack photos (drawn) + `labels.json` (expected verdicts) | Classes 4–5 |
+| `images/` | 6 rack photos (drawn) + `labels.json` (expected verdicts) + `ports.json` (what each photo shows at its ports) | Classes 4–5 |
 | `audio/` | 6 technician voice questions (16 kHz mono PCM16 WAV) + `transcripts.json` | Classes 4–5 |
 | `recordings/vision/` | real Gemini rack checks, keyed by the photo's sha256 | Classes 4–5 |
 | `recordings/tts/` | real Gemini spoken answers (WAV) + `index.json` | Classes 4–5 |
+| `wiring/` | 2 approved wiring-spec excerpts (RX-200, PX-50): one row per checkable connection | Class 5 capstone |
+| `recordings/ports/` | real Gemini observations of each photo's cables, keyed by (model, prompt, photo) | Class 5 capstone |
 
 ## Manuals (`manuals/*.md`)
 
@@ -103,6 +105,24 @@ calls the swapped-jumper rack **ok at confidence 1.00**, a deliberate lesson exa
 (confident is not the same as correct; a vision check is a first screen, not a sign-off).
 Its rack-05 answer also lists a muddled first finding before the real ground-strap one.
 
+## Wiring specs and port observations (`wiring/`, `images/ports.json`, `recordings/ports/`)
+
+The Class 5 capstone checks one connection at a time. `wiring/rx-200-wiring.md` and
+`wiring/px-50-wiring.md` are short "approved excerpts": a `Source: ... · Version: ... ·
+Section: ...` line, then a table with one row per port (`TX OUT | TX IN | DUPLEXER DX-2 |
+coax jumper`). There is deliberately no RX-300 spec, so the API can show what it does
+when a spec is missing (a 422, and no model call).
+
+`images/ports.json` is the ground truth for the same six photos, in the shape the model is
+asked for: every cable with the printed label at each end (`null` = loose or leaves the
+photo), the empty ports, and `photoReadable`. The fake port model answers from it.
+
+`recordings/ports/` holds what `gemini-3.5-flash-lite` really saw, at high media
+resolution. The TX/RX coax jumpers are right on every photo, including rack-03's swap.
+The fan plug is not: it calls rack-01's seated plug an empty socket (a known miss, kept
+visible with an `xfail`), and it misses rack-05's empty GND stud, so that answer is
+"need a clearer photo". No answer is a wrong "match".
+
 ## Voice questions (`audio/`)
 
 Made by `scripts/make_audio.sh` (macOS `say` + `afconvert`, finished by `audio_clips.py`):
@@ -154,7 +174,9 @@ bash data/scripts/make_audio.sh
 ```
 
 A new photo or clip has a new sha256, so its recorded answer must be re-recorded
-(trainer: `make record-multimodal STEP=vision|stt|rag|tts` in `solutions/class-4`).
+(trainer: `make record-multimodal STEP=vision|stt|rag|tts` in `solutions/class-4`). A new
+photo, a changed wiring spec or a changed port prompt also needs
+`make record-multimodal STEP=ports` in `solutions/class-5`.
 
 The embeddings need a Class 2 solution (its chunker and redaction) and, for new Gemini
 vectors, a key. Unchanged chunks reuse their old vectors, so a re-run is nearly free:

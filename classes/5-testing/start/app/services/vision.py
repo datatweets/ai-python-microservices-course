@@ -4,10 +4,12 @@
                 -> to_inline_part    the image as an inline part: bytes or Base64     (Lab 4.1)
                 -> check_rack        prompt + structured output -> RackCheck          (Lab 4.1)
 
-Why prepare first? A vision model bills by image size (tiles), not by file size, so a
-4000 px phone photo costs several times more tokens than the same photo at 1024 px and
-is not more useful. EXIF can hold the GPS position of the site and the phone's owner:
-never send it to a third party. Re-encoding the pixels into a new file drops it.
+Why prepare first? Not for the token bill: Gemini 3 bills an image by the media
+resolution we ask for (MEDIUM: about 540 tokens), whatever its pixels or bytes. A 4000 px
+phone photo is just a slower, bigger upload (and inline requests stop at 20 MB), with no
+detail the model can use at that budget. EXIF can hold the GPS position of the site and
+the phone's owner: never send it to a third party. Re-encoding the pixels into a new
+file drops it, and the downscale happens in the same step.
 """
 
 from __future__ import annotations

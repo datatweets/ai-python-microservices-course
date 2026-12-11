@@ -52,7 +52,8 @@ RETRY_WAIT_SECONDS = 2.0
 RETRY_CODES = {429, 500, 502, 503, 504}
 # Gemini 3 "thinks" before answering, and thinking tokens count against the output cap.
 THINKING = types.ThinkingConfig(thinking_level=types.ThinkingLevel.MINIMAL)
-# MEDIUM keeps the labels on a 1024 px photo readable for fewer tokens than HIGH.
+# The image's token cost: MEDIUM is about 540 tokens per photo, at any pixel size (LOW about
+# 270, HIGH about 1,100; measured on gemini-3.5-flash-lite). MEDIUM keeps our labels readable.
 MEDIA_RESOLUTION = types.MediaResolution.MEDIA_RESOLUTION_MEDIUM
 
 STT_PROMPT = (

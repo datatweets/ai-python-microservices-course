@@ -14,7 +14,17 @@ from fastapi import FastAPI
 from fastapi.routing import APIRoute
 from pydantic.alias_generators import to_camel
 
-from app.api import diagnose, health, inspections, knowledge, media, vision, voice, webrtc
+from app.api import (
+    connections,
+    diagnose,
+    health,
+    inspections,
+    knowledge,
+    media,
+    vision,
+    voice,
+    webrtc,
+)
 from app.config import Settings, get_settings
 from app.errors import register_error_handlers
 from app.export_openapi import drop_null_options
@@ -100,6 +110,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(knowledge.router)
     app.include_router(diagnose.router)
     app.include_router(vision.router)
+    app.include_router(connections.router)
     app.include_router(voice.router)
     app.include_router(webrtc.router)
     use_generator_friendly_openapi(app)

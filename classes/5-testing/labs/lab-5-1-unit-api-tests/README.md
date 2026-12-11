@@ -17,7 +17,7 @@ Today the app code is finished; you write the **tests**. In this lab you write f
 At the end, `make lab N=1` shows:
 
 ```text
-================ 12 passed, 1 skipped, 244 deselected in 0.13s =================
+================ 12 passed, 1 skipped, 261 deselected in 0.13s =================
 ================================= Lab progress =================================
   ✔ Lab 5.1   12/12 passing
 ```
@@ -36,7 +36,7 @@ FAILED tests/test_lab5_1_unit_api.py::test_compute_priority_table[todo-add-rows]
 FAILED tests/test_lab5_1_unit_api.py::test_acl_client_retries_a_timeout_then_succeeds
 ERROR tests/test_lab5_1_unit_api.py::test_validation_error_has_the_problem_details_shape
 ERROR tests/test_lab5_1_unit_api.py::test_create_inspection_sends_one_work_order_to_the_acl
-============ 2 failed, 1 skipped, 244 deselected, 2 errors in 0.20s ============
+============ 2 failed, 1 skipped, 261 deselected, 2 errors in 0.20s ============
 ================================= Lab progress =================================
   ✘ Lab 5.1   0/4 passing   (4 to go)
 ```
@@ -68,7 +68,7 @@ uv run pytest -m lab5_1
 ```
 
 ```text
-================= 4 failed, 1 skipped, 244 deselected in 0.17s =================
+================= 4 failed, 1 skipped, 261 deselected in 0.17s =================
 ```
 
 No more errors: the two tests that use `api_client` now reach their own `NOT DONE YET`.
@@ -89,7 +89,7 @@ uv run pytest -m lab5_1 -k compute_priority
 ```
 
 ```text
-================= 1 passed, 1 skipped, 247 deselected in 0.10s =================
+================= 1 passed, 1 skipped, 264 deselected in 0.10s =================
 ```
 
 ### Step 3: Fill in the table
@@ -124,7 +124,7 @@ tests/test_lab5_1_unit_api.py::test_compute_priority_table[burning-moves-up] PAS
 tests/test_lab5_1_unit_api.py::test_compute_priority_table[any-case-moves-up] PASSED [ 77%]
 tests/test_lab5_1_unit_api.py::test_compute_priority_table[never-above-p1] PASSED [ 88%]
 tests/test_lab5_1_unit_api.py::test_compute_priority_table[substring] PASSED [100%]
-================= 9 passed, 1 skipped, 247 deselected in 0.10s =================
+================= 9 passed, 1 skipped, 264 deselected in 0.10s =================
 ```
 
 One test function, nine tests: 9 rows if you follow the hint. **Your row count drives the totals.** Each extra row is one more test, so it adds one to every later total that includes Lab 5.1 (`make lab N=1`, `make check`, `make test-all`, the `unit` job of `make ci-local`), and it changes the `deselected` number of the other labs' runs. The totals in this course assume 9 rows.
@@ -145,7 +145,7 @@ uv run pytest -m lab5_1 -k problem_details
 ```
 
 ```text
-================= 1 passed, 1 skipped, 255 deselected in 0.11s =================
+================= 1 passed, 1 skipped, 272 deselected in 0.11s =================
 ```
 
 ### Step 5: What the endpoint sent the ACL (a spy)
@@ -164,7 +164,7 @@ uv run pytest -m lab5_1 -k work_order
 ```
 
 ```text
-================= 1 passed, 1 skipped, 255 deselected in 0.11s =================
+================= 1 passed, 1 skipped, 272 deselected in 0.11s =================
 ```
 
 ### Step 6: A timeout, then a retry that succeeds (respx)
@@ -185,7 +185,7 @@ uv run pytest -m lab5_1 -k retries
 ```
 
 ```text
-================= 1 passed, 1 skipped, 255 deselected in 0.12s =================
+================= 1 passed, 1 skipped, 272 deselected in 0.12s =================
 ```
 
 pytest captures the log of a passing test, so you don't see the retry yet. Add `-o log_cli=true` (or `-s`) to the command and the log shows it, as in Class 1: `ACL attempt 1/3 failed (ConnectTimeout); retrying in 0.00s correlation_id=lab51-trace`.
@@ -197,7 +197,7 @@ make lab N=1
 ```
 
 ```text
-================ 12 passed, 1 skipped, 244 deselected in 0.13s =================
+================ 12 passed, 1 skipped, 261 deselected in 0.13s =================
 ================================= Lab progress =================================
   ✔ Lab 5.1   12/12 passing
 ```
