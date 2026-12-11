@@ -112,7 +112,8 @@ def test_speak_says_at_most_max_words() -> None:
 
 
 def test_speak_reuses_audio_for_the_same_text() -> None:
-    tts, cache = RecordingTextToSpeech(), {}
+    tts = RecordingTextToSpeech()
+    cache: dict[str, bytes] = {}
     first = speak("Reseat the fan connector J7.", tts, cache=cache)
     second = speak("Reseat the fan connector J7.", tts, cache=cache)
     assert first == second and len(tts.texts) == 1, "Cache by a hash of the text: synthesize once"

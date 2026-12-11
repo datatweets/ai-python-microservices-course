@@ -14,7 +14,7 @@ from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 
 from app.config import Settings
-from app.models.diagnosis import DiagnosisRequest
+from app.models.diagnosis import DiagnosisRequest, DiagnosisResponse
 from app.rag.pipeline import build_rag_chain
 from app.services import cache as cache_module
 from app.services.cache import (
@@ -93,7 +93,8 @@ class StubCache:
     """Duck-types DiagnosisCache: a fixed lookup result; remembers what was stored."""
 
     def __init__(self, hit: CacheHit | None = None) -> None:
-        self.hit, self.stored = hit, []
+        self.hit = hit
+        self.stored: list[DiagnosisResponse] = []
         self.miss_status = "miss"
 
     def lookup(self, req: DiagnosisRequest) -> CacheHit | None:
@@ -224,7 +225,7 @@ def cached_app(app: FastAPI, settings: Settings, redis_client: Any, redis_url: s
         chain=build_rag_chain(StaticRetriever.build(fan_docs()), llm),
         llm=llm,
         settings=on,
-        embedder=FakeQueryEmbedder(),  # "fan ... check" questions get the same vector
+        embedder=FakeQueryEmbedder(),  # type: ignore[arg-type]  # a duck-typed fake; "fan ... check" questions get the same vector
         source_version=lambda: Index.version,
     )
 

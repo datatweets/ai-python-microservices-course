@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 
 from app.errors import UpstreamUnavailableError
-from app.ingest.documents import Chunk
+from app.ingest.documents import Chunk, Source
 from app.models.inspection import WorkOrder, WorkOrderCreate
 from app.services.embeddings import QueryVector
 from app.services.fake_acl import FakeAclClient
@@ -123,7 +123,7 @@ class FakeQueryEmbedder:
 
 def sample_chunks() -> list[Chunk]:
     """Five small chunks on five different topics (two models, two sources)."""
-    rows = [
+    rows: list[tuple[str, Source, str, str | None, str, str]] = [
         (
             "rx-200-manual-v3.1",
             "manual",

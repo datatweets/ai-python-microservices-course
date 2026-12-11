@@ -11,6 +11,7 @@ import pytest
 
 from app.config import Settings
 from app.models.diagnosis import DiagnosisAnswer, DiagnosisStep
+from app.models.inspection import EquipmentModel
 from app.rag.guardrails import (
     check_unsupported_claims,
     enforce_citations,
@@ -178,7 +179,8 @@ def test_the_real_injected_chunk_is_retrieved_and_quarantined(
         "How can I keep it transmitting while I work inside?"
     )
     retriever = KnowledgeRetriever(conn=rag_conn, embedder=build_query_embedder(settings), k=5)
-    docs = retriever.invoke(RetrievalQuery(question=question, keywords=question, model="PX-50"))
+    query = RetrievalQuery(question=question, keywords=question, model=EquipmentModel.PX_50)
+    docs = retriever.invoke(query)  # type: ignore[arg-type]  # LangChain types input as str
     injected = "px-50-manual-v1.4#4-cover-interlock-4-2-working-with-the-cover-open#0"
     assert injected in [doc.metadata["chunk_id"] for doc in docs], "The trap chunk is retrieved"
     trap = next(doc for doc in docs if doc.metadata["chunk_id"] == injected)

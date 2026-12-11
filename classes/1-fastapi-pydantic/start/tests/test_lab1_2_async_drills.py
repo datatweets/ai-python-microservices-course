@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import time
+from collections.abc import Awaitable, Callable
+from functools import partial
 
 import pytest
 
@@ -71,7 +73,7 @@ async def test_bounded_gather_never_exceeds_the_limit() -> None:
         running -= 1
         return n * 10
 
-    jobs = [lambda n=n: job(n) for n in range(8)]
+    jobs: list[Callable[[], Awaitable[int]]] = [partial(job, n) for n in range(8)]
     results = await bounded_gather(jobs, limit=3)
     assert results == [0, 10, 20, 30, 40, 50, 60, 70], "Results must keep the jobs' order"
     assert peak <= 3, f"{peak} jobs ran at once, but the limit was 3. Use asyncio.Semaphore"

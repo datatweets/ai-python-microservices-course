@@ -77,7 +77,7 @@ def counting_app(app: FastAPI, settings: Settings, redis_client: Any, redis_url:
         chain=build_rag_chain(StaticRetriever.build(fan_docs()), llm),
         llm=llm,
         settings=cache_on,
-        embedder=FakeQueryEmbedder(),  # both fan questions get the same topic vector
+        embedder=FakeQueryEmbedder(),  # type: ignore[arg-type]  # a duck-typed fake; both fan questions get the same topic vector
         source_version=lambda: 1,
     )
 

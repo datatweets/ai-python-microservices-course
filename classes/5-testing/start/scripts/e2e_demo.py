@@ -54,8 +54,8 @@ class Checklist:
 
     results: list[bool] = field(default_factory=list)
 
-    def check(self, ok: bool, text: str, detail: str = "") -> bool:
-        """Record and print one check."""
+    def check(self, ok: object, text: str, detail: str = "") -> bool:
+        """Record and print one check: `ok` is anything truthy (a bool, a match, a list)."""
         self.results.append(bool(ok))
         suffix = f"  ({detail})" if detail and not ok else ""
         print(f"  {'✔' if ok else '✘'} {text}{suffix}")

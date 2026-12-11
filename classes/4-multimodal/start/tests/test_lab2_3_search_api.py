@@ -179,14 +179,17 @@ def test_upsert_inserts_then_updates_in_place(db_conn: psycopg.Connection) -> No
     upsert_chunks(
         db_conn, [IndexRow(changed, "new-hash", rows[0].embedding, rows[0].embedding_local, "x")]
     )
-    count, text, digest = db_conn.execute(
+    row = db_conn.execute(
         "SELECT count(*) OVER (), text, content_hash FROM knowledge_chunks WHERE chunk_id = %s",
         [rows[0].chunk.chunk_id],
     ).fetchone()
+    assert row is not None, "The updated chunk is missing"
+    count, text, digest = row
     assert (count, text, digest) == (1, "Fan stopped: replace the fan.", "new-hash"), (
         "Same chunk_id again must UPDATE the row (ON CONFLICT ... DO UPDATE), not add one"
     )
-    assert db_conn.execute("SELECT count(*) FROM knowledge_chunks").fetchone()[0] == 5
+    total = db_conn.execute("SELECT count(*) FROM knowledge_chunks").fetchone()
+    assert total is not None and total[0] == 5
     assert upsert_chunks(db_conn, []) == 0, "Nothing to write -> return 0"
 
 

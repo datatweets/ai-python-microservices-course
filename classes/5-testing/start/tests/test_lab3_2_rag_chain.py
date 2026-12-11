@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.models.diagnosis import DiagnosisAnswer, DiagnosisRequest
+from app.models.inspection import EquipmentModel
 from app.rag.pipeline import build_rag_chain, format_context, shape_query
 from app.rag.prompts import NO_SOURCES, parse_sources
 from app.rag.retriever import RetrievalQuery
@@ -176,8 +177,10 @@ def test_diagnose_turns_a_model_failure_into_503(app: FastAPI, settings: Setting
 
     gemini_settings = settings.model_copy(update={"llm_provider": "gemini"})
     pipeline = DiagnosisPipeline(
-        chain=BrokenChain(), llm=FakeDiagnosisLLM(), settings=gemini_settings
-    )  # type: ignore[arg-type]
+        chain=BrokenChain(),  # type: ignore[arg-type]  # a duck-typed stand-in chain
+        llm=FakeDiagnosisLLM(),
+        settings=gemini_settings,
+    )
     app.dependency_overrides[get_diagnosis_pipeline] = lambda: pipeline
     with TestClient(app) as client:
         response = client.post(DIAGNOSE, json={"model": "RX-200", "question": FAN_QUESTION})
@@ -193,7 +196,9 @@ def test_real_index_fake_model_cites_the_fan_alarm_section(
     rag_conn: psycopg.Connection, settings: Settings
 ) -> None:
     fake = settings.model_copy(update={"llm_provider": "fake"})
-    response = diagnose_with(rag_conn, fake, DiagnosisRequest(model="RX-200", question=G01))
+    response = diagnose_with(
+        rag_conn, fake, DiagnosisRequest(model=EquipmentModel.RX_200, question=G01)
+    )
     assert response.status == "answered"
     sections = [c.section for c in response.citations if c.doc_id == "rx-200-manual-v3.1"]
     assert any("5.1 PA fan alarm" in section for section in sections), response.citations
@@ -204,7 +209,9 @@ def test_real_index_recorded_gemini_answer_is_version_aware(
     rag_conn: psycopg.Connection, settings: Settings
 ) -> None:
     recorded = settings.model_copy(update={"llm_provider": "recorded"})
-    response = diagnose_with(rag_conn, recorded, DiagnosisRequest(model="RX-200", question=G15))
+    response = diagnose_with(
+        rag_conn, recorded, DiagnosisRequest(model=EquipmentModel.RX_200, question=G15)
+    )
     assert response.provider == "recorded", (
         f"No recording matched, so the prompt differs from the shipped one: {response.warnings}"
     )
