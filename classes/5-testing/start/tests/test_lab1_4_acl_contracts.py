@@ -55,9 +55,9 @@ def work_order_request() -> WorkOrderCreate:
     return WorkOrderCreate(
         inspection_id=uuid.UUID("9c56782b-d4e9-529a-9d78-4ddeaa712fc6"),
         site_id="SITE-0042",
-        equipment_serial="NW-7Q2K9P4M",
+        equipment_serial="524TQK0042",
         priority=Priority.P2,
-        summary="RX-200 NW-7Q2K9P4M: PA fan alarm",
+        summary="SLR5500 524TQK0042: Fan alarm",
     )
 
 

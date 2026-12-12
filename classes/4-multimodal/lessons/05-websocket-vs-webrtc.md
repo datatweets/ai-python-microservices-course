@@ -36,7 +36,7 @@ A **data channel** rides on the same connection for small messages. Our demo use
 
 ```text
 browser mic -> Opus/RTP over UDP -> aiortc track.recv() -> AudioFrame (48 kHz, stereo)
-            -> AudioResampler(s16, mono, 16 kHz) -> PCM16 -> AudioBuffer (Class 1)
+            -> AudioResampler(s16, mono, 16 kHz) -> PCM16 -> AudioBuffer (Day 1)
 browser sends "stop" on the data channel -> STT -> {"type": "transcript", ...} back
 ```
 
@@ -80,7 +80,7 @@ About 20–30 seconds, most of it ICE and a real 1 s audio stream. In your start
 ## Try it
 
 1. Open `static/webrtc.html` and find the three steps of signalling: `createOffer`, the `fetch("/api/v1/webrtc/offer", ...)`, and `setRemoteDescription`. Why does it wait for `iceGatheringComplete` before posting the offer?
-2. In `app/webrtc/receiver.py`, read `finish`. Which given pieces from Lab 4.2 and Class 1 does it reuse?
+2. In `app/webrtc/receiver.py`, read `finish`. Which given pieces from Lab 4.2 and Day 1 does it reuse?
 3. A 20 ms browser frame has 960 samples at 48 kHz, stereo. How many bytes of 16 kHz mono PCM16 does it become? (Answer: 320 samples × 2 bytes = 640 bytes.)
 
 ## Watch out

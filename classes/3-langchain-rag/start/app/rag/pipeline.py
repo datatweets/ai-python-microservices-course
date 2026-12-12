@@ -3,7 +3,7 @@
     DiagnosisRequest
       -> shape_query        question + symptoms + model -> RetrievalQuery      (Lab 3.2)
       -> retriever          hybrid search in pgvector   -> list[Document]      (given)
-      -> screen_documents   quarantine injections, drop superseded versions    (given)
+      -> screen_documents   quarantine chunks that look like prompt injections (given)
       -> format_context     numbered <source> blocks with chunk ids            (Lab 3.2)
       -> DIAGNOSIS_PROMPT | llm.with_structured_output(DiagnosisAnswer)        (Lab 3.2)
 
@@ -56,9 +56,12 @@ def format_context(docs: list[Document]) -> str:
     # Return NO_SOURCES if docs is empty. Otherwise one block per document, numbered from 1,
     # joined by a blank line ("\n\n"). Each block is three lines: the opening tag, the
     # document's page_content (stripped), then </source>. The opening tag is ONE line:
-    #   <source n="N" id="CHUNK_ID" doc="DOC_ID" version="VERSION" section="SECTION" score="0.71">
-    # The values are in doc.metadata ("chunk_id", "doc_id", "version", "section", "score").
-    # VERSION is "-" when the version is None. The score has two decimals: f"{score:.2f}".
+    #   <source n="N" id="CHUNK_ID" doc="DOC_ID" version="VERSION" published="DATE"
+    #           section="SECTION" score="0.71">
+    # The values are in doc.metadata ("chunk_id", "doc_id", "version", "published", "section",
+    # "score"). VERSION and DATE are "-" when missing (work orders and logs have neither).
+    # The score has two decimals: f"{score:.2f}". The model needs `published` to pick the
+    # newer source when two disagree (prompt rule 3).
     raise NotImplementedError("TODO(lab3.2): Format the documents as numbered source blocks.")
 
 
@@ -86,12 +89,11 @@ class Evidence:
 
     kept: list[Document]
     quarantined: list[Document] = field(default_factory=list)
-    superseded: list[Document] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
 
 
 def screen_documents(docs: list[Document]) -> Evidence:
-    """Quarantine chunks with hidden instructions; drop sections a newer manual replaced."""
+    """Quarantine chunks with hidden instructions. The rest are kept, in order."""
     evidence = Evidence(kept=[])
     for doc in docs:
         found: list[str] = guardrails.call_guardrail(
@@ -108,25 +110,7 @@ def screen_documents(docs: list[Document]) -> Evidence:
             logger.warning(warning, extra={"fields": {"patterns": found}})
         else:
             evidence.kept.append(doc)
-    drop_superseded(evidence)
     return evidence
-
-
-def drop_superseded(evidence: Evidence) -> None:
-    """If v3.1 of a manual says it supersedes v3.0, the same section from v3.0 goes."""
-    newer = {
-        (doc.metadata["supersedes"], doc.metadata["section"])
-        for doc in evidence.kept
-        if doc.metadata.get("supersedes")
-    }
-    for doc in list(evidence.kept):
-        if (doc.metadata["doc_id"], doc.metadata["section"]) in newer:
-            evidence.kept.remove(doc)
-            evidence.superseded.append(doc)
-            evidence.warnings.append(
-                f"superseded: {doc.metadata['chunk_id']} (v{doc.metadata['version']}) "
-                "was replaced by a newer manual version"
-            )
 
 
 def prompt_inputs(state: dict[str, Any]) -> dict[str, str]:

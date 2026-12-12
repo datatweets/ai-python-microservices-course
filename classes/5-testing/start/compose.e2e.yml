@@ -1,21 +1,21 @@
-# The whole assistant, end to end: the mock C# ACL, pgvector, Redis and OUR API (built
-# from this folder's Dockerfile). Start it with `make e2e-up`, stop it with `make e2e-down`.
+# The whole assistant, end to end: the Python API, pgvector and Redis.
+# Start it with `make e2e-up`, stop it with `make e2e-down`.
+# The API uses its built-in fake of the C# ACL. To show the real mock C# ACL as well
+# (the trainer's projector run), use `make e2e-up ACL=mock`.
 #
 # Only the API is published on your machine (E2E_PORT, default 8000). The other services
-# talk to each other by service name on the compose network (http://mock-acl:8080, ...),
-# so they never clash with what `make acl-up`, `db-up` or `redis-up` already started.
-# The Makefile sets COURSE_ROOT (the course repo root: mock-acl/ and data/), and
-# HOST_COURSE_ROOT, the same folder as the Docker daemon on your laptop sees it (they differ
-# inside the Dev Container). Builds read COURSE_ROOT; the data/ bind mount needs HOST_COURSE_ROOT.
+# talk to the API over the Compose network. The data bind mount uses HOST_COURSE_ROOT,
+# the path to the course repo as the Docker daemon sees it.
 
 name: fielddx-e2e
 
 services:
+  # Only with ACL=mock (the "acl" profile). Reuses the image `make acl-up` built, if any;
+  # building it downloads the .NET 10 SDK (about 1 GB).
   mock-acl:
-    # Reuses the image `make acl-up` built in Class 1, if you have it; builds it otherwise.
-    # The name is <course folder>-mock-acl; the Makefile works it out (MOCK_ACL_IMAGE).
+    profiles: ["acl"]
     image: ${MOCK_ACL_IMAGE:-ai-python-microservices-course-mock-acl}
-    build: ${COURSE_ROOT:?run this through make e2e-up}/mock-acl
+    build: ${COURSE_ROOT:-../../..}/mock-acl
 
   pgvector:
     image: pgvector/pgvector:pg17
@@ -50,7 +50,8 @@ services:
         exec uvicorn app.main:app --host 0.0.0.0 --port 8000
     environment:
       FIELDASSIST_ENVIRONMENT: dev
-      FIELDASSIST_ACL_MODE: http
+      # fake = the built-in stand-in for the C# ACL; http = the mock-acl service (ACL=mock).
+      FIELDASSIST_ACL_MODE: ${E2E_ACL_MODE:-fake}
       FIELDASSIST_ACL_BASE_URL: http://mock-acl:8080
       FIELDASSIST_DATABASE_URL: postgresql://course:course@pgvector:5432/knowledge
       FIELDASSIST_REDIS_URL: redis://redis:6379/0
@@ -63,16 +64,17 @@ services:
     volumes:
       - ${HOST_COURSE_ROOT:?run this through make e2e-up}/data:/data:ro
     ports:
-      - "${E2E_PORT:-8000}:8000"
+      - "${E2E_BIND_HOST:-127.0.0.1}:${E2E_PORT:-8000}:8000"
     depends_on:
       mock-acl:
         condition: service_started
+        required: false
       pgvector:
         condition: service_healthy
       redis:
         condition: service_healthy
     healthcheck:
-      # Ready = the ACL and the database answer (GET /health/ready returns 200).
+      # Ready = the database (and, with ACL=mock, the C# ACL) answer. The demo also checks Redis.
       test:
         - CMD
         - python

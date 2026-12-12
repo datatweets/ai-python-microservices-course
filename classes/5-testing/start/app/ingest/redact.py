@@ -50,7 +50,7 @@ def redaction_patterns() -> tuple[Rule, ...]:
             re.compile(r"(?i)\b(?P<key>api[_-]?key|token|secret)\s*[:=]\s*\S+"),
             r"\g<key>=[SECRET]",
         ),
-        (SECRET, re.compile(r"\bnwk_(?:live|test)_[A-Za-z0-9]{16,}\b"), "[SECRET]"),
+        (SECRET, re.compile(r"\bfdx_(?:live|test)_[A-Za-z0-9]{16,}\b"), "[SECRET]"),
         (EMAIL, re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b"), "[EMAIL]"),
         (
             IP,

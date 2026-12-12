@@ -45,10 +45,10 @@ def redaction_patterns() -> tuple[Rule, ...]:
     #   named group: r"(?i)\b(?P<key>password|passwd|pwd)\s*[:=]\s*\S+" -> r"\g<key>: [SECRET]"
     #   the same idea for "SNMP community: ..." -> "SNMP community: [SECRET]", and for
     #   api_key / api-key / token / secret, which keep the label with "=": "token=[SECRET]".
-    #   Bare keys look like nwk_live_ + 16 or more letters/digits -> "[SECRET]".
+    #   Bare keys look like fdx_live_ + 16 or more letters/digits -> "[SECRET]".
     # Emails -> "[EMAIL]" (you write this pattern too).
     # These three are given; each replaces the whole match with its tag, e.g. "[IP]":
-    #   IP (four numbers 0-255; firmware "4.2.1" has three parts, so it survives):
+    #   IP (four numbers 0-255; firmware "R02.07.00" has three parts, so it survives):
     #     r"\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b"
     #   PHONE ((212) 555-0142, 212-555-0142, +1 415 555 0117):
     #     r"(?:\+1[ .-]?)?(?:\(\d{3}\)|\b\d{3})[ .-]?\d{3}[ .-]\d{4}\b"

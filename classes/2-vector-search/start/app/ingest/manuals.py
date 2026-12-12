@@ -36,7 +36,7 @@ def load_manual(path: Path) -> SourceDocument:
         version=fields["version"],
         title=fields["title"],
         text=body,
-        metadata={"title": fields["title"], **extras},  # published, supersedes
+        metadata={"title": fields["title"], **extras},  # published, publisher, excerpt_of
     )
 
 

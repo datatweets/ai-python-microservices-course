@@ -3,111 +3,111 @@
   "sampleRate": 16000,
   "clips": [
     {
-      "id": "q01-fan-alarm",
-      "file": "q01-fan-alarm.wav",
-      "model": "RX-200",
+      "id": "q01-fan-seated",
+      "file": "q01-fan-seated.wav",
+      "model": "SLR5500",
       "kind": "answerable",
-      "spoken": "The cooling fan on the amplifier stopped, and the fan light is blinking red. What should I check first?",
-      "durationSeconds": 5.96,
-      "pcmSha256": "b10220d99ddd2e18d26b81e145bc59a1c47fd633d0b20432aa3b2f63dd4c46ac",
+      "spoken": "I'm fitting a new fan module in the repeater. How do I know it's seated properly?",
+      "durationSeconds": 4.61,
+      "pcmSha256": "fe90c3ee599dbf1ee899c128422663fb4bb2401286907f8e88c762948096de3d",
       "recorded": {
         "model": "gemini-3.5-flash-lite",
-        "transcript": "The cooling fan on the amplifier stopped and the fan light is blinking red. What should I check first?",
+        "transcript": "I'm fitting a new fan module in the repeater. How do I know it's seated properly?",
         "usage": {
-          "input_tokens": 211,
-          "output_tokens": 21
+          "input_tokens": 178,
+          "output_tokens": 22
         },
-        "recordedAt": "2026-11-28T04:07:20+00:00"
+        "recordedAt": "2026-12-11T22:51:20+00:00"
       }
     },
     {
-      "id": "q02-gps-holdover",
-      "file": "q02-gps-holdover.wav",
-      "model": "RX-300",
+      "id": "q02-ref-signal",
+      "file": "q02-ref-signal.wav",
+      "model": "SLR5500",
       "kind": "answerable",
-      "spoken": "The RX-300 lost its GPS reference. How long will it keep transmitting on its own?",
-      "durationSeconds": 6.15,
-      "pcmSha256": "bf8ae631bdb221b77093411d48425cd6668c946209524efa69b2053e66fed7fd",
+      "spoken": "What kind of reference signal can I feed into the REF jack, and at what level?",
+      "durationSeconds": 4.67,
+      "pcmSha256": "799ef52353022b0d366fe3d99acc2d9f681d84031e5d6675fdb50b5398ebc129",
       "recorded": {
         "model": "gemini-3.5-flash-lite",
-        "transcript": "The RX-300 lost its GPS reference. How long will it keep transmitting on its own?",
+        "transcript": "What kind of reference signal can I feed into the ref jack and at what level?",
         "usage": {
-          "input_tokens": 216,
-          "output_tokens": 21
-        },
-        "recordedAt": "2026-11-28T04:07:29+00:00"
-      }
-    },
-    {
-      "id": "q03-hot-module",
-      "file": "q03-hot-module.wav",
-      "model": "PX-50",
-      "kind": "answerable",
-      "spoken": "The amplifier shelf is running hot, and only one module is affected. What should I do?",
-      "durationSeconds": 5.25,
-      "pcmSha256": "a3a571a0357a596de270a4f37936149bc0a5ae2aa9ecfac8764801ca17395709",
-      "recorded": {
-        "model": "gemini-3.5-flash-lite",
-        "transcript": "The amplifier shelf is running hot and only one module is affected. What should I do?",
-        "usage": {
-          "input_tokens": 194,
-          "output_tokens": 18
-        },
-        "recordedAt": "2026-11-28T04:07:37+00:00"
-      }
-    },
-    {
-      "id": "q04-fan-torque",
-      "file": "q04-fan-torque.wav",
-      "model": "RX-200",
-      "kind": "answerable",
-      "spoken": "What torque should I use on the fan mounting screws when I replace the PA fan?",
-      "durationSeconds": 5.1,
-      "pcmSha256": "7d30f8947971f7a4ad4073f982a992d9c7a2e7754eb77743555103892f678b4e",
-      "recorded": {
-        "model": "gemini-3.5-flash-lite",
-        "transcript": "What torque should I use on the fan mounting screws when I replace the PA fan?",
-        "usage": {
-          "input_tokens": 190,
+          "input_tokens": 179,
           "output_tokens": 17
         },
-        "recordedAt": "2026-11-28T04:07:46+00:00"
+        "recordedAt": "2026-12-11T22:51:30+00:00"
+      }
+    },
+    {
+      "id": "q03-hot-cabinet",
+      "file": "q03-hot-cabinet.wav",
+      "model": "SLR5500",
+      "kind": "answerable",
+      "spoken": "Three repeaters share one cabinet, and the middle one runs hot. How should they be spaced?",
+      "durationSeconds": 5.21,
+      "pcmSha256": "ce6b11d10efd9e3cc80373af05ebd87da957a47e0f4fcb2eaa3eded7a95ad3ee",
+      "recorded": {
+        "model": "gemini-3.5-flash-lite",
+        "transcript": "Three repeaters share one cabinet, and the middle one runs hot. How should they be spaced?",
+        "usage": {
+          "input_tokens": 193,
+          "output_tokens": 20
+        },
+        "recordedAt": "2026-12-11T22:51:40+00:00"
+      }
+    },
+    {
+      "id": "q04-sensitivity",
+      "file": "q04-sensitivity.wav",
+      "model": "SLR5500",
+      "kind": "answerable",
+      "spoken": "What is the receiver sensitivity of the SLR 5500?",
+      "durationSeconds": 4.7,
+      "pcmSha256": "f034f1fe5b596b4c3a432dd7401a8e60e4ae53b94df0ecd06bf10d6c08c4ff37",
+      "recorded": {
+        "model": "gemini-3.5-flash-lite",
+        "transcript": "What is the receiver sensitivity of the SLR 5500?",
+        "usage": {
+          "input_tokens": 180,
+          "output_tokens": 14
+        },
+        "recordedAt": "2026-12-11T22:51:54+00:00"
       }
     },
     {
       "id": "q05-storm-noisy",
       "file": "q05-storm-noisy.wav",
-      "model": "RX-200",
+      "model": "SLR5500",
       "kind": "noisy",
-      "spoken": "Coverage dropped after a lightning storm, and the TX light is amber. What could cause it?",
-      "durationSeconds": 5.18,
-      "pcmSha256": "3e2c7ecd2e9e2f605667bad00b47ac02243a40b3c61e433d79704410bf82fe83",
+      "spoken": "After a lightning storm, the Reference light is off. What fixed it at other sites?",
+      "durationSeconds": 4.84,
+      "pcmSha256": "34589a27e94767062ee3c038b6ddcfab12fa981901f082960e4c0ca31342230c",
       "recorded": {
         "model": "gemini-3.5-flash-lite",
-        "transcript": "Coverage dropped after a lightning storm and the TX-Lite is amber. What could cause it?",
+        "transcript": "After a lightning storm, the reference light is off. What's fixed it at other site?",
         "usage": {
-          "input_tokens": 192,
-          "output_tokens": 19
+          "input_tokens": 183,
+          "output_tokens": 20
         },
-        "recordedAt": "2026-11-28T04:07:54+00:00"
+        "recordedAt": "2026-12-11T22:52:14+00:00"
       }
     },
     {
-      "id": "q06-warranty-out-of-scope",
-      "file": "q06-warranty-out-of-scope.wav",
-      "model": "RX-300",
+      "id": "q06-price-out-of-scope",
+      "file": "q06-price-out-of-scope.wav",
+      "model": "SLR5500",
       "kind": "out_of_scope",
-      "spoken": "What is the warranty period on an RX-300?",
-      "durationSeconds": 3.41,
-      "pcmSha256": "62bf7a4e64860e8f39c65854ef6dd9cae7bda5466aad97de4c0c99b43a32caef",
+      "spoken": "How much does a replacement power supply module cost?",
+      "durationSeconds": 3.57,
+      "pcmSha256": "3f7086c7a699216e78cd0956f3eba94a7cf757d3d42076f3965a394fc33bfc23",
       "recorded": {
         "model": "gemini-3.5-flash-lite",
-        "transcript": "What is the warranty period on an RX-300?",
+        "transcript": "How much does a replacement power supply module cost?",
         "usage": {
-          "input_tokens": 148,
-          "output_tokens": 13
+          "input_tokens": 152,
+          "output_tokens": 10
         },
-        "recordedAt": "2026-11-28T04:08:03+00:00"
+        "recordedAt": "2026-12-11T22:52:46+00:00"
       }
     }
   ]

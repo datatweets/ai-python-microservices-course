@@ -1,0 +1,15 @@
+{
+  "key": "132d525a190e5f78ba647544",
+  "model": "gemini-3.5-flash-lite",
+  "file": "rack-04-slr5500-blurry.jpg",
+  "sha256": "22a7f185b3a217b53beb476302db3c7d3876764130a837c7d2a081bda67e6c96",
+  "prompt": "You are reading a photo of the rear panel of a Motorola SLR 5500 repeater in a radio-site rack.\nReport only what you see. Don't judge whether the wiring is correct.\n- cables: every cable plugged into a port from the list below. Look at the connector\n  itself, where the plug meets the jack, not where the cable runs. Give the printed label\n  of that port at one end (for example \"Rx\" or \"Ethernet 1\"), and the label at the other\n  end if you can see it. Use null for an end that leaves the photo or can't be read.\n- emptyPorts: the ports from the list below with nothing plugged in. A port is empty only\n  if you can see the open socket; a plug seated in it is a cable end.\n- portBoxes: each port from the list below that you can see, with its box_2d as\n  [ymin, xmin, ymax, xmax] normalized to 0-1000.\nphotoReadable is false if the photo is too blurry, dark or partial to read the labels.\nPorts: Tx, Rx, REF, AUX, Ethernet 1, Ethernet 2, AC",
+  "recordedAt": "2026-12-11T22:54:57+00:00",
+  "response": {
+    "content": "{\n  \"photoReadable\": false,\n  \"cables\": [],\n  \"emptyPorts\": [],\n  \"portBoxes\": []\n}",
+    "usage": {
+      "input_tokens": 1365,
+      "output_tokens": 32
+    }
+  }
+}

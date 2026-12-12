@@ -35,6 +35,8 @@ class GoldenCase(BaseModel):
     expected_section: str | None = None
     answerable: bool = True
     category: str = "answerable"  # answerable | decline | version | injection
+    # Version cases: a phrase only the NEWER source has ("0.22" uV, not the 2015 "0.3").
+    expected_phrase: str | None = None
     notes: str = ""
 
 
@@ -182,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         conn = connect(settings.database_url)
     except psycopg.OperationalError:
-        print(f"✘ Can't reach Postgres at {settings.database_url}. {postgres_fix()}")
+        print(f"✘ Can't reach the knowledge database. {postgres_fix()}")
         return 2
     with conn:
         configs = search_configs(conn, use_filter=not args.no_filter)

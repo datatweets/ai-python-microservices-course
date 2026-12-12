@@ -25,8 +25,8 @@ def test_top_hit_comes_from_the_real_database(db_conn: psycopg.Connection) -> No
     query = TopicEmbedder().embed_query("temperature too high")
     hits = semantic_search(db_conn, query, k=3)
     assert len(hits) == 3
-    assert hits[0].doc_id == "px-50-manual-v1.4", (
-        f"Expected the PX-50 temperature chunk, got {hits[0]}"
+    assert hits[0].doc_id == "slr5500-datasheet-2023", (
+        f"Expected the data sheet's temperature chunk, got {hits[0]}"
     )
     orders = semantic_search(db_conn, query, k=3, filters=SearchFilters(source="work_order"))
     assert [hit.doc_id for hit in orders] == ["wo-sr-001037"]

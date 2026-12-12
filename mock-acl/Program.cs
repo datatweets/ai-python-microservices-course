@@ -1,5 +1,5 @@
 // Mock of the C# Anti-Corruption Layer (ACL): the system of record for work orders.
-// The Python service calls it in Class 1. Everything is kept in memory and lost on restart.
+// The Python service calls it in Day 1. Everything is kept in memory and lost on restart.
 // Contract: see README.md in this folder. Try it with MockAcl.http or curl.
 
 using System.Collections.Concurrent;

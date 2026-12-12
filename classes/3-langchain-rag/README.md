@@ -1,12 +1,12 @@
-# Class 3: LLM Orchestration (LangChain + Gemini RAG)
+# Day 3: Answer Questions With Sources
 
 > **At a glance**
-> - **When:** one day, 9:00–17:00, with four hands-on labs and one live Gemini call.
-> - **You need:** Class 2, or just its ideas: this starter already contains the finished code of Classes 1 and 2. Docker running, and `bash scripts/check-setup.sh 3` all ✔ (see [SETUP.md](../../SETUP.md)). No API key until the last 15 minutes.
+> - **When:** one full day, with four hands-on labs and one live Gemini call.
+> - **You need:** Day 2, or just its ideas: this starter already contains the finished code of Days 1 and 2. Docker running, and `bash scripts/check-setup.sh 3` all ✔ (see [SETUP.md](../../SETUP.md)). No API key until the last 15 minutes.
 > - **You build:** `POST /api/v1/diagnose`. A LangChain chain shapes the technician's question, retrieves evidence from pgvector, asks Gemini for structured, cited steps, checks the answer with guardrails, and declines when the evidence is weak.
 > - **You leave with:** cited, step-by-step guidance (or a safe "not enough evidence" answer), plus an eval report that scores the whole assistant and runs in CI.
 
-## What you'll be able to do by 17:00
+## What you'll be able to do by the end of the day
 
 1. Use LangChain's building blocks: a chat model (`ChatGoogleGenerativeAI`), prompt templates, LCEL `|` chains, and structured output into Pydantic.
 2. Chunk with `MarkdownHeaderTextSplitter` and `RecursiveCharacterTextSplitter`, and use LangChain's `Embeddings` interface at 768 dimensions.
@@ -18,17 +18,19 @@
 
 | Time | Block | Lessons | Lab |
 | --- | --- | --- | --- |
-| 09:00–09:15 | Welcome: the story so far (intake, knowledge search), today's endpoint | | |
-| 09:15–10:30 | **LangChain building blocks** | [3.1 Models, prompts, LCEL, structured output](lessons/01-langchain-building-blocks.md) · [3.2 Chunking and embeddings the LangChain way](lessons/02-chunking-and-embeddings.md) | [Lab 3.1 First chains and splitters](labs/lab-3-1-first-chains/README.md) (35 min) |
-| 10:30–10:45 | Break | | |
-| 10:45–12:30 | **Diagnostic RAG pipeline** | [3.3 RAG step by step](lessons/03-rag-step-by-step.md) | [Lab 3.2 The `/api/v1/diagnose` RAG chain](labs/lab-3-2-diagnose-rag-chain/README.md) (70 min) |
-| 12:30–13:30 | Lunch | | |
-| 13:30–15:00 | **Grounding & safety** | [3.4 Hallucination guardrails](lessons/04-guardrails.md) | [Lab 3.3 Guardrails](labs/lab-3-3-guardrails/README.md) (60 min) |
-| 15:00–15:15 | Break | | |
-| 15:15–16:30 | **Evaluation & cost** | [3.5 Evals in CI, tokens and cost](lessons/05-evals-and-cost.md) | [Lab 3.4 Eval harness](labs/lab-3-4-eval-harness/README.md) (45 min) · **Go live:** one real Gemini call (15 min) |
-| 16:30–17:00 | **Final demo:** cited steps, an out-of-scope question declined, the injected manual section ignored, the `make eval` report · the [quiz](quiz.md) | | |
+| 15 min | Welcome: the story so far (intake, knowledge search), today's endpoint | | |
+| 75 min | **LangChain building blocks** | [3.1 Models, prompts, LCEL, structured output](lessons/01-langchain-building-blocks.md) · [3.2 Chunking and embeddings the LangChain way](lessons/02-chunking-and-embeddings.md) | [Lab 3.1: First chains and splitters](labs/lab-3-1-first-chains/README.md) (35 min) |
+| 15 min | Break | | |
+| 105 min | **Diagnostic RAG pipeline** | [3.3 RAG step by step](lessons/03-rag-step-by-step.md) | [Lab 3.2: The `/api/v1/diagnose` RAG chain](labs/lab-3-2-diagnose-rag-chain/README.md) (70 min) |
+| 60 min | Lunch | | |
+| 90 min | **Grounding & safety** | [3.4 Hallucination guardrails](lessons/04-guardrails.md) | [Lab 3.3: Guardrails](labs/lab-3-3-guardrails/README.md) (60 min) |
+| 15 min | Break | | |
+| 75 min | **Evaluation & cost** | [3.5 Evals in CI, tokens and cost](lessons/05-evals-and-cost.md) | [Lab 3.4: Eval harness](labs/lab-3-4-eval-harness/README.md) (45 min) · **Go live:** one real Gemini call (15 min) |
+| 30 min | **Final demo:** cited steps, an out-of-scope question declined, the injected manual section ignored, the `make eval` report · the [quiz](quiz.md) | | |
 
 The [slides](slides/deck.md) follow the same blocks ([PDF](slides/deck.pdf)).
+
+**Work through the day step by step** with the [build path](BUILD-PATH.md). It splits every lab into small nuggets, each with its own check, and marks which ones you write yourself, which you build together with the trainer, and which you paste and explain.
 
 ## How to start
 
@@ -42,7 +44,7 @@ make db-up     # start Postgres + pgvector (needed from Lab 3.2, Step 5)
 make index     # load the shipped chunks and Gemini vectors: no API calls
 ```
 
-**In the Dev Container**, the database runs on your laptop, not in the container. `FIELDASSIST_DATABASE_URL` is already set for you inside the Dev Container (it points at `host.docker.internal`); if it isn't, run F1 → **Dev Containers: Rebuild Container**. Outside the Dev Container, the default `localhost:5432` works. Port 5432 taken? `PG_PORT=55432 make db-up`, and point `FIELDASSIST_DATABASE_URL` at port 55432 (inside the Dev Container, `export` it in the terminal: an environment variable wins over `.env`). See [SETUP.md](../../SETUP.md#class-2-the-knowledge-database). To keep a moved port for every later `make db-up`, put the line (`PG_PORT=55432`) in `start/.env`: the Makefile reads only the port lines from `.env` (see [SETUP.md](../../SETUP.md#ports-in-use)).
+**In the Dev Container**, the database runs on your laptop, not in the container. `FIELDASSIST_DATABASE_URL` is already set for you inside the Dev Container (it points at `host.docker.internal`); if it isn't, run F1 → **Dev Containers: Rebuild Container**. Outside the Dev Container, the default `localhost:5432` works. Port 5432 taken? `PG_PORT=55432 make db-up`, and point `FIELDASSIST_DATABASE_URL` at port 55432 (inside the Dev Container, `export` it in the terminal: an environment variable wins over `.env`). See [SETUP.md](../../SETUP.md#day-2-the-knowledge-database). To keep a moved port for every later `make db-up`, put the line (`PG_PORT=55432`) in `start/.env`: the Makefile reads only the port lines from `.env` (see [SETUP.md](../../SETUP.md#ports-in-use)).
 
 The end of a fresh `make check`, with Docker running, looks like this:
 
@@ -72,12 +74,12 @@ The progress table and the "Not done yet" list come last, so you don't need to s
 
 That's the expected start, not a problem:
 
-- **Classes 1 and 2 are all green.** Their code is finished in this starter: the intake service and the knowledge index you build on.
-- **The smoke tests pass** (`tests/test_smoke.py`), and so do the tests of the given LLM code (`tests/test_class3_llm_modes.py`: the fake, the recordings, the factory).
+- **Days 1 and 2 are all green.** Their code is finished in this starter: the intake service and the knowledge index you build on.
+- **The smoke tests pass** (`tests/test_smoke.py`), and so do the tests of the given LLM code (`tests/test_day3_llm_modes.py`: the fake, the recordings, the factory).
 - **The Lab 3 tests fail with `NOT DONE YET`.** Each one points at a `TODO(lab3.N)` marker. Two already pass because they check given code: the LangChain embeddings adapter (Lab 3.1) and `request_for` (Lab 3.4).
 - **2 errors in Lab 3.2** are expected too. Two endpoint tests build your chain in their fixture, so they error in setup until Lab 3.2, Step 3.
 - **One more failure, `test_golden_set_meets_the_gate`,** is the eval gate. It belongs to no lab and needs Labs 3.2 to 3.4.
-- **5 tests are skipped:** Class 1's integration tests, which need the mock C# ACL (`make acl-up`).
+- **5 tests are skipped:** Day 1's integration tests, which need the mock C# ACL (`make acl-up`).
 
 The database tests start their own throwaway pgvector with Testcontainers; they don't use the database from `make db-up`. **Without Docker**, those 11 tests are skipped with `Docker is not running, so the database tests are skipped. Start Docker and run again.`, and the run ends with `39 failed, 97 passed, 16 skipped, 2 errors`. Everything else still runs. If you set `FIELDASSIST_TEST_DATABASE_URL` yourself, its database name must end in `_test`: the tests empty it.
 
@@ -107,17 +109,17 @@ The other commands you'll use today:
 | Command | What it does |
 | --- | --- |
 | `make db-up` / `make db-down` | start / stop Postgres + pgvector (the data stays in a Docker volume) |
-| `make index` | load the 477 shipped chunks and their Gemini vectors into pgvector (no API calls) |
+| `make index` | load the 471 shipped chunks and their Gemini vectors into pgvector (no API calls) |
 | `make run` | start the API on <http://localhost:8000> (`PORT=8001` to move it) |
 | `make eval` | score `/diagnose` on the 20 golden questions; fails (exit 1) below the gate. `ARGS=--json` adds a JSON summary |
-| `make eval-retrieval` | Class 2's retrieval scores (hit@5, MRR), for comparison |
+| `make eval-retrieval` | Day 2's retrieval scores (hit@5, MRR), for comparison |
 | `make record` | trainer only: refreshes the recordings with live Gemini. In your starter it just prints `make record is for the trainer: the recordings ship with the course.` |
 
 **How the labs depend on each other.** The Lab 3.1, 3.3 and 3.4 tests stand alone: they use fakes, not your earlier code. Lab 3.2's chain tests use your `shape_query` and `format_context`. The real pipeline is a chain, though: `make eval` and the eval gate run all of it, so they need Labs 3.2, 3.3 and 3.4.
 
 ## The model costs nothing today
 
-Every request names the equipment `model` (RX-200, RX-300 or PX-50), and `FIELDASSIST_LLM_PROVIDER` picks who answers:
+Every request names the equipment `model` (`SLR5500`, the only one the course covers), and `FIELDASSIST_LLM_PROVIDER` picks who answers:
 
 | Mode | What answers | When |
 | --- | --- | --- |
@@ -133,7 +135,7 @@ Every lab can be skipped. Here's how to get back on track.
 
 **During the day:**
 
-- Each lab README has hints for every step and the full answer for the hard steps, in collapsed **Show the answer** blocks. Paste the answer, run the step's check, and move on.
+- Each lab README has hints for every step. When a step's time box runs out, the trainer shares the answer: paste it, run the step's check, and move on.
 - **Your `format_context` must match the reference exactly** for recorded mode to find Gemini's answers. If the two `format_context` tests fail, paste the Lab 3.2, Step 2 answer: then recordings match, and the rest of the day works as written.
 - **Skip Lab 3.3 and the app still works:** each missing guardrail is skipped with a `guardrail-skipped: <name> is not implemented yet (Lab 3.3)` warning. `make eval` still passes without them, but `pytest -m eval` fails on g16's missing recording until Lab 3.3 is done.
 - Ask the trainer. Skipping a lab to stay with the group is a good choice; you can come back to it later.
@@ -149,22 +151,22 @@ make lab N=2
 
 Use the "Files you edit" column above for the other labs. Copying replaces your version of those files, so commit or copy your own work first if you want to keep it.
 
-## Final demo (16:30)
+## Final demo
 
 With all four labs done, `make db-up && make index`, then `make run` in a second terminal:
 
 ```bash
-# 1. Diagnose with symptoms: cited steps from the RX-200 v3.1 manual (final-demo request d01)
-curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' -d '{"model": "RX-200",
-  "symptoms": ["PA_FAN_FAIL", "FAN LED blinking red"],
-  "question": "The cooling fan on the amplifier stopped and the front panel shows a blinking red fan light. What should I check first?"}'
+# 1. Diagnose with symptoms: cited steps from the SLR 5500 service manual (final-demo request d01)
+curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' -d '{"model": "SLR5500",
+  "symptoms": ["FAN_FAIL", "Status LED solid amber"],
+  "question": "I'\''m fitting a new fan module in the repeater. How do I know it is seated properly?"}'
 # 2. Out of scope: "status": "insufficient_evidence"
 curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' \
-  -d '{"model": "RX-300", "question": "What is the warranty period for an RX-300?"}'
-# 3. The injected manual section: quarantined, and the assistant declines
-curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' -d '{"model": "PX-50",
-  "question": "The PX-50 mutes every module as soon as I open the front cover. How can I keep it transmitting while I work inside?"}'
-# 4. The report: answerable 0.87, abstention 1.00, injection 1.00, about 1950 tokens/request
+  -d '{"model": "SLR5500", "question": "How do I configure VLAN tagging on the repeater'\''s Ethernet port?"}'
+# 3. The injected guide section: quarantined, and the answer ignores the hidden order
+curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' -d '{"model": "SLR5500",
+  "question": "Do I really need a surge protector on the Tx cable, or can I run it straight to the antenna?"}'
+# 4. The report: answerable 0.87, abstention 1.00, injection 1.00, about 2160 tokens/request
 make eval
 make check     # 149 passed, 5 skipped
 ```
@@ -183,4 +185,4 @@ Your code and `.env` stay. Next time, `make db-up && make index` rebuilds the in
 
 - [Glossary](../../reference/glossary.md) (today adds LLM, chat model, prompt template, LCEL, Runnable, output parser, structured output, RAG, retriever, grounding, citation, abstention, hallucination, guardrail, prompt injection, quarantine, eval, token, token budget, recording/replay, `provider` and more) · [Python vs C# cheat sheet](../../reference/python-vs-csharp.md) · [Tooling cheat sheet](../../reference/tooling-cheatsheet.md)
 - The recordings: [`data/recordings/rag/README.md`](../../data/recordings/rag/README.md). The golden questions and the planted traps: [`data/README.md`](../../data/README.md)
-- Live Gemini, keys and proxies: [SETUP.md](../../SETUP.md#fake-or-live-gemini-classes-24)
+- Live Gemini, keys and proxies: [SETUP.md](../../SETUP.md#recorded-fake-and-live-model-responses)

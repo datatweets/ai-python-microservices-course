@@ -1,7 +1,7 @@
 """Turn device logs (data/logs/*.log) into one document per device per ISO week. Given code.
 
 One line per event is too small to search well, and a whole month is too big. A week of
-one device's events is a useful unit: "what did NW-7Q2K9P4M do in week 45?"
+one device's events is a useful unit: "what did 524TQK0042 do in week 45?"
 Every line is redacted (operator emails and IP addresses appear in login lines).
 """
 

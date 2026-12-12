@@ -12,7 +12,7 @@ curl -s -F "file=@../../../data/samples/rack-photo.png" \
 ```
 
 ```json
-{"imageId":"794e3d0d-7ac9-44eb-a794-4a4b966762fd","inspectionId":"07debf4e-e9f5-4fe6-9fc9-e513a3f5cd43","contentType":"image/png","sizeBytes":32285,"sha256":"aa5ec13098c31552f054dc8eb6faa1abc91b81869053446f222f7410aa8de590","width":640,"height":800}
+{"imageId":"794e3d0d-7ac9-44eb-a794-4a4b966762fd","inspectionId":"07debf4e-e9f5-4fe6-9fc9-e513a3f5cd43","contentType":"image/png","sizeBytes":86471,"sha256":"9ace589ef016af3880e8b080d75e3b4646e732129b2ff47aa5f2773b505d5480","width":320,"height":180}
 ```
 
 ## Before you start
@@ -105,7 +105,8 @@ make lab N=5
 ```text
 ====================== 12 passed, 58 deselected in 0.12s =======================
 ================================= Lab progress =================================
-  ✔ Lab 1.5   12/12 passing
+  ✔ Lab 1.5   8/8 passing
+  ✔ Lab 1.5 bonus 4/4 passing   (optional practice)
 ```
 
 With `make run` going, stream the voice question:
@@ -139,7 +140,7 @@ Finally, run everything: `make check`. All five labs should show ✔.
 
 ## Stretch goals (if you finish early)
 
-**1. Multipart vs Base64.** Upload `rack-photo.png` to the `images:base64` endpoint from `/docs`, and compare it with the multipart upload. The photo is 32,285 bytes; as Base64 text it's 43,048 bytes (Lesson 1.7).
+**1. Multipart vs Base64.** Upload `rack-photo.png` to the `images:base64` endpoint from `/docs`, and compare it with the multipart upload. The photo is 86,471 bytes; as Base64 text it's 115,296 bytes (Lesson 1.7).
 
 **2. Async helps when you wait, not when you compute.** `scripts/upload_burst.py` fires many uploads at your running API and prints requests per second plus p50 and p95 latency. Keep `make run` going and run two experiments.
 

@@ -59,17 +59,17 @@ Counting and de-duplicating:
 ```python
 from collections import Counter
 
-models = ["RX-200", "PX-50", "RX-200", "RX-300", "RX-200"]
-counts = Counter(models)                 # like GroupBy + Count, in one call
+alarms = ["FAN_FAIL", "VSWR_HIGH", "FAN_FAIL", "REF_LOSS", "FAN_FAIL"]
+counts = Counter(alarms)                 # like GroupBy + Count, in one call
 print(counts)
 print(counts.most_common(1), dict(counts))
-print(list(dict.fromkeys(models)))       # unique, in first-seen order
+print(list(dict.fromkeys(alarms)))       # unique, in first-seen order
 ```
 
 ```text
-Counter({'RX-200': 3, 'PX-50': 1, 'RX-300': 1})
-[('RX-200', 3)] {'RX-200': 3, 'PX-50': 1, 'RX-300': 1}
-['RX-200', 'PX-50', 'RX-300']
+Counter({'FAN_FAIL': 3, 'VSWR_HIGH': 1, 'REF_LOSS': 1})
+[('FAN_FAIL', 3)] {'FAN_FAIL': 3, 'VSWR_HIGH': 1, 'REF_LOSS': 1}
+['FAN_FAIL', 'VSWR_HIGH', 'REF_LOSS']
 ```
 
 Reading a file and wrapping the error, so the caller gets a meaningful exception with the original kept as its cause:
@@ -105,17 +105,17 @@ A broken JSON file raises `json.JSONDecodeError` instead. Catch both with `excep
 Unpacking a split fails loudly when the shape is wrong, which is often what you want:
 
 ```python
-serial = "NW-7Q2K9P4M"
-prefix, code = serial.split("-")            # unpack a two-part split
+site = "SITE-0042"
+prefix, code = site.split("-")              # unpack a two-part split
 print(prefix, code, len(code))
 try:
-    prefix, code = "NW7Q2K9P4M".split("-")  # only one part
+    prefix, code = "SITE0042".split("-")    # only one part
 except ValueError as exc:
     print("ValueError:", exc)
 ```
 
 ```text
-NW 7Q2K9P4M 8
+SITE 0042 4
 ValueError: not enough values to unpack (expected 2, got 1)
 ```
 

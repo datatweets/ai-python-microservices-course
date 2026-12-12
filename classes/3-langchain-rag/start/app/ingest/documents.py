@@ -16,9 +16,9 @@ class SourceDocument(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    doc_id: str  # stable id, e.g. "rx-200-manual-v3.1" or "wo-sr-001042"
+    doc_id: str  # stable id, e.g. "slr5500-bsim-aa" or "wo-sr-001042"
     source: Source
-    model: str | None  # equipment model: "RX-200", "RX-300" or "PX-50"
+    model: str | None  # equipment model: "SLR5500"
     version: str | None  # manual version ("3.1"); None for work orders and logs
     title: str
     text: str  # Markdown
@@ -35,6 +35,6 @@ class Chunk(BaseModel):
     source: Source
     model: str | None
     version: str | None
-    section: str  # heading path, e.g. "5. Troubleshooting > 5.1 PA fan alarm (PA_FAN_FAIL)"
+    section: str  # heading path, e.g. "11. SLR 5000 Series Maintenance ... > 11.9 Torque charts"
     text: str
     metadata: dict[str, MetadataValue] = {}

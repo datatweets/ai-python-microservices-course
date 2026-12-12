@@ -9,7 +9,7 @@ Retrieval is SQL: the `<=>` distance operator, `WHERE` filters, full-text rankin
 
 ## The idea
 
-**Testcontainers** is a library that starts a real service in Docker from test code, tells you its address, and removes it when you're done. You met it in Class 2 (Lab 2.4). Today you write the fixtures yourself.
+**Testcontainers** is a library that starts a real service in Docker from test code, tells you its address, and removes it when you're done. You met it in Day 2 (Lab 2.4). Today you write the fixtures yourself.
 
 ### The lifecycle
 
@@ -62,15 +62,15 @@ TEARDOWN S event_loop_policy
 
 ### Seeding: small, known data
 
-A test that needs data **seeds** it, meaning it inserts exactly what it needs first. Lab 5.2 seeds the five `sample_chunks()` with `TopicEmbedder` vectors, which point along one axis per topic word. Then "fan stopped" must find the RX-200 PA fan chunk first, every time. Small, known seed data makes the expected result obvious. The full 477-chunk index is for the AI behavior tests (Lab 5.3), which load it once per session into their own database.
+A test that needs data **seeds** it, meaning it inserts exactly what it needs first. Lab 5.2 seeds the five `sample_chunks()` with `TopicEmbedder` vectors, which point along one axis per topic word. Then "fan stopped" must find the fan installation chunk first, every time. Small, known seed data makes the expected result obvious. The full 471-chunk index is for the AI behavior tests (Lab 5.3), which load it once per session into their own database.
 
 ### The `_test` rule
 
-The per-test fixtures **empty** tables. So they refuse to touch any database whose name doesn't end in `_test`. The Lab 5.2 database is `fielddx_lab5_test`. Class 2's is `knowledge_test`, and Class 3's is `knowledge_rag_test`. Your class database, `knowledge`, is never touched.
+The per-test fixtures **empty** tables. So they refuse to touch any database whose name doesn't end in `_test`. The Lab 5.2 database is `fielddx_lab5_test`. Day 2's is `knowledge_test`, and Day 3's is `knowledge_rag_test`. Your class database, `knowledge`, is never touched.
 
 ### Why a full run starts two of each
 
-Classes 2–4 already have given session fixtures, `pgvector_url` and `redis_url`, and their tests use them. Your new `pgvector_container` and `redis_container` are **separate** on purpose: while yours are still TODOs, the earlier tests keep passing. So `make check` starts five containers. This is what `docker ps` showed during one run:
+Days 2–4 already have given session fixtures, `pgvector_url` and `redis_url`, and their tests use them. Your new `pgvector_container` and `redis_container` are **separate** on purpose: while yours are still TODOs, the earlier tests keep passing. So `make check` starts five containers. This is what `docker ps` showed during one run:
 
 ```text
 redis:8.2                  Up Less than a second

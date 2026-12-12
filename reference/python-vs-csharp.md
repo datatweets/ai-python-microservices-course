@@ -174,7 +174,7 @@ Strings are immutable in both languages.
 | namespace | package (a folder) | Follows the file path |
 | `using X.Y;` | `from x.y import thing` / `import x.y` | An import runs the module once |
 | assembly / project reference | (none) source files are imported directly | |
-| attribute validation (`[Required]`) | Pydantic model with `Field(...)` | Class 1 |
+| attribute validation (`[Required]`) | Pydantic model with `Field(...)` | Day 1 |
 
 ## Exceptions
 

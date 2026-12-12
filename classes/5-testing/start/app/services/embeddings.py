@@ -1,7 +1,7 @@
 """Embeddings: turn text into 768 numbers so that similar meaning gives nearby vectors.
 
 Three embedders share one small interface (the same method names as LangChain's
-`Embeddings`, so Class 3 can wrap them):
+`Embeddings`, so Day 3 can wrap them):
 
 - LocalEmbedder:       hashed bag-of-words. Free, offline, deterministic, but only
                        "lexical": it matches words, not meaning. (Lab 2.2)
@@ -67,7 +67,7 @@ class Embedder(Protocol):
 
 
 def tokenize(text: str) -> list[str]:
-    """Lower-case words and numbers, without common stop words. "PA_FAN_FAIL" -> pa, fan, fail."""
+    """Lower-case words and numbers, without common stop words. "FAN_FAIL" -> fan, fail."""
     return [token for token in TOKEN_RE.findall(text.lower()) if token not in STOP_WORDS]
 
 

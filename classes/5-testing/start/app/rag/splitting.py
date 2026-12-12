@@ -2,13 +2,13 @@
 
 Two splitters work as a team:
 1. `MarkdownHeaderTextSplitter` cuts at `#` and `##` headings and records them in each
-   piece's metadata ({"h1": "5. Troubleshooting", "h2": "5.1 PA fan alarm ..."}).
+   piece's metadata ({"h1": "11. Maintenance ...", "h2": "11.9 Torque charts"}).
 2. `RecursiveCharacterTextSplitter` cuts long sections to a maximum size. It tries
    paragraph breaks first, then line breaks, then spaces, and keeps some overlap.
 `split_documents` copies each section's metadata onto all of its pieces, so a chunk
 always knows which heading it came from (that is what makes it citable).
 
-Class 2 wrote its own chunker (`app/ingest/chunking.py`); the shipped index uses that one.
+Day 2 wrote its own chunker (`app/ingest/chunking.py`); the shipped index uses that one.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from langchain_text_splitters import (  # noqa: F401 (used in a TODO)
 from app.ingest.manuals import parse_front_matter
 
 HEADERS_TO_SPLIT_ON = [("#", "h1"), ("##", "h2")]
-DEFAULT_CHUNK_SIZE = 1200  # characters, the same budget as Class 2's chunker
+DEFAULT_CHUNK_SIZE = 1200  # characters, the same budget as Day 2's chunker
 DEFAULT_CHUNK_OVERLAP = 150
 
 
@@ -41,7 +41,7 @@ def split_manual(
 
 
 def section_path(metadata: dict[str, str]) -> str:
-    """'5. Troubleshooting > 5.1 PA fan alarm (PA_FAN_FAIL)', like Class 2's section column."""
+    """'11. SLR 5000 Series Maintenance ... > 11.9 Torque charts', like Day 2's section column."""
     return " > ".join(metadata[key] for _, key in HEADERS_TO_SPLIT_ON if key in metadata)
 
 

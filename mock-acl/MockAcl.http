@@ -13,9 +13,9 @@ X-Correlation-ID: demo-corr-001
 {
   "inspectionId": "9c56782b-d4e9-529a-9d78-4ddeaa712fc6",
   "siteId": "SITE-0042",
-  "equipmentSerial": "NW-7Q2K9P4M",
+  "equipmentSerial": "524TQK0042",
   "priority": "P2",
-  "summary": "RX-200 NW-7Q2K9P4M: PA fan alarm; Tx power low"
+  "summary": "SLR5500 524TQK0042: Fan alarm; Tx power low"
 }
 
 ### Unknown site -> 404 ProblemDetails
@@ -26,9 +26,9 @@ Idempotency-Key: demo-key-002
 {
   "inspectionId": "0b0c7f7e-0000-4000-8000-000000000002",
   "siteId": "SITE-9999",
-  "equipmentSerial": "NW-K2M9Q7ZT",
+  "equipmentSerial": "418KMQ2207",
   "priority": "P1",
-  "summary": "RX-300 NW-K2M9Q7ZT: No carrier on sector B"
+  "summary": "SLR5500 418KMQ2207: Rx LEDs never light"
 }
 
 ### Missing Idempotency-Key -> 400
@@ -38,7 +38,7 @@ Content-Type: application/json
 {
   "inspectionId": "0b0c7f7e-0000-4000-8000-000000000003",
   "siteId": "SITE-0042",
-  "equipmentSerial": "NW-7Q2K9P4M",
+  "equipmentSerial": "524TQK0042",
   "priority": "P3",
   "summary": "test"
 }
@@ -52,7 +52,7 @@ X-Mock-Fail-Times: 2
 {
   "inspectionId": "0b0c7f7e-0000-4000-8000-000000000004",
   "siteId": "SITE-0042",
-  "equipmentSerial": "NW-7Q2K9P4M",
+  "equipmentSerial": "524TQK0042",
   "priority": "P2",
   "summary": "retry demo"
 }

@@ -25,6 +25,6 @@ def test_top_hit_comes_from_the_real_database(db_conn: psycopg.Connection) -> No
     # 1. rows = index_rows(sample_chunks()) and upsert_chunks(db_conn, rows) (assert it returns 5).
     # 2. query = TopicEmbedder().embed_query("temperature too high")
     # 3. hits = semantic_search(db_conn, query, k=3)
-    # 4. assert hits[0].doc_id == "px-50-manual-v1.4" and len(hits) == 3
+    # 4. assert hits[0].doc_id == "slr5500-datasheet-2023" and len(hits) == 3
     # 5. Bonus: with filters=SearchFilters(source="work_order") the top hit is "wo-sr-001037".
     raise NotImplementedError("TODO(lab2.4): Index 5 chunks, search, check the top.")

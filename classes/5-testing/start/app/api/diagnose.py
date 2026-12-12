@@ -1,6 +1,6 @@
 """POST /api/v1/diagnose: cited, step-by-step guidance, or a safe "not enough evidence".
 
-Class 4 puts the Redis semantic cache in front of the chain. The response headers say
+Day 4 puts the Redis semantic cache in front of the chain. The response headers say
 what happened:
     X-Cache: hit-exact | hit-semantic | miss | bypass   (bypass = cache off or Redis down)
     X-Cache-Distance: 0.0412                            (semantic hits: how close)

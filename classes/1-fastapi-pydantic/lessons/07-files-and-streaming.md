@@ -5,7 +5,7 @@
 
 ## Why this matters
 
-Technicians send rack photos from their phones, and in Class 4 they ask questions out loud. Binary data brings new risks. A file named `photo.png` can be anything, a huge upload can fill memory, and a slow phone connection keeps a request open for seconds. Today you put limits and checks around all three.
+Technicians send rack photos from their phones, and in Day 4 they ask questions out loud. Binary data brings new risks. A file named `photo.png` can be anything, a huge upload can fill memory, and a slow phone connection keeps a request open for seconds. Today you put limits and checks around all three.
 
 ## The idea
 
@@ -52,7 +52,7 @@ Waiting for each ack before sending the next frame is simple **backpressure**: a
 | --- | --- | --- | --- |
 | Direction | server → client only | both ways | both ways, peer to peer |
 | Carries | text events | text and binary frames | live audio and video |
-| Good for | streaming an LLM answer (Class 3) | uploading audio chunks with acks (today) | live voice calls (Class 4 demo) |
+| Good for | streaming an LLM answer (Day 3) | uploading audio chunks with acks (today) | live voice calls (Day 4 demo) |
 | Complexity | low: a normal HTTP response | medium | high: signaling, NAT traversal |
 
 ## See it
@@ -87,8 +87,8 @@ print(text[:24])
 ```
 
 ```text
-32285 bytes as binary
-43048 bytes as Base64 (1.33x)
+86471 bytes as binary
+115296 bytes as Base64 (1.33x)
 b'iVBORw0KGgoAAAANSUhEUgAA'
 ```
 
@@ -100,7 +100,7 @@ curl -s -F "file=@../../../data/samples/rack-photo.png" \
 ```
 
 ```json
-{"imageId":"794e3d0d-7ac9-44eb-a794-4a4b966762fd","inspectionId":"07debf4e-e9f5-4fe6-9fc9-e513a3f5cd43","contentType":"image/png","sizeBytes":32285,"sha256":"aa5ec13098c31552f054dc8eb6faa1abc91b81869053446f222f7410aa8de590","width":640,"height":800}
+{"imageId":"794e3d0d-7ac9-44eb-a794-4a4b966762fd","inspectionId":"07debf4e-e9f5-4fe6-9fc9-e513a3f5cd43","contentType":"image/png","sizeBytes":86471,"sha256":"9ace589ef016af3880e8b080d75e3b4646e732129b2ff47aa5f2773b505d5480","width":320,"height":180}
 ```
 
 `not-really-a-png.png` with `;type=image/png` gets a 415 with `"detail":"Only PNG and JPEG images are accepted."`.

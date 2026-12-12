@@ -2,16 +2,16 @@
 marp: true
 theme: fielddx
 paginate: true
-footer: "Class 5 · Python QA & Integration Testing (PyTest & Testcontainers)"
+footer: "Day 5 · Test the Assistant End to End"
 ---
 
 <!-- _class: title -->
 <!-- _paginate: false -->
 
-# Python QA & Integration Testing
+# Test the Assistant End to End
 
-PyTest, Testcontainers, CI and an end-to-end run, for C# engineers
-Class 5 of 5 · AI-Enabled Python Microservices
+PyTest, Testcontainers and CI, for C# engineers
+Day 5 of 5 · AI-Enabled Python Microservices
 
 ---
 
@@ -19,13 +19,13 @@ Class 5 of 5 · AI-Enabled Python Microservices
 
 # Welcome
 
-09:00–09:15 · the whole assistant, today's job
+15 min · the whole assistant, today's job
 
 ---
 
 ## The story so far, and the project brief
 
-- Classes 1–4: intake, search, RAG, vision, voice, cache
+- Days 1–4: intake, search, RAG, vision, voice, cache
 - All of it: finished in today's starter
 - Today: **prove** it stays that way
 
@@ -53,7 +53,7 @@ Class 5 of 5 · AI-Enabled Python Microservices
 
 ---
 
-## By 17:00 you can…
+## By the end of the day you can…
 
 - Use pytest like an xUnit expert
 - Test FastAPI with overrides and respx
@@ -81,7 +81,7 @@ make check      # every test + progress
 ## A fresh `make check`
 
 ```text
-33 failed, 220 passed, 6 skipped, 1 xfailed, 6 errors
+33 failed, 222 passed, 6 skipped, 1 xfailed, 6 errors
   ✔ Lab 1.3 … ✔ Lab 4.3
   ✘ Lab 5.1   0/4 passing   (4 to go)
   ✘ Lab 5.2   0/13 passing   (13 to go)
@@ -98,20 +98,20 @@ make check      # every test + progress
 
 # pytest for xUnit people & API tests
 
-09:15–10:30 · Lessons 5.1 and 5.2 · Lab 5.1
+75 min · Lessons 5.1 and 5.2 · Lab 5.1
 
 ---
 
 ## A test is a function
 
 ```python
-def test_model_is_on_the_shelf(shelf, model):
-    assert model in shelf, f"{model} is not a Northwind model"
+def test_alarm_code_is_known(codes, code):
+    assert code in codes, f"{code} is not a Northwind alarm code"
 ```
 
 ```text
-E   AssertionError: RX-500 is not a Northwind model
-E   assert 'RX-500' in ['RX-200', 'RX-300', 'PX-50']
+E   AssertionError: SYNC_LOSS is not a Northwind alarm code
+E   assert 'SYNC_LOSS' in ['FAN_FAIL', 'REF_LOSS', 'VSWR_HIGH']
 ```
 
 - No class, no `[Fact]`: the `test_` prefix
@@ -176,8 +176,8 @@ A `WebApplicationFactory` you configure per test
 
 ```python
 @pytest.mark.parametrize(("severity", "symptoms", "expected"), [
-    pytest.param("high", ["PA fan alarm"], "P2", id="high-is-p2"),
-    pytest.param("medium", ["Smoke from the PA shelf"], "P2",
+    pytest.param("high", ["Fan alarm"], "P2", id="high-is-p2"),
+    pytest.param("medium", ["Smoke from the PA module"], "P2",
                  id="smoke-moves-up"),
 ])
 def test_compute_priority_table(severity, symptoms, expected): ...
@@ -270,7 +270,7 @@ WireMock.NET behind a real typed `HttpClient`
 
 # Break
 
-10:30–10:45
+15 min
 
 ---
 
@@ -278,7 +278,7 @@ WireMock.NET behind a real typed `HttpClient`
 
 # Contracts & real containers
 
-10:45–12:30 · Lessons 5.3 and 5.4 · Lab 5.2
+105 min · Lessons 5.3 and 5.4 · Lab 5.2
 
 ---
 
@@ -391,7 +391,7 @@ TEARDOWN S pgvector_container
 
 - Seed 5 `sample_chunks()` per test
 - `TopicEmbedder`: obvious expected results
-- Real `<=>`, filters, hybrid `E-35`
+- Real `<=>`, filters, hybrid `PMTE4023`
 - Redis: a 1 s TTL **really** expires
 - Database name: `fielddx_lab5_test`
 
@@ -407,7 +407,7 @@ pgvector/pgvector:pg17     Up 7 seconds
 testcontainers/ryuk:0.8.1  Up 7 seconds
 ```
 
-- Classes 2–4 fixtures + **yours**, kept separate
+- Days 2–4 fixtures + **yours**, kept separate
 - No Docker: skip; `make test-all` and CI: **fail**
 - Dev Container: the laptop's Docker, host override
 
@@ -415,11 +415,11 @@ testcontainers/ryuk:0.8.1  Up 7 seconds
 
 <!-- _class: lab -->
 
-# Lab 5.2: Contract and container tests
+# Lab 5.2: Contract tests and real-container tests
 
 **Goal:** snapshot, C# contract, invalid payloads, your container fixtures, pgvector and Redis tests
 **Check:** `make lab N=2` → `✔ Lab 5.2   13/13 passing`
-**Time:** 70 min
+**Time:** 65 min
 
 ---
 
@@ -427,7 +427,7 @@ testcontainers/ryuk:0.8.1  Up 7 seconds
 
 # Lunch
 
-12:30–13:30
+60 min
 
 ---
 
@@ -435,7 +435,7 @@ testcontainers/ryuk:0.8.1  Up 7 seconds
 
 # Testing AI behavior
 
-13:30–14:45 · Lesson 5.5 · Lab 5.3
+75 min · Lesson 5.5 · Lab 5.3
 
 ---
 
@@ -469,7 +469,7 @@ testcontainers/ryuk:0.8.1  Up 7 seconds
 | declines (g17–g20) | `insufficient_evidence`, no steps |
 | injection (g16) | quarantined, never repeated |
 | cache | `miss`, `hit-semantic`, `llm.calls == 1` |
-| honest vision | `cannot_tell` for rack-06 |
+| honest vision | `cannot_tell` for rack-04 |
 
 - Still passes with the **fake** model
 
@@ -510,12 +510,12 @@ Moq's `Verify(..., Times.Once)`
 ## `skip`, `xfail` and `strict=True`
 
 - **skip**: can't run here; **xfail**: a known bug
-- rack-03: model says `ok`, label `miswired`
+- rack-02: the model calls the BNC coax on REF "N-type"
 - Fixed one day? strict turns the run **red**:
 
 ```text
-[XPASS(strict)] rack-03: the recorded model says ok; the label is miswired
-FAILED tests/test_lab5_3_ai_behaviour.py::test_rack_03_is_a_known_model_miss
+[XPASS(strict)] rack-02: the recorded port model calls the BNC coax on REF 'N-type'
+FAILED tests/test_lab5_3_ai_behaviour.py::test_rack_02_ref_cable_description_is_a_known_model_miss
 ```
 
 - The known-bug note can't go stale
@@ -528,7 +528,7 @@ FAILED tests/test_lab5_3_ai_behaviour.py::test_rack_03_is_a_known_model_miss
 
 **Goal:** cites ⊂ retrieved, 4 declines, injection quarantined, cache skips the LLM, `cannot_tell`
 **Check:** `make lab N=3` → `✔ Lab 5.3   11/11 passing   [1 known bug (xfail)]`
-**Time:** 55 min
+**Time:** 50 min
 
 ---
 
@@ -536,7 +536,7 @@ FAILED tests/test_lab5_3_ai_behaviour.py::test_rack_03_is_a_known_model_miss
 
 # Break
 
-14:45–15:00
+15 min
 
 ---
 
@@ -544,7 +544,7 @@ FAILED tests/test_lab5_3_ai_behaviour.py::test_rack_03_is_a_known_model_miss
 
 # CI quality gates
 
-15:00–15:45 · Lesson 5.6 · Lab 5.4
+45 min · Lesson 5.6 · Lab 5.4
 
 ---
 
@@ -614,19 +614,19 @@ ruff     no Docker  db or redis      make index
 
 <!-- _class: lab -->
 
-# Lab 5.4: CI workflow
+# Lab 5.4: CI workflow and a local dry run
 
 **Goal:** jobs `lint` → `unit` → `integration` → `eval-gate`
 **Check:** `make lab N=4` → `✔ Lab 5.4   11/11 passing`, then `make ci-local`
-**Time:** 30 min
+**Time:** 27 min
 
 ---
 
 ## `make ci-local`
 
 ```text
-> job unit  ... 233 passed, 6 skipped, 34 deselected, 1 xfailed
-> job integration  ... 34 passed, 1 skipped, 239 deselected
+> job unit  ... 235 passed, 6 skipped, 34 deselected, 1 xfailed
+> job integration  ... 34 passed, 1 skipped, 241 deselected
 > job eval-gate
     service pgvector: healthy
   ✔ answerable_accuracy  0.87   (gate: >= 0.80)
@@ -636,7 +636,7 @@ ruff     no Docker  db or redis      make index
 Local CI run (26 s):  ✔ lint  ✔ unit  ✔ integration  ✔ eval-gate
 ```
 
-- 233 + 34 = 267: nothing lost, nothing twice
+- 235 + 34 = 269: nothing lost, nothing twice
 
 ---
 
@@ -644,7 +644,7 @@ Local CI run (26 s):  ✔ lint  ✔ unit  ✔ integration  ✔ eval-gate
 
 # End-to-end capstone
 
-15:45–17:00 · the whole assistant, every green check
+75 min · the whole assistant, every green check
 
 ---
 
@@ -655,26 +655,26 @@ Local CI run (26 s):  ✔ lint  ✔ unit  ✔ integration  ✔ eval-gate
                                      │
             ┌────────────────────────┼─────────────────────┐
             ▼                        ▼                     ▼
-   mock-acl (ASP.NET Core)   pgvector (477 chunks)   redis (cache)
-     work orders, C1           search, C2              C4
+   mock-acl (ASP.NET Core)   pgvector (471 chunks)   redis (cache)
+   work orders, C1 (ACL=mock)  search, C2              C4
                                      ┆
                      data/recordings: Gemini, replayed (C3–C4)
 ```
 
-- One compose network; only the API published
+You: the built-in fake ACL · Trainer: `make e2e-up ACL=mock` adds the real C# mock
 
 ---
 
 ## Start it, play the visit
 
 ```bash
-make e2e-up       # 4 containers, healthy in about 20–30 s
+make e2e-up       # API, pgvector, Redis (ACL=mock: + the C# mock)
 make e2e-demo     # one technician's visit
 make e2e-down     # all gone, data included
 ```
 
 - First build: API image about 663 MB
-- No Class 1 mock ACL image? It pulls .NET 10
+- `ACL=mock` without the Day 1 image: it pulls .NET 10
 - Port busy: `E2E_PORT=8001`
 
 ---
@@ -682,29 +682,29 @@ make e2e-down     # all gone, data included
 ## The checklist (1–3)
 
 ```text
-1. ✔ GET /health/ready: 200, checks {'acl': 'ok', 'db': 'ok', 'cache': 'ok'}
-2. ✔ POST /api/v1/inspections: 201, work order WO-000101, priority P2
+1. ✔ GET /health/ready: 200, checks {'acl': 'skipped', 'db': 'ok', 'cache': 'ok'}
+2. ✔ POST /api/v1/inspections: 201, work order WO-871673, priority P2
    ✔ high severity gives priority P2
-   ✔ the correlation id e2e-57fe7ef2 comes back in the response header
+   ✔ the correlation id e2e-5178cc2d comes back in the response header
    ✔ the same Idempotency-Key again gives the same inspection and work order
-3. ✔ verdict miswired at confidence 0.99: J7 FAN: ...
+3. ✔ verdict miswired at confidence 0.98: Rx jack: The receive coax ... REF jack ...
    ✔ answered by: recorded
 ```
 
-- Classes 1, 2 and 4 at work
+- Days 1, 2 and 4 at work
 
 ---
 
 ## The checklist (4–6)
 
 ```text
-4. ✔ heard: "The cooling fan on the amplifier stopped ..." [recorded]
-   ✔ a cited answer: 1 step(s) citing ['rx-200-manual-v3.1#5-...#0']
-   ✔ a spoken answer: 376828 bytes, 7.7 s of recorded Gemini speech
-   ✔ first time: X-Cache miss                     (142 ms)
-5. ✔ "What is the warranty period on an RX-300?" -> insufficient_evidence
-6. ✔ the same voice question: X-Cache hit-exact, 0 input tokens, 31 ms
-   ✔ the typed question: X-Cache hit-semantic, distance 0.0224
+4. ✔ heard: "I'm fitting a new fan module in the repeater. ..." [recorded]
+   ✔ a cited answer: 2 step(s) citing ['slr5500-bsim-aa#11-...-fan-installation#0', ...]
+   ✔ a spoken answer: 610640 bytes, 12.6 s of recorded Gemini speech
+   ✔ first time: X-Cache miss                     (110 ms)
+5. ✔ "How much does a replacement power supply module cost?" -> insufficient_evidence
+6. ✔ the same voice question: X-Cache hit-exact, 0 input tokens, 27 ms
+   ✔ the typed question: X-Cache hit-semantic, distance 0.0014
 ```
 
 ---
@@ -712,15 +712,15 @@ make e2e-down     # all gone, data included
 ## The checklist (7): one connection
 
 ```text
-7. ✔ rack-01: match: TX OUT goes to TX IN, as the spec says.
-     [rx-200-wiring-v3.1#tx-out]
-   ✔ rack-03: possible_mismatch: sees RX OUT, port boxed at
-     (449, 368) [recorded]
+7. ✔ rack-01: match: Rx has a cable (thin black coax cable), as the spec says.
+     [slr5500-wiring-v1.0#rx]
+   ✔ rack-03: possible_mismatch: sees nothing, port boxed at
+     (1108, 498) [recorded]
 ✔ 19/19 checks passed
 ```
 
-- rack-03: Class 4 said `ok`. Now caught.
-- Same model: one question per cable, a sharper look
+- rack-03: the Rx jack is empty; the spec says it needs the receive coax
+- The model says what's plugged in; Python applies the rule
 
 ---
 
@@ -731,22 +731,22 @@ make e2e-down     # all gone, data included
 - Declines aren't cached: miss, miss
 - Same voice clip → `hit-exact`
 - Typed g01 → `hit-semantic`
-- The mock ACL logs your correlation id
+- With `ACL=mock`, the C# log shows your correlation id
 
 ---
 
 ## See, then decide
 
 ```text
-photo ──> Gemini: "what is each cable plugged into?"
-                   TX OUT <-> RX OUT, box_2d [...]
-spec  ──> data/wiring: TX OUT -> TX IN  (cited)
+photo ──> Gemini: "which ports have a cable plugged in?"
+                   Rx: empty, REF: empty, Tx: cable, box_2d [...]
+spec  ──> data/wiring: Rx must have a cable  (cited)
 Python ─> match | possible_mismatch | need_clearer_photo
 ```
 
 - The model reports; Python compares
 - Unsure → `need_clearer_photo`, never a guess
-- No spec (RX-300) → 422, no model call
+- No rule for the port (USB) → 422, no model call
 
 ---
 
@@ -756,7 +756,7 @@ Python ─> match | possible_mismatch | need_clearer_photo
 
 **Goal:** three photos: match, mismatch, too blurry
 **First:** `cp labs-extra/capstone/test_lab5_5_capstone.py tests/`
-**Check:** `make lab N=5` → `✔ Lab 5.5   4/4 passing   [1 known bug (xfail)]`
+**Check:** `make lab N=5` → `✔ Lab 5.5   5/5 passing`
 **Time:** 20 min
 
 ---
@@ -768,10 +768,10 @@ make test-all
 ```
 
 ```text
-277 passed, 5 skipped, 2 xfailed in 36.40s
+280 passed, 5 skipped, 1 xfailed in 36.51s
 ```
 
-- 271 + the 6 WebRTC tests
+- 274 + the 6 WebRTC tests
 - 5 skipped: mock ACL on `localhost:8080`
 - No Docker: it **fails**, loudly
 
@@ -812,5 +812,4 @@ the quiz, what you built, next steps
 - Take the [quiz](../quiz.md)
 - `git pull` tonight for `solution/`
 - Copy `ci.yml` to a repo of your own
-- Cheat sheet: `reference/pytest-vs-xunit.md`
 - Questions: ask now, or in the class chat

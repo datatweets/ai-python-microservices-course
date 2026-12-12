@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Checks that your machine (or Dev Container) is ready for one class of the course.
-# Usage, from the repo root:  bash scripts/check-setup.sh      (Class 1)
-#                             bash scripts/check-setup.sh 4    (Class 4)
+# Checks that your machine (or Dev Container) is ready for one day of the course.
+# Usage, from the repo root:  bash scripts/check-setup.sh      (Day 1)
+#                             bash scripts/check-setup.sh 4    (Day 4)
 # Works on macOS (bash 3.2), Linux and inside the Dev Container.
-# Changes nothing except `uv sync` in that class's start/ folder.
+# Changes nothing except `uv sync --locked` in that day's start/ folder.
 
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.." || exit 1
 CLASS="${1:-1}"
 case "$CLASS" in
   1|2|3|4|5) ;;
-  *) echo "Usage: bash scripts/check-setup.sh [1-5]   (the class number; default 1)"; exit 2 ;;
+  *) echo "Usage: bash scripts/check-setup.sh [1-5]   (the day number; default 1)"; exit 2 ;;
 esac
 START=""
 for dir in classes/"$CLASS"-*/start; do
@@ -79,7 +79,7 @@ print(host, port, version)
 PY
 }
 
-echo "Checking your setup for AI-Enabled Python Microservices, Class $CLASS ..."
+echo "Checking your setup for AI-Enabled Python Microservices, Day $CLASS ..."
 echo
 
 # 1. uv (installs Python packages and Python itself)
@@ -111,34 +111,35 @@ else
 fi
 
 # 4. Docker CLI and 5. Docker daemon
+docker_problem() {
+  if [ "$CLASS" -eq 1 ]; then
+    warn "$1. Day 1's labs run without Docker; from Day 2 on you need it."
+  else
+    fail "$1" "$2"
+  fi
+}
+
 if command -v docker >/dev/null 2>&1; then
   ok "Docker CLI $(docker --version 2>/dev/null | awk '{print $3}' | tr -d ',')"
   if docker info >/dev/null 2>&1; then
     ok "Docker daemon is running"
   elif in_container; then
-    fail "Docker daemon not reachable from the Dev Container" "start Docker Desktop on your laptop, then rebuild the container"
+    docker_problem "Docker daemon not reachable from the Dev Container" "start Docker Desktop on your laptop, then rebuild the container"
   else
-    fail "Docker daemon is not running" "start Docker Desktop (macOS/Windows) or: sudo systemctl start docker (Linux)"
+    docker_problem "Docker daemon is not running" "start Docker Desktop (macOS/Windows) or: sudo systemctl start docker (Linux)"
   fi
 else
-  fail "Docker CLI is not installed" "install Docker Desktop: https://docs.docker.com/get-docker/"
+  docker_problem "Docker CLI is not installed" "install Docker Desktop: https://docs.docker.com/get-docker/"
 fi
 
-# 6. Ports: 8000 for our API, 8080 for the mock C# ACL
+# 6. Port 8000 for our API
 if port_is_free 8000; then
   ok "port 8000 is free (our Python API)"
 else
   fail "port 8000 is in use" "stop the other program (find it with: lsof -nP -iTCP:8000 -sTCP:LISTEN)"
 fi
-if curl -fsS -m 2 http://localhost:8080/acl/v1/health >/dev/null 2>&1; then
-  ok "port 8080 is used by the mock C# ACL (that's fine)"
-elif port_is_free 8080; then
-  ok "port 8080 is free (mock C# ACL)"
-else
-  fail "port 8080 is in use by something else" "stop it (find it with: lsof -nP -iTCP:8080 -sTCP:LISTEN)"
-fi
 
-# 7. Class 2 on: Postgres on 5432 (ours, or free)
+# 7. Day 2 on: Postgres on 5432 (ours, or free)
 if [ "$CLASS" -ge 2 ]; then
   if port_is_free 5432 && ! docker ps --filter publish=5432 --format '{{.Names}}' 2>/dev/null | grep -q .; then
     ok "port 5432 is free (Postgres + pgvector: make db-up)"
@@ -151,8 +152,8 @@ if [ "$CLASS" -ge 2 ]; then
   fi
 fi
 
-# 8. Class 4 on: the Redis the app will use (FIELDASSIST_REDIS_URL) must be Redis 8, because
-#    the cache needs its vector search. Class 5 doesn't need it: its tests start their own Redis.
+# 8. Day 4 on: the Redis the app will use (FIELDASSIST_REDIS_URL) must be Redis 8, because
+#    the cache needs its vector search. Day 5 doesn't need it: its tests start their own Redis.
 if [ "$CLASS" -ge 4 ]; then
   redis_url="$(setting FIELDASSIST_REDIS_URL)"
   if [ -z "$redis_url" ]; then
@@ -186,26 +187,26 @@ if [ "$CLASS" -ge 4 ]; then
     esac
   fi
   if [ -n "$problem" ] && [ "$CLASS" -ge 5 ]; then
-    warn "$problem: fine for Class 5 (its tests start their own Redis 8)"
+    warn "$problem: fine for Day 5 (its tests start their own Redis 8)"
   elif [ -n "$problem" ]; then
     fail "$problem" "$fix"
   fi
 fi
 
-# 9. This class's starter project installs
+# 9. This day's starter project installs
 if [ ! -f "$START/pyproject.toml" ]; then
   fail "$START is missing" "git pull  (the trainer publishes it before class)"
 elif ! command -v uv >/dev/null 2>&1; then
   fail "can't install $START without uv" "install uv first (see above)"
-elif (cd "$START" && uv sync --quiet) >/dev/null 2>&1; then
-  ok "$START installs (uv sync)"
+elif (cd "$START" && uv sync --locked --quiet) >/dev/null 2>&1; then
+  ok "$START installs (uv sync --locked)"
 else
-  fail "uv sync failed in $START" "cd $START && uv sync   (read the error; a proxy may block PyPI)"
+  fail "uv sync --locked failed in $START" "cd $START && uv sync --locked   (read the error)"
 fi
 
 echo
 if [ "$failures" -eq 0 ]; then
-  echo "All good. You're ready for Class $CLASS."
+  echo "All good. You're ready for Day $CLASS."
   exit 0
 fi
 echo "$failures check(s) need attention. Fix them, then run this script again."

@@ -1,0 +1,14 @@
+{
+  "key": "22a7f185b3a217b53beb4763",
+  "model": "gemini-3.5-flash-lite",
+  "file": "rack-04-slr5500-blurry.jpg",
+  "sha256": "22a7f185b3a217b53beb476302db3c7d3876764130a837c7d2a081bda67e6c96",
+  "recordedAt": "2026-12-11T22:54:12+00:00",
+  "response": {
+    "content": "{\n  \"verdict\": \"cannot_tell\",\n  \"findings\": [],\n  \"confidence\": 0.95\n}",
+    "usage": {
+      "input_tokens": 755,
+      "output_tokens": 30
+    }
+  }
+}

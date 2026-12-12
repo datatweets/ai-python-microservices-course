@@ -6,7 +6,7 @@ Given code. The endpoint (Lab 3.2) calls three functions in order:
     checked = apply_guardrails(result, pipeline)     Lab 3.3's checks, in a fixed order
     return    build_response(checked)                the camelCase DiagnosisResponse
 
-Class 4 puts a Redis cache in front of this, and its voice pipeline calls the same
+Day 4 puts a Redis cache in front of this, and its voice pipeline calls the same
 `diagnose()` endpoint function, so keep these three functions free of HTTP details.
 """
 
@@ -212,7 +212,7 @@ def build_response(checked: CheckedAnswer) -> DiagnosisResponse:
     )
 
 
-# ---- Outside HTTP: the eval, `make record` and Class 4's voice pipeline ----
+# ---- Outside HTTP: the eval, `make record` and Day 4's voice pipeline ----
 
 
 def build_pipeline(

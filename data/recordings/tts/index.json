@@ -1,44 +1,54 @@
 {
   "items": [
     {
-      "key": "a9b8ed51af0f58c0798efafa",
-      "label": "q01-fan-alarm",
+      "key": "b4bd88c835a6a1d7929985d3",
+      "label": "q01-fan-seated",
       "model": "gemini-3.8-flash-lite-tts",
       "voice": "Kore",
-      "text": "The cooling fan stopped and the FAN LED is blinking red due to a loose fan connector J7 or J8.",
-      "file": "a9b8ed51af0f58c0798efafa.wav",
-      "bytes": 376828,
-      "recordedAt": "2026-11-28T04:12:27+00:00"
+      "text": "You will know the fan module is seated properly when you hear two audible snaps and verify inside the fan shroud that both the top and bottom mounting bracket tabs are fully engaged with the teeth of the base frame.",
+      "file": "b4bd88c835a6a1d7929985d3.wav",
+      "bytes": 610640,
+      "recordedAt": "2026-12-11T23:09:26+00:00"
     },
     {
-      "key": "e1702e7f12e442ba913f8a8b",
-      "label": "q02-gps-holdover",
+      "key": "dc4364361b3898b365242bef",
+      "label": "q02-ref-signal",
       "model": "gemini-3.8-flash-lite-tts",
       "voice": "Kore",
-      "text": "The RX-300 manual version 2.0 states that holdover lasts up to 24 hours on the RX-300 before E-42 shuts down the carriers.",
-      "file": "e1702e7f12e442ba913f8a8b.wav",
-      "bytes": 532348,
-      "recordedAt": "2026-11-28T04:12:46+00:00"
+      "text": "The SLR5500 accepts 5 MHz or 10 MHz sine or square reference signals with a level of 1.5 to 5.3 Vpp.",
+      "file": "dc4364361b3898b365242bef.wav",
+      "bytes": 517520,
+      "recordedAt": "2026-12-11T23:25:07+00:00"
     },
     {
-      "key": "897b92adc5a12bc7755119b1",
-      "label": "q04-fan-torque",
+      "key": "8505fce7d60287496224cd36",
+      "label": "q03-hot-cabinet",
       "model": "gemini-3.8-flash-lite-tts",
       "voice": "Kore",
-      "text": "When replacing the PA fan assembly, the four fan mounting screws should be tightened to 0.6 N\u00b7m using a calibrated torque driver, according to version 3.1 of the manual.",
-      "file": "897b92adc5a12bc7755119b1.wav",
-      "bytes": 605308,
-      "recordedAt": "2026-11-28T04:12:57+00:00"
+      "text": "Mounting three repeaters together in a single cabinet without proper spacing leads to overheating of the middle unit.",
+      "file": "8505fce7d60287496224cd36.wav",
+      "bytes": 327920,
+      "recordedAt": "2026-12-11T23:25:42+00:00"
     },
     {
-      "key": "aad78d9d78bbacb1014cf1b1",
-      "label": "q06-warranty-out-of-scope",
+      "key": "c4047ea8c80814741c5c43b9",
+      "label": "q04-sensitivity",
       "model": "gemini-3.8-flash-lite-tts",
       "voice": "Kore",
-      "text": "I don't have enough evidence in the manuals or the service history to answer this safely. Please escalate to second-line support.",
-      "file": "aad78d9d78bbacb1014cf1b1.wav",
-      "bytes": 382588,
-      "recordedAt": "2026-11-28T04:13:07+00:00"
+      "text": "According to the newest source (slr5500-datasheet-2023 published in 2023), the receiver sensitivity is 0.22 uV for both 12 dB SINAD and 5% BER. The older source from 2015 gives a different value of 0.3 uV.",
+      "file": "c4047ea8c80814741c5c43b9.wav",
+      "bytes": 983600,
+      "recordedAt": "2026-12-11T23:26:46+00:00"
+    },
+    {
+      "key": "5db8db2676f32ff1d5d9376e",
+      "label": "q05-storm-noisy",
+      "model": "gemini-3.8-flash-lite-tts",
+      "voice": "Kore",
+      "text": "At other sites, a lightning storm caused the GPS surge arrestor on the site reference receiver to fail, turning off the Reference LED. Replacing the NW-SA-GPS GPS surge arrestor at the cable entry fixed the issue.",
+      "file": "5db8db2676f32ff1d5d9376e.wav",
+      "bytes": 740240,
+      "recordedAt": "2026-12-11T23:27:21+00:00"
     },
     {
       "key": "1f018d430424033a09a15aca",
@@ -47,8 +57,18 @@
       "voice": "Kore",
       "text": "Sorry, I could not hear a question. Please try again.",
       "file": "1f018d430424033a09a15aca.wav",
-      "bytes": 187708,
-      "recordedAt": "2026-11-28T04:13:17+00:00"
+      "bytes": 161840,
+      "recordedAt": "2026-12-11T23:47:55+00:00"
+    },
+    {
+      "key": "aad78d9d78bbacb1014cf1b1",
+      "label": "q06-price-out-of-scope",
+      "model": "gemini-3.8-flash-lite-tts",
+      "voice": "Kore",
+      "text": "I don't have enough evidence in the manuals or the service history to answer this safely. Please escalate to second-line support.",
+      "file": "aad78d9d78bbacb1014cf1b1.wav",
+      "bytes": 349040,
+      "recordedAt": "2026-12-11T23:57:53+00:00"
     }
   ]
 }

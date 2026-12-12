@@ -2,15 +2,15 @@
 
 **Goal:** upload the knowledge index to a Pinecone serverless index, run the golden set there, and compare it with pgvector · **Time:** 20–30 min · **Files you'll edit:** none (given code)
 
-> **This lab is optional.** It needs an **approved Pinecone account and API key**. Your company must allow sending the course's synthetic data to Pinecone's cloud. It isn't part of `make check`, and nothing else today depends on it. The trainer shows the same steps as a 15-minute demo.
+> **This lab is optional.** It needs an **approved Pinecone account and API key**. Your company must allow sending the course's synthetic data to Pinecone's cloud. It isn't part of `make check`, and nothing else today depends on it. The trainer may show a short version of it live.
 
 ## What you'll do
 
-Run a given script that puts the same 477 chunks, with the same shipped Gemini vectors, into Pinecone through `langchain-pinecone`. Then score the golden set there and compare with the `gemini, semantic` row of `make eval-retrieval`. Same vectors and the same cosine distance, so the numbers should be very close. Small differences come from approximate search.
+Run a given script that puts the same 471 chunks, with the same shipped Gemini vectors, into Pinecone through `langchain-pinecone`. Then score the golden set there and compare with the `gemini, semantic` row of `make eval-retrieval`. Same vectors and the same cosine distance, so the numbers should be very close. Small differences come from approximate search.
 
 Everything is in `start/labs-extra/pinecone/`: the script, `pinecone_lab.py`, and a README with the details.
 
-> **Status:** the course authors wrote this against `langchain-pinecone==0.2.13` and `pinecone==7.3.0` (the versions in `uv.lock`). It installs and starts, but it has **not been run against a live Pinecone account**. If an SDK call has changed, the error names it: tell your trainer.
+> **Status:** run against a live Pinecone account on 2026-12-12, with `langchain-pinecone==0.2.13` and `pinecone==7.3.0` (the versions in `uv.lock`): hit@5 0.94, MRR 0.82, the same as pgvector.
 
 ## Before you start
 
@@ -36,9 +36,9 @@ Run these in `classes/2-vector-search/start`.
    export PINECONE_API_KEY=...
    ```
 
-   Optional: `PINECONE_INDEX` (default `fielddx-knowledge`), `PINECONE_CLOUD` (`aws`) and `PINECONE_REGION` (`us-east-1`).
+   Set `PINECONE_INDEX` to a new name beginning with `fielddx-lab-`. Optional: `PINECONE_CLOUD` (`aws`) and `PINECONE_REGION` (`us-east-1`).
 
-3. Upload. This creates a 768-dimension cosine serverless index if needed, and uploads every shipped chunk with its shipped vector. No Gemini calls.
+3. Upload. This creates a new 768-dimension cosine serverless index, and uploads every shipped chunk with its shipped vector. No Gemini calls.
 
    ```bash
    uv run python labs-extra/pinecone/pinecone_lab.py upsert
@@ -47,16 +47,16 @@ Run these in `classes/2-vector-search/start`.
 4. Search (queries must be in the shipped query cache):
 
    ```bash
-   uv run python labs-extra/pinecone/pinecone_lab.py search "PA fan alarm" --model RX-200
+   uv run python labs-extra/pinecone/pinecone_lab.py search "fan alarm" --model SLR5500
    ```
 
-5. Score the golden set, and compare with `make eval-retrieval` (`gemini, semantic`: hit@5 0.94, MRR 0.91):
+5. Score the golden set, and compare with `make eval-retrieval` (`gemini, semantic`: hit@5 0.94, MRR 0.82):
 
    ```bash
    uv run python labs-extra/pinecone/pinecone_lab.py eval
    ```
 
-6. Clean up, so the index doesn't keep costing money:
+6. Clean up. This deletes only the index named in `PINECONE_INDEX`:
 
    ```bash
    uv run python labs-extra/pinecone/pinecone_lab.py delete
@@ -64,9 +64,9 @@ Run these in `classes/2-vector-search/start`.
 
 ## What to notice
 
-- `PineconeVectorStore.add_texts` calls `embed_documents` for you. The script passes an adapter, `ShippedEmbeddings`, that looks up shipped vectors instead of calling a model. That's LangChain's `Embeddings` interface, which you'll meet again in Class 3.
+- `PineconeVectorStore.add_texts` calls `embed_documents` for you. The script passes an adapter, `ShippedEmbeddings`, that looks up shipped vectors instead of calling a model. That's LangChain's `Embeddings` interface, which you'll meet again in Day 3.
 - Pinecone metadata can't hold `null`, so `metadata_for` drops empty fields.
-- Filters use Pinecone's syntax, `{"model": {"$eq": "RX-200"}}`, instead of SQL.
+- Filters use Pinecone's syntax, `{"model": {"$eq": "SLR5500"}}`, instead of SQL.
 - There's no full-text side, so there's no hybrid search out of the box.
 
 ## Stuck?

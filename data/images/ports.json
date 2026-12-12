@@ -1,163 +1,114 @@
 {
-  "about": "Ground truth for the Class 5 capstone: what each synthetic rack photo shows, in the shape the vision model is asked for (app/models/connections.py). The fake port model answers from it. null = the cable end hangs loose or leaves the photo.",
+  "about": "Ground truth for the Day 5 capstone: what each photo shows at each rear-panel port, in the shape the vision model is asked for (app/models/connections.py). The fake port model answers from it. endB is null: the cable leaves the photo.",
   "images": [
     {
-      "file": "rack-01-rx200-ok.png",
-      "sha256": "0128374fade1169ee10b0fd76a6f0d159713914d8a0e98673b5fe22bba90a2b2",
+      "file": "rack-01-slr5500-ok.jpg",
+      "sha256": "903fae2ce20be81ca1cfc4b23863462244170a8a11eb3156839879d9141dc4a6",
+      "model": "SLR5500",
       "observations": {
         "photoReadable": true,
         "cables": [
           {
-            "cable": "coax jumper, tag TX",
-            "endA": "TX OUT",
-            "endB": "TX IN"
-          },
-          {
-            "cable": "coax jumper, tag RX",
-            "endA": "RX IN",
-            "endB": "RX OUT"
-          },
-          {
-            "cable": "fan lead",
-            "endA": "J7 FAN",
-            "endB": "FAN TRAY"
-          },
-          {
-            "cable": "green/yellow ground strap",
-            "endA": "GND",
-            "endB": "GND BAR"
-          }
-        ],
-        "emptyPorts": [],
-        "portBoxes": []
-      }
-    },
-    {
-      "file": "rack-02-px50-ok.png",
-      "sha256": "aab2b544c74425ab729637c728c310041df6a4f3edf0800291d03c86ca5ab85b",
-      "observations": {
-        "photoReadable": true,
-        "cables": [
-          {
-            "cable": "coax jumper, tag TX",
-            "endA": "RF OUT",
-            "endB": "TX IN"
-          },
-          {
-            "cable": "coax feeder",
-            "endA": "RF IN",
+            "cable": "thick black coax, N-type plug",
+            "endA": "Tx",
             "endB": null
           },
           {
-            "cable": "fan lead",
-            "endA": "J7 FAN",
-            "endB": "FAN TRAY"
-          },
-          {
-            "cable": "green/yellow ground strap",
-            "endA": "GND",
-            "endB": "GND BAR"
-          }
-        ],
-        "emptyPorts": [],
-        "portBoxes": []
-      }
-    },
-    {
-      "file": "rack-03-rx200-txrx-swapped.png",
-      "sha256": "ad0fec6c85d27e20425a814fe89ab835d8b2f118ff043ec9d0ed39c04693749e",
-      "observations": {
-        "photoReadable": true,
-        "cables": [
-          {
-            "cable": "coax jumper, tag TX",
-            "endA": "TX OUT",
-            "endB": "RX OUT"
-          },
-          {
-            "cable": "coax jumper, tag RX",
-            "endA": "RX IN",
-            "endB": "TX IN"
-          },
-          {
-            "cable": "fan lead",
-            "endA": "J7 FAN",
-            "endB": "FAN TRAY"
-          },
-          {
-            "cable": "green/yellow ground strap",
-            "endA": "GND",
-            "endB": "GND BAR"
-          }
-        ],
-        "emptyPorts": [],
-        "portBoxes": []
-      }
-    },
-    {
-      "file": "rack-04-px50-fan-unplugged.png",
-      "sha256": "fbba30e79b732b8c17d76849b1ced6d7ef3b3e0dbe6020ebbb80fd7e8e7c60e1",
-      "observations": {
-        "photoReadable": true,
-        "cables": [
-          {
-            "cable": "coax jumper, tag TX",
-            "endA": "RF OUT",
-            "endB": "TX IN"
-          },
-          {
-            "cable": "coax feeder",
-            "endA": "RF IN",
+            "cable": "thin black coax, BNC plug",
+            "endA": "Rx",
             "endB": null
           },
           {
-            "cable": "fan lead",
-            "endA": "FAN TRAY",
+            "cable": "blue network cable",
+            "endA": "Ethernet 1",
             "endB": null
           },
           {
-            "cable": "green/yellow ground strap",
-            "endA": "GND",
-            "endB": "GND BAR"
+            "cable": "black power cord",
+            "endA": "AC",
+            "endB": null
           }
         ],
         "emptyPorts": [
-          "J7 FAN"
+          "REF",
+          "AUX",
+          "Ethernet 2"
         ],
         "portBoxes": []
       }
     },
     {
-      "file": "rack-05-rx200-no-ground.png",
-      "sha256": "700f871cd6370ccce8336ec011af7bacd1c70498ae402605f865ca90536b00e0",
+      "file": "rack-02-slr5500-rx-on-ref.jpg",
+      "sha256": "1415e32f0e97f52c2cbfc349cd85e5821a835044e533bfb17d1990e69965a19c",
+      "model": "SLR5500",
       "observations": {
         "photoReadable": true,
         "cables": [
           {
-            "cable": "coax jumper, tag TX",
-            "endA": "TX OUT",
-            "endB": "TX IN"
+            "cable": "thick black coax, N-type plug",
+            "endA": "Tx",
+            "endB": null
           },
           {
-            "cable": "coax jumper, tag RX",
-            "endA": "RX IN",
-            "endB": "RX OUT"
+            "cable": "thin black coax, BNC plug",
+            "endA": "REF",
+            "endB": null
           },
           {
-            "cable": "fan lead",
-            "endA": "J7 FAN",
-            "endB": "FAN TRAY"
+            "cable": "blue network cable",
+            "endA": "Ethernet 1",
+            "endB": null
+          },
+          {
+            "cable": "black power cord",
+            "endA": "AC",
+            "endB": null
           }
         ],
         "emptyPorts": [
-          "GND"
+          "Rx",
+          "AUX",
+          "Ethernet 2"
         ],
         "portBoxes": []
       }
     },
     {
-      "file": "rack-06-px50-blurry.png",
-      "sha256": "34c86d53f3fff098cc5ddbc1d143c7ccf6065fe83ed6333b852e13f1f7ddc6ab",
+      "file": "rack-03-slr5500-rx-empty.jpg",
+      "sha256": "1f5a4e914bc9ad02d2e3122a510602d7b2d06a8f6eff427c7203c6f3284a5964",
+      "model": "SLR5500",
+      "observations": {
+        "photoReadable": true,
+        "cables": [
+          {
+            "cable": "thick black coax, N-type plug",
+            "endA": "Tx",
+            "endB": null
+          },
+          {
+            "cable": "blue network cable",
+            "endA": "Ethernet 1",
+            "endB": null
+          },
+          {
+            "cable": "black power cord",
+            "endA": "AC",
+            "endB": null
+          }
+        ],
+        "emptyPorts": [
+          "Rx",
+          "REF",
+          "AUX",
+          "Ethernet 2"
+        ],
+        "portBoxes": []
+      }
+    },
+    {
+      "file": "rack-04-slr5500-blurry.jpg",
+      "sha256": "22a7f185b3a217b53beb476302db3c7d3876764130a837c7d2a081bda67e6c96",
+      "model": "SLR5500",
       "observations": {
         "photoReadable": false,
         "cables": [],

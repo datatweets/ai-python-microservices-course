@@ -1,0 +1,14 @@
+{
+  "key": "1f5a4e914bc9ad02d2e3122a",
+  "model": "gemini-3.5-flash-lite",
+  "file": "rack-03-slr5500-rx-empty.jpg",
+  "sha256": "1f5a4e914bc9ad02d2e3122a510602d7b2d06a8f6eff427c7203c6f3284a5964",
+  "recordedAt": "2026-12-11T22:54:04+00:00",
+  "response": {
+    "content": "{\n  \"verdict\": \"miswired\",\n  \"findings\": [\n    {\n      \"component\": \"Rx jack\",\n      \"issue\": \"The receive coax is not plugged into the Rx jack, leaving it empty.\",\n      \"severity\": \"high\"\n    }\n  ],\n  \"confidence\": 0.95\n}",
+    "usage": {
+      "input_tokens": 755,
+      "output_tokens": 76
+    }
+  }
+}

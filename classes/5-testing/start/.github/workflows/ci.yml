@@ -1,4 +1,4 @@
-# CI for the Field Diagnosis Assistant (Class 5, Lab 5.4).
+# CI for the Field Diagnosis Assistant (Day 5, Lab 5.4).
 #
 # Read it like an Azure DevOps pipeline (ci/azure-pipelines.yml is the same pipeline):
 #   workflow = pipeline      job = job           step = step (a script or a task)

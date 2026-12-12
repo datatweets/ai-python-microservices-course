@@ -9,7 +9,7 @@ Writes:
 - data/legacy/seed.sql               INSERT statements for every row
 - data/legacy/service_history.sqlite schema.sql + seed.sql, ready to query
 
-Planted for the Class 2 redaction lab (all fictional):
+Planted for the Day 2 redaction lab (all fictional):
 - technician full names and phone numbers in work-order notes,
 - email addresses, IP addresses and street addresses in notes,
 - a few "password: ...", "SNMP community: ..." and API-key-looking strings,
@@ -28,11 +28,12 @@ from pathlib import Path
 OUT_DIR = Path(__file__).resolve().parent.parent / "legacy"
 SEED = 20261127
 
-# Work orders the Class 2 golden set expects for the "what fixed it at other sites" question.
-PLANTED_GNSS_ARRESTOR_IDS = (1037, 1094, 1158, 1203, 1266)
+# Work orders the Day 2 golden set expects for the "what fixed it at other sites" question.
+PLANTED_REF_ARRESTOR_IDS = (1037, 1094, 1158, 1203, 1266)
 
 SCHEMA = """\
--- Legacy service-history database (Northwind field service, fictional).
+-- Legacy service-history database (Northwind Radio Systems field service, fictional).
+-- Northwind runs MOTOTRBO SLR 5500 repeaters at its radio sites.
 -- Normalized, wide and full of columns nobody needs for search: that's the point.
 
 CREATE TABLE sites (
@@ -52,8 +53,10 @@ CREATE TABLE sites (
 
 CREATE TABLE equipment (
     equipment_id     INTEGER PRIMARY KEY,
-    serial_number    TEXT NOT NULL UNIQUE,      -- NW-7Q2K9P4M
-    model            TEXT NOT NULL,             -- RX-200 | RX-300 | PX-50
+    serial_number    TEXT NOT NULL UNIQUE,      -- 524TQK0042 (made up)
+    model            TEXT NOT NULL,             -- SLR5500
+    model_number     TEXT NOT NULL,             -- MDR10QCGANQ1AN (UHF) | MDR10JCGANQ1AN (VHF)
+    band             TEXT NOT NULL,             -- UHF | VHF
     firmware_version TEXT NOT NULL,
     site_id          TEXT NOT NULL REFERENCES sites(site_id),
     rack_position    TEXT,
@@ -83,7 +86,7 @@ CREATE TABLE work_orders (
     closed_at        TEXT,
     status           TEXT NOT NULL,             -- open | closed | cancelled
     priority         TEXT NOT NULL,             -- P1..P4
-    symptom_code     TEXT NOT NULL,             -- PA_FAN_FAIL, TX_POWER_LOW, ...
+    symptom_code     TEXT NOT NULL,             -- FAN_FAIL, TX_POWER_LOW, ...
     symptom_text     TEXT NOT NULL,
     root_cause       TEXT,
     resolution_code  TEXT,
@@ -143,130 +146,126 @@ PLACES = [
 STREETS = ["Quarry", "Harbor", "Ridge", "Mill", "Station", "Beacon", "Tower", "Orchard", "Canal"]
 STREET_TYPES = ["Road", "Street", "Avenue", "Lane", "Drive", "Way"]
 REGIONS = ["North", "South", "East", "West", "Central"]
-FIRMWARE = {
-    "RX-200": ["4.2.0", "4.2.1", "4.2.1", "4.3.0"],
-    "RX-300": ["5.0.2", "5.1.0", "5.1.3", "5.1.3"],
-    "PX-50": ["1.3.2", "1.4.0", "1.4.0"],
+# Illustrative firmware labels (course data, not Motorola release numbers).
+FIRMWARE = ["R02.06.00", "R02.07.00", "R02.07.00", "R02.08.00"]
+
+# The two SLR 5500 models in the manual's model chart (1.9), with their band-specific kits.
+MODELS = {
+    "UHF": {"model_number": "MDR10QCGANQ1AN", "pa_kit": "PMTE4023", "modem_kit": "WAEE4501"},
+    "VHF": {"model_number": "MDR10JCGANQ1AN", "pa_kit": "PMTD4012", "modem_kit": "WAED4531"},
 }
 
-# (models, symptom_code, symptom texts, root cause, resolution code, resolution texts, parts)
+# (symptom_code, symptom texts, root cause, resolution code, resolution texts, parts)
+# Codes are the operator's own NMS alarm codes (course data), not RDAC alarm names.
+# Part numbers in braces are filled from the unit's band; NW-... are Northwind stock codes.
 SCENARIOS = [
-    (("RX-200",), "PA_FAN_FAIL",
-     ["FAN LED blinking red, fan 2 not spinning", "PA fan alarm on front panel, loud bearing noise",
-      "PA_FAN_FAIL raised overnight, both fans slow"],
+    ("FAN_FAIL",
+     ["Status LED solid amber, RDAC alarm log shows a fan alarm",
+      "Loud bearing noise from the front fan grill, fan alarm in RDAC",
+      "Fan alarm raised overnight, one of the three front fans not spinning"],
      "Worn fan bearings", "REPLACED_PART",
-     ["Replaced PA fan assembly NW-FAN-200, both fans above 2400 rpm after replacement",
-      "Replaced fan assembly; tightened mounting screws to spec; alarm cleared"],
-     [("NW-FAN-200", "PA fan assembly (2 fans + harness)", 1, 86.0)]),
-    (("RX-200",), "PA_FAN_FAIL",
-     ["Fan alarm after site visit by another crew", "PA_FAN_FAIL intermittent since Tuesday"],
-     "Fan connector J7 not fully seated", "ADJUSTED",
-     ["Reseated fan harness at J7 and J8, alarm cleared within 30 s",
-      "Connector J8 was half out; reseated and monitored for 1 hour"],
+     ["Replaced the failed fan module: pressed the tab, rocked it out, refitted the new one "
+      "until two snaps, fan cable on its jumper. Alarm cleared",
+      "Swapped fan module 2; all three fans running, alarm cleared after 2 minutes"],
+     [("NW-FAN-5K", "SLR 5000 front fan module (stock)", 1, 48.0)]),
+    ("FAN_FAIL",
+     ["Fan alarm right after the power supply FRU was swapped",
+      "Fan alarm since the last site visit, one fan not turning"],
+     "Fan cable not reconnected to its jumper cable after service", "ADJUSTED",
+     ["Fan cable was off its jumper cable; reconnected it, alarm cleared within 30 s",
+      "Fan bracket tab not engaged and cable loose; refitted until two snaps and reconnected"],
      []),
-    (("RX-200",), "PA_FAN_FAIL",
-     ["False fan alarms after upgrade to 4.2.0, fans sound normal"],
-     "Firmware 4.2.0 fan threshold bug", "FIRMWARE",
-     ["Upgraded firmware to 4.2.1; no further fan alarms", "Upgraded to 4.3.0, alarm gone"],
+    ("PA_TEMP_HIGH",
+     ["Status LED amber, PA temperature alarm in the afternoons",
+      "Tx power rolling back on hot days, PA temperature alarm"],
+     "Dust blocking the front fan grill and louvers", "CLEANED",
+     ["Cleaned the fan grill and louvers with a cloth and mild detergent solution; "
+      "PA temperature down 11 C",
+      "Grill packed with dust; cleaned it, rollback stopped"],
      []),
-    (("RX-200", "RX-300"), "TX_POWER_LOW",
-     ["Tx power low after storm", "Users report poor coverage at the edge, TX LED amber"],
-     "Water in jumper cable", "REPLACED_PART",
-     ["Replaced wet jumper cable between TX OUT and arrestor; forward power back to 39.5 W",
-      "Found water in N-type connector; replaced jumper and resealed"],
-     [("NW-JMP-N1M", "N-type jumper 1 m", 1, 24.5)]),
-    (("RX-200",), "TX_POWER_LOW",
-     ["Output power 25 W instead of 40 W after firmware upgrade"],
-     "Power setting reset by upgrade", "CONFIG",
-     ["Set output power back to 40 W in web console; verified with power meter"],
+    ("PA_TEMP_HIGH",
+     ["Three repeaters in one cabinet, the middle one overheats",
+      "PA temperature alarm only on the repeater stacked between two others"],
+     "Repeaters stacked without two rack units of spacing", "ADJUSTED",
+     ["Re-racked with 2U spacing between repeaters as the installation chapter says; "
+      "temperatures back in range"],
      []),
-    (("RX-200", "RX-300"), "TX_POWER_LOW",
-     ["Forward power dropping slowly over several weeks"],
-     "PA module degraded", "REPLACED_PART",
-     ["Replaced PA module; forward power 40.2 W at 40 W setting",
-      "PA module only gave 29 W; swapped module and recalibrated"],
-     [("NW-PA-2", "PA module PA-2", 1, 1240.0)]),
-    (("RX-200", "RX-300", "PX-50"), "VSWR_HIGH",
-     ["VSWR alarm after heavy rain, transmitter shut down", "VSWR_HIGH, carrier off air"],
-     "Water ingress at antenna connector", "REPLACED_PART",
-     ["Dried and resealed antenna connector with self-amalgamating tape; VSWR now 1.3:1",
-      "Replaced corroded jumper at the duplexer; VSWR 1.2:1"],
-     [("NW-TAPE-SA", "Self-amalgamating tape roll", 1, 9.0)]),
-    (("RX-200", "RX-300"), "VSWR_HIGH",
-     ["VSWR high right after tower crew visit"],
-     "Feeder on wrong duplexer port", "ADJUSTED",
-     ["Feeder was on the RX port; moved to the TX port per label; VSWR 1.25:1"],
-     []),
-    (("RX-200", "RX-300", "PX-50"), "TEMP_HIGH",
-     ["Temperature alarm in afternoon, shelter very hot", "TEMP_HIGH critical, transmitter restarted"],
+    ("PA_TEMP_HIGH",
+     ["PA temperature alarm, shelter very hot", "Several repeaters at the site rolled back power"],
      "Site HVAC failure", "ESCALATED",
-     ["HVAC unit failed; raised facilities ticket; temporary fan placed in shelter",
-      "Reset HVAC breaker; room temperature back to 24 C"],
+     ["HVAC unit failed; raised a facilities ticket and placed a temporary fan in the shelter",
+      "Reset the HVAC breaker; room temperature back to 24 C"],
      []),
-    (("RX-200", "PX-50"), "TEMP_HIGH",
-     ["Heatsink temperature creeping up for weeks"],
-     "Clogged air filter", "CLEANED",
-     ["Air filter completely clogged; replaced with NW-FLT-200 and cleaned old one",
-      "Cleaned heatsink fins and filter; temperature down 12 C"],
-     [("NW-FLT-200", "Air filter (foam)", 1, 12.0)]),
-    (("RX-200",), "SYNC_LOSS",
-     ["SYNC LED blinking amber, GPS lost", "SYNC_LOSS alarm, radio in holdover"],
-     "GPS antenna blocked", "ADJUSTED",
-     ["New building blocks sky view; moved GPS antenna to roof edge, 9 satellites tracked"],
+    ("VSWR_HIGH",
+     ["VSWR alarm after heavy rain, Tx power rolled back", "Reflected power high, Tx LED off"],
+     "Water ingress at the antenna N-type connector", "REPLACED_PART",
+     ["Dried and resealed the N-type connector with self-amalgamating tape; VSWR now 1.3:1",
+      "Replaced the corroded jumper at the surge arrestor; VSWR 1.2:1"],
+     [("NW-TAPE-SA", "Self-amalgamating tape roll", 1, 9.0)]),
+    ("VSWR_HIGH",
+     ["VSWR high right after a tower crew visit"],
+     "Tx jumper loose at the surge arrestor", "ADJUSTED",
+     ["N-type plug on the Tx jumper was hand-loose; tightened it, VSWR 1.25:1"],
      []),
-    (("RX-200",), "SYNC_LOSS",
-     ["Holdover expired, radio stopped transmitting"],
-     "Timing card fault", "REPLACED_PART",
-     ["Replaced timing card TMC-2; locked to GPS in 6 minutes"],
-     [("NW-TMC-2", "Timing card TMC-2", 1, 610.0)]),
-    (("RX-300",), "SYNC_LOSS",
-     ["E-41 SYNC_LOSS at certain hours only", "E-41 returns every afternoon"],
-     "Too few satellites at some hours", "ADJUSTED",
-     ["Relocated GNSS antenna away from the tower leg; tracking 11 satellites"],
+    ("TX_POWER_LOW",
+     ["Coverage dropped after the codeplug was rewritten",
+      "Output 25 W instead of 50 W after reprogramming"],
+     "Channel power reduced in the codeplug", "CONFIG",
+     ["Set the channel power back to 50 W in CPS and wrote the codeplug; checked with a "
+      "wattmeter through a 20 dB pad"],
      []),
-    (("RX-300",), "SYNC_LOSS",
-     ["E-41 clears but comes back within a day"],
-     "GTM-3 timing module fault", "REPLACED_PART",
-     ["Replaced GTM-3 timing module (rev C); holdover test passed"],
-     [("NW-GTM-3", "GNSS timing module GTM-3", 1, 780.0)]),
-    (("RX-300",), "PA_FAN_FAIL",
-     ["E-28 fan B below 3000 rpm"],
-     "Fan module worn", "REPLACED_PART",
-     ["Hot-swapped fan module B with NW-FAN-300, both fans above 3300 rpm"],
-     [("NW-FAN-300", "Fan module (hot-swap)", 1, 64.0)]),
-    (("PX-50",), "PA_FAN_FAIL",
-     ["PX-50 fan tray alarm, modules limited to 70 %"],
-     "Fan tray connector loose", "REPLACED_PART",
-     ["Replaced fan tray NW-FT-50 within 60 s window; modules back to full output",
-      "Fan tray connector reseated; alarm cleared"],
-     [("NW-FT-50", "PX-50 fan tray", 1, 210.0)]),
-    (("PX-50",), "TX_POWER_LOW",
-     ["Shelf output 2 dB low, one module LED flashing red"],
-     "PA module failed", "REPLACED_PART",
-     ["Replaced PXA-50 module in slot 3; shelf output back to 380 W"],
-     [("PXA-50", "PX-50 PA module", 1, 1890.0)]),
-    (("RX-200", "RX-300"), "PSU_VOLT_LOW",
-     ["DC input low alarm during mains outage"],
-     "Battery string weak", "ESCALATED",
-     ["Battery string at -41 V under load; escalated to power team for battery replacement"],
+    ("TX_POWER_LOW",
+     ["Forward power dropping over several weeks, Status LED amber"],
+     "Power amplifier FRU degraded", "REPLACED_PART",
+     ["Replaced the PA FRU ({pa_kit}); forward power 49.6 W at the 50 W setting",
+      "PA only gave 31 W; swapped the PA FRU ({pa_kit}), no field alignment needed"],
+     [("{pa_kit}", "Power Amplifier Structure Kit/ FRU", 1, 1450.0)]),
+    ("RX_NO_SIGNAL",
+     ["Radios cannot access the repeater, Rx LEDs never light",
+      "After the rack rework users get no talk-back, Rx A and Rx B stay off"],
+     "Receive coax fitted on the REF BNC instead of the Rx BNC", "ADJUSTED",
+     ["Receive coax was on the REF jack; moved it to the Rx BNC (Table 7-1); Rx LEDs green "
+      "on the next call"],
+     []),
+    ("RX_NO_SIGNAL",
+     ["Status LED red, receiver fault in the RDAC alarm log"],
+     "Modem FRU receiver failure", "REPLACED_PART",
+     ["Replaced the Modem FRU ({modem_kit}), then aligned the reference oscillator (10.3): "
+      "within 40 Hz"],
+     [("{modem_kit}", "SLR 5000 Series Modem Service Kit", 1, 1980.0)]),
+    ("REF_LOSS",
+     ["Reference LED off, the site uses an external 10 MHz reference"],
+     "10 MHz reference cable loose at the REF jack", "ADJUSTED",
+     ["BNC on the REF jack was not locked; reseated it, Reference LED solid green"],
+     []),
+    ("AC_FAIL",
+     ["AC fail alarm during a mains outage, Status LED flashing green"],
+     "Mains outage; repeater ran on battery revert", "NO_FAULT",
+     ["Mains restored by the utility; repeater back on AC, Status LED solid green"],
+     []),
+    ("AC_FAIL",
+     ["Repeater went off air two hours into a mains outage"],
+     "Battery string weak, low voltage disconnect tripped", "ESCALATED",
+     ["Battery string at 10.6 V under load; escalated to the power team for replacement"],
      []),
 ]
 
-PLANTED_GNSS = (
-    ("RX-300",), "SYNC_LOSS",
-    ["E-41 SYNC_LOSS after thunderstorm, E-45 GNSS antenna current 0 mA",
-     "Lost GNSS timing after lightning nearby, holdover running, E-45 active"],
-    "GNSS surge arrestor failed after lightning", "REPLACED_PART",
-    ["Replaced GNSS surge arrestor NW-SA-GPS at the cable entry; reference locked after 12 min",
-     "Surge arrestor open circuit; fitted new NW-SA-GPS, antenna current 38 mA, E-41 cleared"],
-    [("NW-SA-GPS", "GNSS surge arrestor", 1, 45.0)],
+PLANTED_REF_ARRESTOR = (
+    "REF_LOSS",
+    ["REF_LOSS after a thunderstorm, Reference LED off, site reference receiver shows no GPS",
+     "Lost the external 10 MHz reference after lightning nearby, Reference LED off"],
+    "GPS surge arrestor on the site reference receiver failed after lightning", "REPLACED_PART",
+    ["Replaced GPS surge arrestor NW-SA-GPS at the cable entry; reference receiver locked "
+     "after 12 min, Reference LED solid green",
+     "Surge arrestor open circuit; fitted new NW-SA-GPS, antenna current 38 mA, REF_LOSS cleared"],
+    [("NW-SA-GPS", "GPS surge arrestor (site reference)", 1, 45.0)],
 )
 
 TECH_NOTES = [
     "Measured forward power {fwd:.1f} W, reflected {refl:.1f} W.",
     "Alarm cleared after the action above. Monitored for 30 minutes, no return.",
     "Checked the alarm history: {code} raised {n} times in the last 7 days.",
-    "Fan tach readings {rpm1} rpm and {rpm2} rpm after the fix.",
+    "RDAC alarm log clear after the fix; Status LED solid green.",
     "Shelter temperature {temp} C at arrival.",
     "Took photos of the rack before and after, attached to the ticket.",
     "Customer informed. No further action needed.",
@@ -340,27 +339,30 @@ def make_sites(rng: random.Random) -> list[dict[str, object]]:
 
 
 def serial(rng: random.Random) -> str:
-    """NW- plus 8 upper-case letters or digits."""
-    return "NW-" + "".join(rng.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(8))
+    """A made-up Motorola-style serial: 3 digits, 3 letters, 4 digits (524TQK0042)."""
+    letters = "".join(rng.choice("ABCDEFGHJKLMNPQRSTUVWXYZ") for _ in range(3))
+    return f"{rng.randint(100, 999)}{letters}{rng.randint(0, 9999):04d}"
 
 
 def make_equipment(rng: random.Random) -> list[dict[str, object]]:
-    """130 units across the sites. Unit 1 is Class 1's sample radio NW-7Q2K9P4M at SITE-0042."""
+    """130 SLR 5500 repeaters across the sites. Unit 1 is Day 1's sample, 524TQK0042 at SITE-0042."""
     units = []
     for i in range(1, 131):
         roll = rng.random()
-        model = "RX-200" if roll < 0.55 else ("RX-300" if roll < 0.85 else "PX-50")
+        band = "UHF" if roll < 0.7 else "VHF"
         site = rng.randint(1, 60)
         sn = serial(rng)
         if i == 1:
-            model, site, sn = "RX-200", 42, "NW-7Q2K9P4M"
-        fw = rng.choice(FIRMWARE[model])
+            band, site, sn = "UHF", 42, "524TQK0042"
+        fw = rng.choice(FIRMWARE)
         if i == 1:
-            fw = "4.2.1"
+            fw = "R02.07.00"
         units.append({
             "equipment_id": i,
             "serial_number": sn,
-            "model": model,
+            "model": "SLR5500",
+            "model_number": MODELS[band]["model_number"],
+            "band": band,
             "firmware_version": fw,
             "site_id": f"SITE-{site:04d}",
             "rack_position": f"R{rng.randint(1, 4)}-U{rng.randint(1, 40)}",
@@ -392,13 +394,13 @@ def make_technicians(rng: random.Random) -> list[dict[str, object]]:
 def fill_note(template: str, rng: random.Random, ctx: dict[str, object]) -> str:
     """Fill one note template with readings or planted personal data."""
     return template.format(
-        fwd=rng.uniform(28, 41), refl=rng.uniform(0.3, 6), code=ctx["code"], n=rng.randint(2, 9),
+        fwd=rng.uniform(31, 50), refl=rng.uniform(0.3, 8), code=ctx["code"], n=rng.randint(2, 9),
         rpm1=rng.randint(2500, 4200), rpm2=rng.randint(2500, 4200), temp=rng.randint(22, 41),
         fw=ctx["fw"], other=ctx["other"], phone=ctx["other_phone"], email=ctx["other_email"],
         ip=f"10.{rng.randint(10, 99)}.{rng.randint(0, 255)}.{rng.randint(2, 254)}",
         password=rng.choice(["Nw!site2024", "rackAdmin#7", "summer2025", "Tower$42"]),
         community=rng.choice(["nwpublic", "public", "ops-ro-7731", "nwrs-mon"]),
-        apikey="nwk_live_" + "".join(rng.choice("abcdef0123456789") for _ in range(24)),
+        apikey="fdx_live_" + "".join(rng.choice("abcdef0123456789") for _ in range(24)),
         address=ctx["address"],
     )
 
@@ -411,14 +413,14 @@ def make_work_orders(rng, sites, units, techs):
     span_minutes = int((datetime(2026, 11, 20) - start).total_seconds() // 60)
     note_id = part_id = 1
     for wo_id in range(1001, 1301):
-        planted = wo_id in PLANTED_GNSS_ARRESTOR_IDS
+        planted = wo_id in PLANTED_REF_ARRESTOR_IDS
         if planted:
-            scenario = PLANTED_GNSS
-            unit = rng.choice([u for u in units if u["model"] == "RX-300"])
+            scenario = PLANTED_REF_ARRESTOR
         else:
-            unit = rng.choice(units)
-            scenario = rng.choice([s for s in SCENARIOS if unit["model"] in s[0]])
-        _, code, symptoms, cause, res_code, resolutions, scenario_parts = scenario
+            scenario = rng.choice(SCENARIOS)
+        unit = rng.choice(units)
+        code, symptoms, cause, res_code, resolutions, scenario_parts = scenario
+        kits = MODELS[str(unit["band"])]
         tech = rng.choice(techs)
         other = rng.choice([t for t in techs if t is not tech])
         opened = start + timedelta(minutes=rng.randint(0, span_minutes))
@@ -434,12 +436,12 @@ def make_work_orders(rng, sites, units, techs):
             "opened_at": opened.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "closed_at": closed.strftime("%Y-%m-%dT%H:%M:%SZ") if closed else None,
             "status": "open" if is_open else "closed",
-            "priority": {"VSWR_HIGH": "P2", "TEMP_HIGH": "P2"}.get(code, rng.choice(["P2", "P3", "P3", "P4"])),
+            "priority": {"VSWR_HIGH": "P2", "PA_TEMP_HIGH": "P2", "RX_NO_SIGNAL": "P1"}.get(code, rng.choice(["P2", "P3", "P3", "P4"])),
             "symptom_code": code,
             "symptom_text": rng.choice(symptoms),
             "root_cause": None if is_open else cause,
             "resolution_code": None if is_open else res_code,
-            "resolution_text": None if is_open else rng.choice(resolutions),
+            "resolution_text": None if is_open else rng.choice(resolutions).format(**kits),
             "labor_minutes": None if is_open else rng.randint(30, 300),
             "billing_code": rng.choice(["BC-100", "BC-220", "BC-310"]),
             "cost_center": f"CC-{rng.randint(4000, 4999)}",
@@ -481,7 +483,7 @@ def make_work_orders(rng, sites, units, techs):
         if not is_open:
             for part_number, description, qty, cost in scenario_parts:
                 parts.append({
-                    "part_use_id": part_id, "work_order_id": wo_id, "part_number": part_number,
+                    "part_use_id": part_id, "work_order_id": wo_id, "part_number": part_number.format(**kits),
                     "description": description, "quantity": qty, "unit_cost": cost,
                     "supplier_ref": f"SUP-{rng.randint(100, 999)}",
                 })

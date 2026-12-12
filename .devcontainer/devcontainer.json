@@ -10,17 +10,19 @@
   "runArgs": ["--add-host=host.docker.internal:host-gateway"],
   "remoteEnv": {
     "FIELDASSIST_ACL_BASE_URL": "http://host.docker.internal:8080",
+    // docker-compose.yml publishes on 127.0.0.1 by default; the container needs all interfaces.
+    "COURSE_BIND_HOST": "0.0.0.0",
     "FIELDASSIST_DATABASE_URL": "postgresql://course:course@host.docker.internal:5432/knowledge",
     "FIELDASSIST_REDIS_URL": "redis://host.docker.internal:6379/0",
     "TESTCONTAINERS_HOST_OVERRIDE": "host.docker.internal",
     // This repo's path on your laptop. The laptop's Docker makes the bind mounts, so
-    // `make e2e-up` (Class 5) mounts data/ from there, not from /workspaces/...
+    // `make e2e-up` (Day 5) mounts data/ from there, not from /workspaces/...
     "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}"
   },
   "forwardPorts": [8000, 8080],
   "portsAttributes": {
     "8000": { "label": "Python API (make run)" },
-    "8080": { "label": "Mock C# ACL" }
+    "8080": { "label": "Mock C# ACL (optional)" }
   },
   "postCreateCommand": "bash .devcontainer/post-create.sh",
   "customizations": {
@@ -30,7 +32,9 @@
         "ms-python.vscode-pylance",
         "charliermarsh.ruff",
         "ms-azuretools.vscode-docker",
-        "bierner.markdown-preview-github-styles"
+        "bierner.markdown-preview-github-styles",
+        // Claude Code, used as a tutor in class (see CLAUDE.md)
+        "anthropic.claude-code"
       ],
       "settings": {
         "python.defaultInterpreterPath": "${containerWorkspaceFolder}/classes/1-fastapi-pydantic/start/.venv/bin/python",

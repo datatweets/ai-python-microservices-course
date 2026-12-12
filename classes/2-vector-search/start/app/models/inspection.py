@@ -34,18 +34,22 @@ class Priority(StrEnum):
 
 
 class EquipmentModel(StrEnum):
-    """Northwind Radio Systems models we support."""
+    """Repeater models we support: Northwind's sites run the Motorola SLR 5500.
 
-    RX_200 = "RX-200"
-    RX_300 = "RX-300"
-    PX_50 = "PX-50"
+    One member is enough to reject anything else ("SLR8000" -> 422), and a second model
+    later is one new line.
+    """
+
+    SLR_5500 = "SLR5500"
 
 
 # Annotated[type, constraints] is like putting [RegularExpression] / [StringLength] on a property.
 SiteId = Annotated[str, StringConstraints(pattern=r"^SITE-\d{4}$")]
 TechnicianId = Annotated[str, StringConstraints(pattern=r"^TECH-\d{4}$")]
-SerialNumber = Annotated[str, StringConstraints(pattern=r"^NW-[A-Z0-9]{8}$")]
-FirmwareVersion = Annotated[str, StringConstraints(pattern=r"^\d+\.\d+\.\d+$")]
+# A serial looks like 524TQK0042: 3 digits, 3 capital letters, 4 digits.
+SerialNumber = Annotated[str, StringConstraints(pattern=r"^\d{3}[A-Z]{3}\d{4}$")]
+# Firmware looks like R02.07.00.
+FirmwareVersion = Annotated[str, StringConstraints(pattern=r"^R\d{2}\.\d{2}\.\d{2}$")]
 Symptom = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=200)]
 
 

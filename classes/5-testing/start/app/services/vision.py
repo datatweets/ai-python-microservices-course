@@ -33,15 +33,13 @@ DEFAULT_MIN_CONFIDENCE = 0.6
 InlineMode = Literal["bytes", "base64"]
 
 # Given: the checklist the model applies. Rules in the prompt make the answer checkable.
-RACK_CHECK_PROMPT = """You are checking a photo of a radio-site equipment rack for wiring faults.
+RACK_CHECK_PROMPT = """You are checking a photo of the rear panel of a Motorola SLR 5500 repeater
+in a radio-site rack for wiring faults. Read the printed label next to each jack.
 Apply these rules to what you can see:
-1. RX-200 transceiver: TX OUT must be cabled to the duplexer's TX IN, and RX IN to the
-   duplexer's RX OUT. Follow each jumper from end to end and read the port labels at both
-   ends: a jumper from TX OUT to RX OUT (crossed TX and RX jumpers) is a fault.
-2. PX-50 amplifier shelf: RF OUT must be cabled to the duplexer's TX IN.
-3. The fan lead from the fan tray must end in a plug seated in the J7 socket. A J7 socket
-   with bare pins showing, or a plug lying outside the socket, is a fault.
-4. Every chassis GND stud must have a green/yellow ground strap to the rack ground bar.
+1. The Tx jack (N-type) must have the transmit coax plugged in.
+2. The Rx jack (BNC) must have the receive coax plugged in. An empty Rx jack is a fault.
+3. The REF jack (BNC, next to Rx) must stay empty at this site. A coax on REF is a fault.
+4. Ethernet port 1 must have the network cable, and the AC inlet its power cord.
 Answer "ok" if every rule you can check holds, "miswired" if any rule is broken (one
 finding per fault), or "cannot_tell" if the photo is too blurry, dark or partial to read
 the labels and cables. Never guess: when unsure, say "cannot_tell".

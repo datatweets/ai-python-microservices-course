@@ -113,7 +113,7 @@ curl -s -X POST localhost:8000/api/v1/inspections -H "Content-Type: application/
   "correlationId": "bad-1",
   "errors": [
     {"field": "siteId", "message": "String should match pattern '^SITE-\\d{4}$'"},
-    {"field": "equipment.model", "message": "Input should be 'RX-200', 'RX-300' or 'PX-50'"},
+    {"field": "equipment.model", "message": "Input should be 'SLR5500'"},
     ...
     {"field": "technicianName", "message": "Extra inputs are not permitted"}
   ]

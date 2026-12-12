@@ -1,6 +1,6 @@
 """The voice pipeline's building blocks: WAV files, speech-to-text and text-to-speech.
 
-    PCM16 chunks (WebSocket) -> AudioBuffer (Class 1) -> pcm_to_wav     (Lab 4.2)
+    PCM16 chunks (WebSocket) -> AudioBuffer (Day 1) -> pcm_to_wav     (Lab 4.2)
     WAV -> transcribe -> Transcript                                       (Lab 4.2)
     DiagnosisResponse -> speech_text (given) -> speak -> WAV bytes        (Lab 4.2)
 

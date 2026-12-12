@@ -24,7 +24,7 @@ HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 
 
 class Section(NamedTuple):
-    """One heading's text: its heading path, e.g. ("5. Troubleshooting", "5.1 PA fan alarm")."""
+    """One heading's text: its heading path, e.g. ("11. Maintenance", "11.9 Torque charts")."""
 
     path: tuple[str, ...]
     body: str
@@ -34,7 +34,7 @@ class Section(NamedTuple):
 
 
 def slugify(text: str) -> str:
-    """ "5.1 PA fan alarm (PA_FAN_FAIL)" -> "5-1-pa-fan-alarm-pa-fan-fail"."""
+    """ "11.9 Torque charts" -> "11-9-torque-charts"."""
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
@@ -51,8 +51,8 @@ def is_table(block: str) -> bool:
 def split_table(block: str, max_chars: int) -> list[str]:
     """Split a long table between rows, repeating the header rows in every piece.
 
-    Without the header, a piece like "| E-41 | SYNC_LOSS | Major | ..." loses the
-    meaning of its columns. This is the "hard table" in the RX-300 manual.
+    Without the header, a piece like "| 20 | Fused B+ | Power | ..." loses the
+    meaning of its columns. This is the "hard table": the Aux pinout in the SLR 5500 manual.
     """
     lines = block.splitlines()
     header, rows = lines[:2], lines[2:]

@@ -4,10 +4,11 @@ Given code (not a TODO, not part of `make check`). Needs an approved Pinecone ac
 
     uv sync --group pinecone
     export PINECONE_API_KEY=...                 # never commit it
+    export PINECONE_INDEX=fielddx-lab-your-unique-suffix
     uv run python labs-extra/pinecone/pinecone_lab.py upsert   # create the index, upload
     uv run python labs-extra/pinecone/pinecone_lab.py eval     # golden set: hit@5, MRR
-    uv run python labs-extra/pinecone/pinecone_lab.py search "PA fan alarm" --model RX-200
-    uv run python labs-extra/pinecone/pinecone_lab.py delete   # remove the index when done
+    uv run python labs-extra/pinecone/pinecone_lab.py search "fan alarm" --model SLR5500
+    uv run python labs-extra/pinecone/pinecone_lab.py delete   # always, at the end
 
 No Gemini calls: it uploads the shipped vectors (data/embeddings/) and uses the shipped
 query cache, through a small LangChain `Embeddings` adapter.
@@ -38,7 +39,7 @@ from app.services.embeddings import query_key  # noqa: E402
 from app.services.retrieval import SearchHit  # noqa: E402
 from app.tls import configure_tls  # noqa: E402
 
-INDEX_NAME = os.environ.get("PINECONE_INDEX", "fielddx-knowledge")
+INDEX_NAME = os.environ.get("PINECONE_INDEX", "")
 CLOUD, REGION = (
     os.environ.get("PINECONE_CLOUD", "aws"),
     os.environ.get("PINECONE_REGION", "us-east-1"),
@@ -95,17 +96,16 @@ def metadata_for(row: dict) -> dict:
 
 
 def upsert(pc: Pinecone, embeddings: ShippedEmbeddings) -> None:
-    """Create the serverless index if needed, then upload every chunk (ids = chunk ids)."""
-    if not pc.has_index(INDEX_NAME):
-        print(
-            f"Creating serverless index {INDEX_NAME} ({CLOUD}/{REGION}, {DIMENSION} dims, cosine)"
-        )
-        pc.create_index(
-            name=INDEX_NAME,
-            dimension=DIMENSION,
-            metric="cosine",
-            spec=ServerlessSpec(cloud=CLOUD, region=REGION),
-        )
+    """Create a new lab index and upload every chunk."""
+    if pc.has_index(INDEX_NAME):
+        raise SystemExit(f"{INDEX_NAME} already exists. Choose a fresh name for this lab.")
+    print(f"Creating serverless index {INDEX_NAME} ({CLOUD}/{REGION}, {DIMENSION} dims, cosine)")
+    pc.create_index(
+        name=INDEX_NAME,
+        dimension=DIMENSION,
+        metric="cosine",
+        spec=ServerlessSpec(cloud=CLOUD, region=REGION),
+    )
     store = vector_store(pc, embeddings)
     rows = embeddings.rows
     store.add_texts(
@@ -149,19 +149,22 @@ def main() -> int:
     """CLI entry point."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("command", choices=["upsert", "eval", "search", "delete"])
-    parser.add_argument("query", nargs="?", default="PA fan alarm")
+    parser.add_argument("query", nargs="?", default="fan alarm")
     parser.add_argument("--model", default=None)
     args = parser.parse_args()
+    if not INDEX_NAME.startswith("fielddx-lab-") or INDEX_NAME == "fielddx-lab-":
+        parser.error("set PINECONE_INDEX to a unique name starting with fielddx-lab-")
     configure_tls(get_settings())  # corporate TLS: the Pinecone SDK uses the OS store too
     data_dir = find_data_dir(get_settings())
     pc = pinecone_client()
-    if args.command == "delete":
-        pc.delete_index(INDEX_NAME)
-        print(f"Deleted {INDEX_NAME}")
-        return 0
     embeddings = ShippedEmbeddings(data_dir / "embeddings")
     if args.command == "upsert":
         upsert(pc, embeddings)
+        return 0
+    if args.command == "delete":  # only ever an index named fielddx-lab-... (checked above)
+        if pc.has_index(INDEX_NAME):
+            pc.delete_index(INDEX_NAME)
+        print(f"{INDEX_NAME} is gone")
         return 0
     store = vector_store(pc, embeddings)
     if args.command == "search":

@@ -87,7 +87,7 @@ The invalid site id was rejected with ProblemDetails, naming the field in camelC
 ## Try it
 
 1. In `scratch.py`, print `acl.calls[0].idempotency_key` and `acl.calls[0].request.priority`. No `Idempotency-Key` header was sent: what did the endpoint use instead? (The inspection id.)
-2. Send the valid inspection again with `headers={"Idempotency-Key": "demo-1"}` twice. Are the two `inspectionId`s equal? (Yes: `uuid5` of the key, from Class 1.)
+2. Send the valid inspection again with `headers={"Idempotency-Key": "demo-1"}` twice. Are the two `inspectionId`s equal? (Yes: `uuid5` of the key, from Day 1.)
 3. Remove the `dependency_overrides` line and run it again. Which ACL answers now? (The default settings use `acl_mode="fake"`, so the app builds its own `FakeAclClient`; your `acl` spy records nothing.)
 
 ## Watch out

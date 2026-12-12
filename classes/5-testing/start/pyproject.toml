@@ -1,7 +1,7 @@
 [project]
 name = "field-diagnosis-class5"
 version = "1.0.0"
-description = "Class 5: testing the Field Diagnosis Assistant. Unit, contract, real-container and AI-behavior tests, a CI pipeline and an end-to-end run."
+description = "Day 5: testing the Field Diagnosis Assistant. Unit, contract, real-container and AI-behavior tests, a CI pipeline and an end-to-end run."
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "fastapi[standard]==0.165.0",
@@ -14,18 +14,18 @@ dependencies = [
     "uvicorn[standard]==0.54.0",
     # Used by scripts/send_audio.py (a small WebSocket client).
     "websockets==17.4",
-    # Class 2: Postgres + pgvector, embeddings, corporate TLS.
+    # Day 2: Postgres + pgvector, embeddings, corporate TLS.
     "psycopg[binary]==3.3.9",
     "pgvector==0.5.1",
     "numpy==2.5.5",
     "google-genai==3.6.1",
     "truststore==0.10.5",
-    # Class 3: LangChain (chains, prompts, retrievers, splitters) + Gemini chat.
+    # Day 3: LangChain (chains, prompts, retrievers, splitters) + Gemini chat.
     "langchain==1.5.2",
     "langchain-core==1.8.5",
     "langchain-text-splitters==1.2.0",
     "langchain-google-genai==4.5.3",
-    # Class 4: the Redis semantic cache (Redis 8 Query Engine: vector search).
+    # Day 4: the Redis semantic cache (Redis 8 Query Engine: vector search).
     "redis==8.2.0",
 ]
 
@@ -37,7 +37,7 @@ dev = [
     "ruff==0.17.6",
     "mypy==2.4.1",
     "testcontainers[postgres,redis]==4.15.0",
-    # Class 5: tests/test_lab5_4_ci.py reads the CI workflow (YAML).
+    # Day 5: tests/test_lab5_4_ci.py reads the CI workflow (YAML).
     "pyyaml==6.0.4",
 ]
 # Optional Lab 2.5 only (not needed for `make check`): uv sync --group pinecone

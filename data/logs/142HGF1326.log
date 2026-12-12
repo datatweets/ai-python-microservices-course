@@ -1,0 +1,41 @@
+2026-10-27T00:01:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=72 pa_temp_c=53 fwd_w=50.2 vswr=1.34 source=ac status_led=green
+2026-10-28T00:02:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=96 pa_temp_c=45 fwd_w=48.8 vswr=1.12 source=ac status_led=green
+2026-10-29T00:03:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=120 pa_temp_c=40 fwd_w=49.6 vswr=1.29 source=ac status_led=green
+2026-10-30T00:02:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=144 pa_temp_c=53 fwd_w=50.0 vswr=1.13 source=ac status_led=green
+2026-10-31T00:03:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=168 pa_temp_c=48 fwd_w=48.6 vswr=1.12 source=ac status_led=green
+2026-11-01T00:03:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=192 pa_temp_c=50 fwd_w=49.6 vswr=1.1 source=ac status_led=green
+2026-11-02T00:04:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=216 pa_temp_c=44 fwd_w=48.6 vswr=1.38 source=ac status_led=green
+2026-11-03T00:01:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=240 pa_temp_c=39 fwd_w=48.8 vswr=1.25 source=ac status_led=green
+2026-11-04T00:01:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=264 pa_temp_c=39 fwd_w=50.1 vswr=1.29 source=ac status_led=green
+2026-11-05T00:04:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=288 pa_temp_c=49 fwd_w=49.5 vswr=1.12 source=ac status_led=green
+2026-11-06T00:01:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=312 pa_temp_c=55 fwd_w=49.1 vswr=1.23 source=ac status_led=green
+2026-11-07T00:04:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=336 pa_temp_c=43 fwd_w=49.8 vswr=1.15 source=ac status_led=green
+2026-11-08T00:05:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=360 pa_temp_c=42 fwd_w=49.3 vswr=1.24 source=ac status_led=green
+2026-11-09T00:02:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=384 pa_temp_c=41 fwd_w=49.4 vswr=1.18 source=ac status_led=green
+2026-11-09T20:27:00Z slr5500-site-0008-d rdac-poll[312]: MINOR AC_FAIL raised serial=142HGF1326 model=SLR5500 fw=R02.07.00 ac=lost source=battery dc_v=12.9
+2026-11-09T20:28:09Z slr5500-site-0008-d rdac-poll[312]: MINOR AC_FAIL battery revert active; status_led=flashing_green
+2026-11-10T00:01:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=408 pa_temp_c=48 fwd_w=49.8 vswr=1.23 source=ac status_led=green
+2026-11-10T01:06:00Z slr5500-site-0008-d rdac-poll[312]: INFO AC_FAIL cleared serial=142HGF1326 model=SLR5500 fw=R02.07.00 ac=restored source=ac
+2026-11-10T01:38:00Z slr5500-site-0008-d rdac-poll[312]: MINOR PA_TEMP_HIGH raised serial=142HGF1326 model=SLR5500 fw=R02.07.00 pa_temp_c=88 threshold_c=85 intake_c=38
+2026-11-10T01:38:44Z slr5500-site-0008-d rdac-poll[312]: MINOR PA_TEMP_HIGH PA power rollback for temperature
+2026-11-10T07:25:00Z slr5500-site-0008-d rdac-poll[312]: INFO PA_TEMP_HIGH cleared serial=142HGF1326 model=SLR5500 fw=R02.07.00 pa_temp_c=58
+2026-11-10T07:56:00Z slr5500-site-0008-d rdac-poll[312]: NOTICE CONFIG snmp trap target set to 10.44.0.21 serial=142HGF1326 model=SLR5500 fw=R02.07.00 by user=noc.felix.strand@northwind-ops.example src=10.49.236.10
+2026-11-10T08:15:00Z slr5500-site-0008-d nms-auth[315]: NOTICE AUTH login ok serial=142HGF1326 model=SLR5500 fw=R02.07.00 user=ops.lena.marsh@northwind-ops.example src=10.43.209.141 via=ssh
+2026-11-11T00:02:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=432 pa_temp_c=42 fwd_w=49.1 vswr=1.35 source=ac status_led=green
+2026-11-12T00:05:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=456 pa_temp_c=46 fwd_w=48.8 vswr=1.38 source=ac status_led=green
+2026-11-13T00:00:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=480 pa_temp_c=44 fwd_w=50.3 vswr=1.31 source=ac status_led=green
+2026-11-14T00:02:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=504 pa_temp_c=55 fwd_w=49.6 vswr=1.1 source=ac status_led=green
+2026-11-14T13:46:00Z slr5500-site-0008-d rdac-poll[312]: NOTICE CONFIG snmp trap target set to 10.44.0.13 serial=142HGF1326 model=SLR5500 fw=R02.07.00 by user=ops.gideon.thorne@northwind-ops.example src=10.43.51.82
+2026-11-15T00:01:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=528 pa_temp_c=51 fwd_w=49.7 vswr=1.35 source=ac status_led=green
+2026-11-16T00:05:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=552 pa_temp_c=53 fwd_w=49.2 vswr=1.33 source=ac status_led=green
+2026-11-16T15:00:00Z slr5500-site-0008-d nms-auth[315]: NOTICE AUTH login ok serial=142HGF1326 model=SLR5500 fw=R02.07.00 user=noc.felix.strand@northwind-ops.example src=10.43.79.205 via=ssh
+2026-11-17T00:02:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=576 pa_temp_c=52 fwd_w=49.8 vswr=1.14 source=ac status_led=green
+2026-11-18T00:02:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=600 pa_temp_c=46 fwd_w=49.1 vswr=1.15 source=ac status_led=green
+2026-11-19T00:04:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=624 pa_temp_c=49 fwd_w=48.6 vswr=1.19 source=ac status_led=green
+2026-11-19T11:15:00Z slr5500-site-0008-d nms-auth[315]: NOTICE AUTH login ok serial=142HGF1326 model=SLR5500 fw=R02.07.00 user=ops.gideon.thorne@northwind-ops.example src=10.42.96.103 via=ssh
+2026-11-20T00:01:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=648 pa_temp_c=42 fwd_w=49.5 vswr=1.3 source=ac status_led=green
+2026-11-21T00:05:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=672 pa_temp_c=43 fwd_w=49.1 vswr=1.12 source=ac status_led=green
+2026-11-22T00:05:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=696 pa_temp_c=44 fwd_w=48.6 vswr=1.28 source=ac status_led=green
+2026-11-23T00:01:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=720 pa_temp_c=49 fwd_w=49.4 vswr=1.26 source=ac status_led=green
+2026-11-24T00:01:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=744 pa_temp_c=54 fwd_w=48.9 vswr=1.23 source=ac status_led=green
+2026-11-25T00:03:00Z slr5500-site-0008-d rdac-poll[312]: INFO HEARTBEAT serial=142HGF1326 model=SLR5500 fw=R02.07.00 uptime_h=768 pa_temp_c=48 fwd_w=49.3 vswr=1.24 source=ac status_led=green

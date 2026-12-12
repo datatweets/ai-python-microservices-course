@@ -5,7 +5,7 @@
 
 ## Why this matters
 
-A technician asks "When does the E-35 VSWR warning clear on the RX-300?". The answer is one row of a table in section 4.2 of a 9-section manual. If we embed the whole manual as one vector, that row is lost in the average. If we embed every line alone, the row loses its column headers. We need pieces that hold **one idea each**, labeled with where they came from, so a search result can say "RX-300 manual v2.0, section 4.2".
+A technician asks "Can I take 13.6 V from the Aux connector to power a small controller?". The answer is one row (pin 20) of a 25-row table in section 7.2.8 of the SLR 5500 service manual. If we embed the whole manual as one vector, that row is lost in the average. If we embed every line alone, the row loses its column headers. We need pieces that hold **one idea each**, labeled with where they came from, so a search result can say "SLR 5500 service manual MN001437A01-AA, section 7.2.8".
 
 ## The idea
 
@@ -13,7 +13,7 @@ A **chunk** is the unit we embed, search and cite: a piece of one document with 
 
 We split in two passes:
 
-1. **By structure.** Split at the Markdown headings. Each section keeps its **heading path**, the list of headings above it, like `5. Troubleshooting > 5.1 PA fan alarm (PA_FAN_FAIL)`. That path is stored in the chunk's `section` field.
+1. **By structure.** Split at the Markdown headings. Each section keeps its **heading path**, the list of headings above it, like `11. SLR 5000 Series Maintenance and Disassembly/Reassembly > 11.9 Torque charts`. That path is stored in the chunk's `section` field.
 2. **By size.** A section longer than `max_chars` (1,200 characters) is split at blank lines into blocks, and the blocks are packed into pieces that fit. A single block that is still too long is split by lines, and a table is split between rows.
 
 Text before the first heading gets the document title as its section name. Work orders and log weeks go through the same chunker. Every work order fits in one chunk, named after its `#` heading (`Work order SR-001037`).
@@ -27,7 +27,7 @@ Text before the first heading gets the document title as its section name. Work 
 | Precision | each chunk is about one thing | several topics share one vector |
 | Context | a step can lose its warning | the whole procedure stays together |
 | Count | more chunks, more vectors, more cost | fewer chunks |
-| In an LLM prompt (Class 3) | many small citations | fewer, longer citations |
+| In an LLM prompt (Day 3) | many small citations | fewer, longer citations |
 
 | Choice | No overlap | Lots of overlap (e.g. 50%) |
 | --- | --- | --- |
@@ -38,11 +38,11 @@ We use 1,200 characters and 150 of overlap. Our sections are short and well stru
 
 ### The hard table
 
-RX-300 section *4.2 Alarm code table* has 16 rows and 7 columns. It's longer than one chunk, so `split_table` cuts it between rows into **three chunks**, and repeats the two header lines in each. Without the header, `| E-27 | FAN_MODULE_MISSING | Major | ...` has no column names. Two golden questions (`g07`, `g08`) depend on this.
+Manual section *7.2.8 Auxiliary (Aux) connector pinout* is a 25-row, 4-column table. It's longer than one chunk, so `split_table` cuts it between rows into three pieces, and repeats the two header lines in each. With the short paragraph above the table, the section gives **four chunks**. Without the header, `| 20 | Fused B+ | Power | ...` has no column names. Two golden questions (`g06`, `g07`) depend on this.
 
 ### Ids and provenance
 
-Each chunk gets a stable, readable id: `<doc_id>#<section-slug>#<part>`, for example `rx-200-manual-v3.1#5-troubleshooting-5-1-pa-fan-alarm-pa-fan-fail#0`. The same document and section always give the same id. That's what lets `make index` update a chunk in place instead of adding a copy (Lesson 2.4).
+Each chunk gets a stable, readable id: `<doc_id>#<section-slug>#<part>`, for example `slr5500-bsim-aa#11-slr-5000-series-maintenance-and-disassembly-reassembly-11-9-torque-charts#0`. The same document and section always give the same id. That's what lets `make index` update a chunk in place instead of adding a copy (Lesson 2.4).
 
 > **Coming from C#:** The heading path works like a breadcrumb, or a `Stack<string>` of headings: on a `##` heading you pop back to level 1, then push the new title. `path[: level - 1] + [title]` does that in one line with a list slice.
 > **Where it breaks:** Python slices never throw. `path[:5]` on a two-item list just gives the two items, where C# `GetRange(0, 5)` throws `ArgumentException`. That's handy here, but it can also hide a wrong level.
@@ -54,41 +54,41 @@ The table splitter, the overlap helper and the id maker are given code, so you c
 ```python
 from app.ingest.chunking import make_chunk_id, overlap_tail, split_table
 
-table = "| Code | Alarm |\n|---|---|\n| E-11 | PSU_VOLT_LOW |\n| E-27 | FAN_MODULE_MISSING |\n| E-35 | VSWR_WARN |"
+table = "| Pin | Assignment |\n|---|---|\n| 7 | Rx Audio 1 |\n| 9 | Ground |\n| 20 | Fused B+ |"
 for piece in split_table(table, max_chars=60):
     print(piece, end="\n---\n")
 
-previous = "Put the radio in standby. Reseat fan connectors J7 and J8, then check the alarm clears."
+previous = "Push the fan module in until both tabs snap, then connect its fan cable."
 print(repr(overlap_tail(previous, 40)))
-print(make_chunk_id("rx-200-manual-v3.1", "5. Troubleshooting > 5.1 PA fan alarm (PA_FAN_FAIL)", 0))
+print(make_chunk_id("slr5500-bsim-aa", "1. SLR 5000 Series Repeater > 1.9 Model chart", 0))
 ```
 
 ```text
-| Code | Alarm |
+| Pin | Assignment |
 |---|---|
-| E-11 | PSU_VOLT_LOW |
+| 7 | Rx Audio 1 |
 ---
-| Code | Alarm |
+| Pin | Assignment |
 |---|---|
-| E-27 | FAN_MODULE_MISSING |
+| 9 | Ground |
 ---
-| Code | Alarm |
+| Pin | Assignment |
 |---|---|
-| E-35 | VSWR_WARN |
+| 20 | Fused B+ |
 ---
-'J7 and J8, then check the alarm clears.'
-rx-200-manual-v3.1#5-troubleshooting-5-1-pa-fan-alarm-pa-fan-fail#0
+'tabs snap, then connect its fan cable.'
+slr5500-bsim-aa#1-slr-5000-series-repeater-1-9-model-chart#0
 ```
 
-Every table piece starts with its header. The overlap starts at a whole word, not in the middle of `connectors`.
+Every table piece starts with its header. The overlap starts at a whole word, not in the middle of `both`.
 
-After Lab 2.2, the real manuals give 20 chunks for RX-200 v3.0, 22 for v3.1, 15 for RX-300 v2.0 and 11 for PX-50 v1.4: 68 manual chunks. With 300 work orders and 109 log-week chunks, that's 477 chunks in all.
+After Lab 2.2, the three SLR 5500 documents give 39 chunks for the service manual, 12 for the quick start guide and 4 for the data sheet: 55 manual chunks. With 300 work orders and 116 log-week chunks, that's 471 chunks in all.
 
 ## Try it
 
 1. Save the "See it" code as `scratch.py` in `start/` and run `uv run python scratch.py`.
 2. Change `max_chars=60` to `max_chars=200`. The whole table now fits in one piece.
-3. Open `../../../data/manuals/rx-300-v2.0.md` and find section 4.2. Count its rows, and guess where the 1,200-character cuts fall.
+3. Open `../../../data/manuals/slr5500-bsim-aa.md` and find section 7.2.8. Count its rows, and guess where the 1,200-character cuts fall.
 
 ## Watch out
 

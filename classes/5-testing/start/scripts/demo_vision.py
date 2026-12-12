@@ -30,7 +30,7 @@ def main() -> int:
     with httpx.Client(timeout=60) as client:
         for row in labels:
             started = time.perf_counter()
-            files = {"file": (row["file"], (images / row["file"]).read_bytes(), "image/png")}
+            files = {"file": (row["file"], (images / row["file"]).read_bytes(), "image/jpeg")}
             response = client.post(url, files=files)
             ms = (time.perf_counter() - started) * 1000
             if response.status_code != 200:

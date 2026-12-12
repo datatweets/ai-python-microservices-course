@@ -1,4 +1,4 @@
-# Field Diagnosis Assistant, Class 1. Build: make docker-build   Run: make docker-run
+# Field Diagnosis Assistant, Day 1. Build: make docker-build   Run: make docker-run
 FROM python:3.12-slim
 
 # uv, copied from its official image (pinned). Like using a fixed SDK version in .NET.

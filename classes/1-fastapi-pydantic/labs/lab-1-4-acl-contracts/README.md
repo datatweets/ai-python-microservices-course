@@ -4,7 +4,7 @@
 
 ## What you'll build
 
-Three contracts with the C# side. Every response carries an `X-Correlation-ID`. Every error is `application/problem+json`. And the real `AclClient` retries only what's safe, so a busy ACL never creates two work orders. Every retry writes one log line with the correlation ID. After the lab, the trainer shows those retries live in both logs.
+Three contracts with the C# side. Every response carries an `X-Correlation-ID`. Every error is `application/problem+json`. And the real `AclClient` retries only what's safe (its tests stand in for the C# side with a stubbed HTTP response), so a busy ACL never creates two work orders. Every retry writes one log line with the correlation ID. After the lab, the trainer shows those retries live in both logs.
 
 ```bash
 curl -s -X POST localhost:8000/api/v1/inspections -H "Content-Type: application/json" \
@@ -20,7 +20,7 @@ curl -s -X POST localhost:8000/api/v1/inspections -H "Content-Type: application/
 - [ ] You've read [Lesson 1.5](../../lessons/05-service-contracts.md) and [Lesson 1.6](../../lessons/06-calling-the-csharp-acl.md).
 - [ ] You're in `classes/1-fastapi-pydantic/start`. Search for `TODO(lab1.4)`.
 - [ ] Lab 1.3 doesn't have to be finished for this lab's tests. You need it only for the live demo at the end.
-- [ ] For the integration tests at the end: Docker is running (or you have the .NET 10 SDK). You start the mock ACL in "Check your work".
+- [ ] You don't need the mock C# ACL: this lab's tests stub the C# side. The trainer runs the real mock after the lab.
 
 Run `make lab N=4` now. Two of the 14 tests pass: the given `AppError` handler and the chaos-header helper.
 
@@ -148,9 +148,19 @@ make lab N=4
   ✔ Lab 1.4   14/14 passing
 ```
 
-### Against the real mock C# ACL
+### Trace one request
 
-Start the mock, then run the integration tests. They need Lab 1.3 too.
+With `make run` going, open <http://localhost:8000/docs>. Post `inspection-valid.json` with `"severity": "urgent"`. The 422 says which field failed and carries a `correlationId`:
+
+```json
+{"type":"https://fielddx.example/problems/validation-error","title":"Your request has invalid fields","status":422,"detail":"1 field failed validation","instance":"/api/v1/inspections","correlationId":"…","errors":[{"field":"severity","message":"Input should be 'low', 'medium', 'high' or 'critical'"}]}
+```
+
+Find the same ID in the `make run` terminal, on the `request handled` line with `"status": 422`.
+
+### Optional: against the real mock C# ACL
+
+Needs Docker (or the .NET 10 SDK). Start the mock, then run the integration tests. They need Lab 1.3 too.
 
 ```bash
 make acl-up
@@ -163,7 +173,7 @@ Using `dotnet run` instead of Docker? Start it with `dotnet run --urls http://lo
 ======================= 5 passed, 65 deselected in 1.04s =======================
 ```
 
-Leave the mock running for the trainer demo. Stop it at the end of the day with `make acl-down`.
+Stop it at the end of the day with `make acl-down`.
 
 ## Trainer demo, watch along: retries live
 

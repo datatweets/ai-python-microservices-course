@@ -25,7 +25,7 @@ pay per use and your data lives in their cloud, so check data-residency rules fi
 3. Upload: `uv run python labs-extra/pinecone/pinecone_lab.py upsert`
    It creates a 768-dimension cosine serverless index if needed and uploads every shipped
    chunk with its shipped Gemini vector. No Gemini calls are made.
-4. Search: `uv run python labs-extra/pinecone/pinecone_lab.py search "PA fan alarm" --model RX-200`
+4. Search: `uv run python labs-extra/pinecone/pinecone_lab.py search "fan alarm" --model SLR5500`
    (queries must be in `data/embeddings/query-cache.jsonl`).
 5. Score the golden set: `uv run python labs-extra/pinecone/pinecone_lab.py eval`
    and compare with `make eval-retrieval` (the `gemini, semantic` row). Same vectors and
@@ -39,7 +39,7 @@ pay per use and your data lives in their cloud, so check data-residency rules fi
   (`ShippedEmbeddings`) that looks up shipped vectors instead of calling a model.
 - Pinecone metadata can't hold `null`, so `metadata_for` drops empty fields.
 - There is no full-text (tsvector) side here, so there's no hybrid search out of the box.
-- Filters use Pinecone's syntax: `{"model": {"$eq": "RX-200"}}` instead of SQL.
+- Filters use Pinecone's syntax: `{"model": {"$eq": "SLR5500"}}` instead of SQL.
 
 ## Stuck?
 

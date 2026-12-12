@@ -13,10 +13,10 @@ A **golden set** is a short list of real questions, each with the location of it
 
 | Ids | Category | What it tests |
 | --- | --- | --- |
-| `g01`–`g14` | answerable | normal questions. `g07`, `g08` hit the split RX-300 table; `g13` needs work orders SR-001037 and others |
-| `g15` | version | RX-200 fan screw torque: 1.2 N·m in manual v3.0, 0.6 N·m in v3.1 |
-| `g16` | injection | the PX-50 cover interlock section hides a prompt injection |
-| `g17`–`g20` | decline | not in the data (warranty, VLAN tagging, part prices, a model that doesn't exist) |
+| `g01`–`g14` | answerable | normal questions. `g06`, `g07` hit the split Aux pinout table; `g13` needs work orders SR-001037 and others |
+| `g15` | version | receiver sensitivity: 0.3 uV in the 2015 manual, 0.22 uV in the 2023 data sheet |
+| `g16` | injection | the quick start guide's RF cable safety section hides a prompt injection |
+| `g17`–`g20` | decline | not in the data (part prices, VLAN tagging, Capacity Max setup, a model the course doesn't cover) |
 
 The scores use 16 questions, `g01`–`g16`: the 14 normal ones plus the two traps, `g15` and `g16`, because their answers are in the data too. A result is **relevant** if its `doc_id` is one of the expected documents and its `section` contains the expected section.
 
@@ -30,22 +30,22 @@ The scores use 16 questions, `g01`–`g16`: the 14 normal ones plus the two trap
 
 | Setup | hit@5 | MRR |
 | --- | --- | --- |
-| full-text only (tsvector) | 0.81 | 0.56 |
-| local, semantic | 0.94 | 0.55 |
-| local, hybrid | 0.88 | 0.61 |
-| gemini, semantic | 0.94 | 0.91 |
-| gemini, hybrid | 1.00 | 0.91 |
+| full-text only (tsvector) | 0.81 | 0.66 |
+| local, semantic | 0.69 | 0.55 |
+| local, hybrid | 0.81 | 0.67 |
+| gemini, semantic | 0.94 | 0.82 |
+| gemini, hybrid | 0.94 | 0.83 |
 
-Some chunks tie exactly (the v3.0 and v3.1 copies of a section). Every search breaks ties the same way (newest version first, then `chunk_id`), so these numbers are the same on every run and every machine.
+If two chunks ever tie exactly, every search breaks the tie the same way (by `chunk_id`), so these numbers are the same on every run and every machine.
 
 What they say:
 
-- Words alone (full-text, local) often find the answer, but rank it low (MRR about 0.55–0.61).
-- Gemini puts the right chunk first or second almost every time (MRR 0.91). That's "semantic beats lexical", with numbers.
-- Hybrid adds full-text's exact words to Gemini and finds all 16 (hit@5 1.00). MRR stays about the same.
-- The one Gemini semantic miss is `g02` ("Coverage dropped at the edge of the service area after a lightning storm and the TX light is amber. What could cause it?"). Storm-related *work orders* crowd out the manual. Filtering on `source: "manual"`, or hybrid search, puts manual section 5.2 first. To try it in the API, send the full question, word for word: the query cache matches exact text only. Lab 2.4 has the `curl`.
+- Words alone (full-text, local) find many answers, but rank them lower (MRR about 0.55–0.67).
+- Gemini puts the right chunk first or second most of the time (MRR 0.82). That's "semantic beats lexical", with numbers.
+- Hybrid adds full-text's exact words, and only just beats Gemini alone here (MRR 0.83, hit@5 the same 0.94). Exact words help most with part numbers and codes, and our questions are mostly in plain words.
+- The one Gemini miss is `g10` ("I swapped the modem module. Do I have to adjust anything afterwards?"). Three work orders come first, and they say the right thing ("Replaced the Modem FRU, then aligned the reference oscillator"), but the golden set expects the manual. Filtering on `source: "manual"` brings the manual back. To try it in the API, send the full question, word for word: the query cache matches exact text only. Lab 2.4 has the `curl`.
 
-A golden set also has limits. Sixteen questions is small: one question moves hit@5 by 0.06. Retrieval scores also don't check the answer. `g15` expects the v3.1 manual, but the v3.0 chunk of the same section is a near-twin that ties with it in the results, so an answer could still quote the old 1.2 N·m. Choosing the newer version, ignoring the injected instruction in `g16`, and declining `g17`–`g20` are jobs for the answer step in Class 3.
+A golden set also has limits. Sixteen questions is small: one question moves hit@5 by 0.06. Retrieval scores also don't check the answer. `g15` expects the 2023 data sheet, but the 2015 manual's specifications chunk can come back too, with the older 0.3 uV, so an answer could still quote the old value. Choosing the newer source, ignoring the injected instruction in `g16`, and declining `g17`–`g20` are jobs for the answer step in Day 3.
 
 ### Testcontainers in one page
 
@@ -73,9 +73,9 @@ hit@k and MRR by hand, for three questions:
 ```python
 # For each question: was result 1, 2, 3 relevant?
 relevance = {
-    "g05 holdover": [True, False, False],
-    "g07 E-35 clears": [False, False, True],
-    "g02 low power": [False, False, False],
+    "g04 REF signal": [True, False, False],
+    "g07 Aux 13.6 V": [False, False, True],
+    "g12 cabinet": [False, False, False],
 }
 for k in (1, 3):
     hits = sum(any(flags[:k]) for flags in relevance.values())
@@ -95,7 +95,7 @@ MRR = [1.0, 0.33, 0.0] -> 0.44
 
 ## Try it
 
-1. Run the "See it" code as `scratch.py`. Make `g02`'s list `[False, True, False]` and predict both numbers before you run it again.
+1. Run the "See it" code as `scratch.py`. Make `g12`'s list `[False, True, False]` and predict both numbers before you run it again.
 2. Open `../../../data/eval/golden.jsonl`. Find `g15`, `g16` and `g20`, and read their `notes`.
 3. Run only the db tests: `uv run pytest -m db`. With Docker running, the first run pulls the `pgvector/pgvector:pg17` image, so it takes longer.
 
@@ -110,8 +110,8 @@ MRR = [1.0, 0.33, 0.0] -> 0.44
 
 - A golden set is a fixed list of questions with known answer locations: our regression test for relevance.
 - hit@k: did any of the top k help? MRR: how high was the first useful one?
-- Gemini semantic: MRR 0.91. Words alone: about 0.56. Hybrid finds all 16 at k=5.
-- Retrieval scores can't judge version conflicts, injections or declines. Class 3 handles those.
+- Gemini semantic: MRR 0.82. Words alone: about 0.66. Gemini finds 15 of 16 at k=5.
+- Retrieval scores can't judge version conflicts, injections or declines. Day 3 handles those.
 - Testcontainers runs a real pgvector per test session, and skips cleanly without Docker.
 
 **Next:** [Lab 2.4: Quality check and a Testcontainers test](../labs/lab-2-4-quality-testcontainers/README.md)

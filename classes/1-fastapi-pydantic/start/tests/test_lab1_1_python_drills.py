@@ -21,19 +21,19 @@ pytestmark = pytest.mark.lab1_1
 
 
 def test_parse_firmware_returns_three_ints() -> None:
-    assert parse_firmware("4.2.1") == (4, 2, 1), "parse_firmware('4.2.1') should be (4, 2, 1)"
-    assert parse_firmware("10.0.12") == (10, 0, 12), "Each part can have several digits"
+    assert parse_firmware("R02.07.00") == (2, 7, 0), "parse_firmware('R02.07.00') is (2, 7, 0)"
+    assert parse_firmware("R10.00.12") == (10, 0, 12), "Each part can have several digits"
 
 
-@pytest.mark.parametrize("bad", ["4.2", "4.2.1.0", "four.two.one", ""])
+@pytest.mark.parametrize("bad", ["R02.07", "02.07.00", "Rtwo.seven.zero", ""])
 def test_parse_firmware_rejects_bad_versions(bad: str) -> None:
     with pytest.raises(ValueError):
         parse_firmware(bad)
 
 
 def test_normalize_symptoms_trims_lowercases_and_dedupes() -> None:
-    raw = ["  PA fan alarm ", "pa fan alarm", "", "   ", "Tx power LOW"]
-    assert normalize_symptoms(raw) == ["pa fan alarm", "tx power low"], (
+    raw = ["  Fan alarm ", "fan alarm", "", "   ", "Tx power LOW"]
+    assert normalize_symptoms(raw) == ["fan alarm", "tx power low"], (
         "Expected trimmed, lowercased symptoms without blanks or repeats, in the original order"
     )
 
@@ -49,15 +49,15 @@ def test_count_by_severity_of_nothing_is_empty() -> None:
     assert count_by_severity([]) == {}
 
 
-def test_equipment_is_legacy_below_major_version_4() -> None:
-    assert Equipment("RX-200", "NW-AAAA1111", "3.9.9").is_legacy is True, "3.x is legacy"
-    assert Equipment("RX-200", "NW-AAAA1111", "4.0.0").is_legacy is False, "4.x is not legacy"
+def test_equipment_is_legacy_below_major_version_2() -> None:
+    assert Equipment("SLR5500", "111AAA1111", "R01.09.09").is_legacy is True, "R01 is legacy"
+    assert Equipment("SLR5500", "111AAA1111", "R02.00.00").is_legacy is False, "R02 is not"
 
 
 def test_equipment_is_frozen() -> None:
-    unit = Equipment("PX-50", "NW-BBBB2222", "4.1.0")
+    unit = Equipment("SLR5500", "222BBB2222", "R02.07.00")
     with pytest.raises(dataclasses.FrozenInstanceError):
-        unit.model = "RX-300"  # type: ignore[misc]
+        unit.model = "SLR8000"  # type: ignore[misc]
 
 
 def test_load_site_config_reads_json(tmp_path: Path) -> None:

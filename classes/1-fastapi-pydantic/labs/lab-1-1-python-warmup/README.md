@@ -2,15 +2,17 @@
 
 **Goal:** write six small functions that clean and check field data, the Python way · **Time:** 35 min · **Files you'll edit:** `drills/python_drills.py`
 
+> **Optional practice.** This lab isn't in the timed day. Do it at home, or when you finish a part early. The [workbook](../../WORKBOOK.md#optional-practice-python-drills-lab-11) has the same steps with hints, and `make check` marks this lab as optional.
+
 ## What you'll build
 
 Six helpers the Field Diagnosis Assistant could use: parse a firmware version, tidy a symptom list, count inspections by severity, flag legacy equipment, load a site config file, and rank the most common problems. Each one practices one idea from [Lesson 1.2](../../lessons/02-python-essentials-for-csharp.md).
 
 ```python
->>> parse_firmware("4.2.1")
-(4, 2, 1)
->>> normalize_symptoms(["  PA fan alarm ", "pa fan alarm", "", "Tx power LOW"])
-['pa fan alarm', 'tx power low']
+>>> parse_firmware("R02.07.00")
+(2, 7, 0)
+>>> normalize_symptoms(["  Fan alarm ", "fan alarm", "", "Tx power LOW"])
+['fan alarm', 'tx power low']
 ```
 
 ## Before you start
@@ -25,13 +27,13 @@ Run every check from the `start/` folder. You can try ideas in the REPL with `uv
 
 ### Step 1: `parse_firmware` (strings, tuples, exceptions)
 
-Turn `"4.2.1"` into the tuple `(4, 2, 1)`. Anything that isn't exactly three dot-separated numbers must raise `ValueError`.
+SLR 5500 firmware versions look like `R02.07.00`. Turn `"R02.07.00"` into the tuple `(2, 7, 0)`. Anything that doesn't start with `R` and have exactly three dot-separated numbers must raise `ValueError`.
 
-Find `# TODO(lab1.1): Split on "." and return three ints.` and replace the `raise NotImplementedError(...)` line below its comments.
+Find `# TODO(lab1.1): Drop the leading "R", split on "." and return three ints.` and replace the `raise NotImplementedError(...)` line below its comments.
 
 <details><summary>Hint</summary>
 
-`version.split(".")` gives a list of strings. Check `len(parts) != 3` and raise `ValueError` yourself. For the parts, `int("x")` already raises `ValueError`, so `"four.two.one"` needs no extra code. Return `major, minor, patch`; a comma-separated return is a tuple.
+`version.removeprefix("R")` drops the `R` (it changes nothing if there isn't one, so check `version.startswith("R")` too). `.split(".")` then gives a list of strings. Check `len(parts) != 3` and raise `ValueError` yourself. For the parts, `int("07")` is `7`, and `int("two")` already raises `ValueError`, so `"Rtwo.seven.zero"` needs no extra code. Return `major, minor, patch`; a comma-separated return is a tuple.
 </details>
 
 Check:
@@ -72,13 +74,13 @@ Check: `uv run pytest -k count_by_severity` → `2 passed, 68 deselected`
 
 ### Step 4: `Equipment.is_legacy` (dataclasses and properties)
 
-`Equipment` is a frozen dataclass, like a C# record. Its `is_legacy` property must return `True` when the firmware's major version is below 4. Those units need a manual reset.
+`Equipment` is a frozen dataclass, like a C# record. Its `is_legacy` property must return `True` when the firmware's major version is below 2 (`R01...`). That's a course rule: treat R01 units as old.
 
-Find `# TODO(lab1.1): Return True if the firmware major is below 4.` It's inside the class, so the code is indented one more level.
+Find `# TODO(lab1.1): Return True if the firmware major is below 2.` It's inside the class, so the code is indented one more level.
 
 <details><summary>Hint</summary>
 
-Reuse Step 1: `parse_firmware(self.firmware_version)` gives a tuple. Its first item is the major version. Compare it with `< 4` and return the result. Because it's a `@property`, callers write `unit.is_legacy` with no brackets.
+Reuse Step 1: `parse_firmware(self.firmware_version)` gives a tuple. Its first item is the major version. Compare it with `< 2` and return the result. Because it's a `@property`, callers write `unit.is_legacy` with no brackets.
 </details>
 
 Check: `uv run pytest -k equipment` → `2 passed, 68 deselected`
@@ -135,7 +137,7 @@ uv run python -c "from drills.python_drills import top_n; print(top_n({'fan': 3,
 
 ## Stretch goals (if you finish early)
 
-- Make `parse_firmware` accept a leading `v`, as in `"v4.2.1"`. Add a test for it in `tests/test_lab1_1_python_drills.py`.
+- Make `parse_firmware` accept a lower-case `r`, as in `"r02.07.00"`. Add a test for it in `tests/test_lab1_1_python_drills.py`.
 - Give `SiteConfigError` a `path` attribute, so callers can log which file failed.
 - Run `make lint`, and fix anything ruff reports in your code.
 
@@ -144,7 +146,7 @@ uv run python -c "from drills.python_drills import top_n; print(top_n({'fan': 3,
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
 | `NOT DONE YET → TODO(lab1.1): …` | That function still raises `NotImplementedError` | Replace the `raise NotImplementedError(...)` line under that TODO |
-| `AssertionError: parse_firmware('4.2.1') should be (4, 2, 1)` and `At index 0 diff: '4' != 4` | You returned the strings from `split` | Convert each part with `int(...)` |
+| `AssertionError: parse_firmware('R02.07.00') is (2, 7, 0)` and `At index 0 diff: '02' != 2` | You returned the strings from `split` | Convert each part with `int(...)` |
 | `AssertionError: Expected trimmed, lowercased symptoms without blanks or repeats, in the original order` | A missing `.lower()`, or repeats compared before cleaning | Clean each item first (`strip().lower()`), then remove repeats |
 | `AssertionError: Return a plain dict (wrap a Counter with dict(...))` | You returned the `Counter` itself | `return dict(Counter(...))` |
 | `AssertionError: Use `raise SiteConfigError(...) from exc` so the original error is kept` | `raise SiteConfigError(...)` without `from exc` | Add `from exc` to the `raise` |

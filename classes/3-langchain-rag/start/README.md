@@ -1,7 +1,7 @@
-# Class 3: LLM orchestration (LangChain + Gemini RAG)
+# Day 3: LLM orchestration (LangChain + Gemini RAG)
 
-The third slice of the **Field Diagnosis Assistant**. Class 1's intake service and
-Class 2's knowledge index, plus `POST /api/v1/diagnose`: a LangChain RAG chain that
+The third slice of the **Field Diagnosis Assistant**. Day 1's intake service and
+Day 2's knowledge index, plus `POST /api/v1/diagnose`: a LangChain RAG chain that
 shapes the question, retrieves evidence from pgvector, asks Gemini for structured,
 cited steps, checks the answer with guardrails, and declines when the evidence is weak.
 
@@ -20,8 +20,8 @@ Ask a question once the index is built (this one has a shipped recording):
 
 ```bash
 curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' -d '{
-  "model": "RX-200",
-  "question": "What torque should I use on the fan mounting screws when I replace the RX-200 PA fan?"
+  "model": "SLR5500",
+  "question": "What is the receiver sensitivity of the SLR 5500?"
 }'
 ```
 
@@ -33,7 +33,7 @@ curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' -d '{
   `app/services/fake_llm.py`, `app/services/recordings.py`, `app/rag/retriever.py`,
   `app/rag/prompts.py`, `app/services/rag.py` (guardrail order, response)
 
-Search the code for `TODO(lab3.` to find your work. Classes 1 and 2 are complete here.
+Search the code for `TODO(lab3.` to find your work. Days 1 and 2 are complete here.
 
 **The model costs nothing by default.** `FIELDASSIST_LLM_PROVIDER=recorded` replays real
 Gemini answers from `data/recordings/rag/`, keyed by a hash of the model id and the full

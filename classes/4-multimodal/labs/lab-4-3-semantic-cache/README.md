@@ -4,38 +4,38 @@
 
 ## What you'll build
 
-The same `POST /api/v1/diagnose` as Class 3, with a cache in front. Ask a golden question, then a paraphrase, then the question again:
+The same `POST /api/v1/diagnose` as Day 3, with a cache in front. Ask a golden question, then a paraphrase, then the question again:
 
 ```bash
 make demo-cache
 ```
 
 ```text
-Tenant demo-be29cc97
-  Q: The cooling fan on the amplifier stopped and the front panel shows a blinking red fan light. What should I check first?
-     X-Cache: miss             72.3 ms   tokens 1550+282   cached=False   provider=recorded
-     The blinking red fan light and stopped fan are likely caused by a loose fan connector J7 or J8 after transport
-  Q: My amplifier's cooling fan has stopped and the front panel fan light is blinking red. What do I check first?
-     X-Cache: hit-semantic     18.8 ms   tokens 0+0   cached=True   provider=recorded
-     X-Cache-Distance: 0.0188   X-Cache-Saved-Tokens: 1832
-     The blinking red fan light and stopped fan are likely caused by a loose fan connector J7 or J8 after transport
-  Q: The cooling fan on the amplifier stopped and the front panel shows a blinking red fan light. What should I check first?
-     X-Cache: hit-exact        15.7 ms   tokens 0+0   cached=True   provider=recorded
+Tenant demo-3500c7ec
+  Q: I'm fitting a new fan module in the repeater. How do I know it is seated properly?
+     X-Cache: miss             83.3 ms   tokens 1894+275   cached=False   provider=recorded
+     You can verify the fan module is properly seated by listening for two audible snaps and visually checking insi
+  Q: I'm putting a new fan module into the repeater. How can I tell it's seated correctly?
+     X-Cache: hit-semantic     25.1 ms   tokens 0+0   cached=True   provider=recorded
+     X-Cache-Distance: 0.0156   X-Cache-Saved-Tokens: 2169
+     You can verify the fan module is properly seated by listening for two audible snaps and visually checking insi
+  Q: I'm fitting a new fan module in the repeater. How do I know it is seated properly?
+     X-Cache: hit-exact        22.8 ms   tokens 0+0   cached=True   provider=recorded
 ```
 
-The second and third requests never reach the model: 1,832 tokens saved each.
+The second and third requests never reach the model: 2,169 tokens saved each.
 
 ## Before you start
 
 - [ ] You've read [Lesson 4.4](../../lessons/04-semantic-cache.md).
 - [ ] You're in `classes/4-multimodal/start`. Search for `TODO(lab4.3)`: there are five markers, all in `app/services/cache.py`.
 - [ ] **Docker is running.** Eight of the thirteen tests use a real Redis 8 in a throwaway container (Testcontainers, `redis:8.2`). Without Docker they're skipped, not failed.
-- [ ] For Steps 5 and 6: `make db-up`, `make index` and `make redis-up` (Redis 8 on `localhost:6379`). Inside the Dev Container, `FIELDASSIST_REDIS_URL` is already set to `redis://host.docker.internal:6379/0`. Port 6379 taken? See [SETUP.md](../../../../SETUP.md#class-4-redis-the-answer-cache). `bash scripts/check-setup.sh 4` (from the repo root) says if an older Redis already holds the port.
+- [ ] For Steps 5 and 6: `make db-up`, `make index` and `make redis-up` (Redis 8 on `localhost:6379`). Inside the Dev Container, `FIELDASSIST_REDIS_URL` is already set to `redis://host.docker.internal:6379/0`. Port 6379 taken? See [SETUP.md](../../../../SETUP.md#day-4-redis-the-answer-cache). `bash scripts/check-setup.sh 4` (from the repo root) says if an older Redis already holds the port.
 - [ ] Already given, so read them: `normalize_question`, `symptoms_key`, `escape_tag`, `vector_bytes`, `space_of`, `ensure_index`, `CacheHit`, `CacheOutcome`, `is_cacheable`, `cached_response`, `SemanticCache.prefilter`, `DiagnosisCache` (it makes every cache call safe), `get_tenant` and `cache_check` (the cache's line in `/health/ready`), all in `app/services/cache.py`; `set_cache_headers` and `diagnose` in `app/api/diagnose.py`.
 
 Run `make lab N=3` now: `✘ Lab 4.3   0/13 passing   (13 to go)`. The list shows four TODOs, not five: the invalidation test first stores entries, so it stops at `store` until Step 3 is done.
 
-Until this lab is finished, `/diagnose` works as in Class 3 and says `X-Cache: bypass`. The log line says why: `cache-skipped: TODO(lab4.3): Wire the cache around compute() (which runs the RAG chain).`
+Until this lab is finished, `/diagnose` works as in Day 3 and says `X-Cache: bypass`. The log line says why: `cache-skipped: TODO(lab4.3): Wire the cache around compute() (which runs the RAG chain).`
 
 ## Steps
 
@@ -45,10 +45,10 @@ Find `# TODO(lab4.3): Build the exact-match key.` Make a fingerprint of the ques
 
 <details><summary>Hint</summary>
 
-`"\n".join([a, b, c])` is `string.Join("\n", a, b, c)`. `hashlib.sha256(text.encode()).hexdigest()` gives 64 hex characters; `.encode()` turns the `str` into UTF-8 bytes first. `req.model` is an enum: `.value` is its text, `"RX-200"`.
+`"\n".join([a, b, c])` is `string.Join("\n", a, b, c)`. `hashlib.sha256(text.encode()).hexdigest()` gives 64 hex characters; `.encode()` turns the `str` into UTF-8 bytes first. `req.model` is an enum: `.value` is its text, `"SLR5500"`.
 </details>
 
-**Predict, then run.** Two RX-200 requests: `"Fan alarm after the update?"` and `"  fan ALARM after   the update? "`. Same key for tenant `acme`? And the first question for `acme` vs `globex`? Guess, then try it in `uv run python` with `exact_key(DiagnosisRequest(model="RX-200", question=...), "acme", 1)` (`from app.services.cache import exact_key` and `from app.models.diagnosis import DiagnosisRequest`).
+**Predict, then run.** Two SLR 5500 requests: `"Fan alarm after the update?"` and `"  fan ALARM after   the update? "`. Same key for tenant `acme`? And the first question for `acme` vs `globex`? Guess, then try it in `uv run python` with `exact_key(DiagnosisRequest(model="SLR5500", question=...), "acme", 1)` (`from app.services.cache import exact_key` and `from app.models.diagnosis import DiagnosisRequest`).
 
 Check:
 
@@ -141,7 +141,7 @@ You get the output from the top of this page. Each run uses a fresh tenant id, s
 
 ```bash
 curl -si localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' -H 'X-Tenant-ID: acme' \
-  -d '{"model": "RX-200", "question": "The cooling fan on the amplifier stopped and the front panel shows a blinking red fan light. What should I check first?"}' \
+  -d '{"model": "SLR5500", "question": "I'\''m fitting a new fan module in the repeater. How do I know it is seated properly?"}' \
   | grep -iE 'x-cache|server-timing'
 ```
 
@@ -154,11 +154,11 @@ server-timing: app;dur=12.3
 
 ```text
 x-cache: hit-exact
-x-cache-saved-tokens: 1832
+x-cache-saved-tokens: 2169
 server-timing: app;dur=0.4
 ```
 
-`Server-Timing` is the time inside the endpoint. A recorded miss takes about 12 ms (the chain, the database, a replayed answer); a hit about 0.4 ms (exact) or 0.9 ms (semantic). On live Gemini the miss would take about 1 s (not measured in class), and each hit saves about 1,832 tokens, about $0.00027 at the placeholder prices: $0.27 per thousand repeats. The body of a hit says `"usage": {"inputTokens": 0, "outputTokens": 0, "estCostUsd": 0.0, "cached": true}`.
+`Server-Timing` is the time inside the endpoint. A recorded miss takes about 12 ms (the chain, the database, a replayed answer); a hit about 0.4 ms (exact) or 0.9 ms (semantic). On live Gemini the miss would take about 1 s (not measured in class), and each hit saves about 2,169 tokens, about $0.0003 at the placeholder prices: $0.30 per thousand repeats. The body of a hit says `"usage": {"inputTokens": 0, "outputTokens": 0, "estCostUsd": 0.0, "cached": true}`.
 
 Then try:
 
@@ -168,13 +168,13 @@ Then try:
 - `curl -s localhost:8000/health/ready` shows `"cache":"ok"` next to `acl` and `db`.
 - `make redis-down` and ask again: `x-cache: bypass`, a normal answer, and the log says `Cache off (X-Cache: bypass): Redis not reachable (ConnectionError) at redis://localhost:6379/0; use make redis-up.` `/health/ready` now says `"cache":"fail: Redis not reachable (ConnectionError), use make redis-up"`, still with status 200: the cache is optional, so the service stays ready. `make redis-up` again: the cache comes back within 15 s (the log says `... works again; cache on`), **empty**. Our Redis keeps nothing on disk, so the next question is a `miss` again, even for `acme`.
 
-**Voice uses the same cache.** With Lab 4.2 done, run `make demo-voice CLIPS="q01-fan-alarm q01-fan-alarm"`: the first says `cache miss`, the second `cache hit-exact` (each run uses a fresh tenant, `Tenant demo-…`, so the first is always a miss). Declines are never stored, so q06 (warranty) misses every time.
+**Voice uses the same cache.** With Lab 4.2 done, run `make demo-voice CLIPS="q01-fan-seated q01-fan-seated"`: the first says `cache miss`, the second `cache hit-exact` (each run uses a fresh tenant, `Tenant demo-…`, so the first is always a miss). Declines are never stored, so q06 (a part price) misses every time.
 
 ### Step 6: Invalidate after a re-index
 
 Find `# TODO(lab4.3): Delete all keys of this version and count them.` Walk the keys that match `f"{KEY_PREFIX}:v{source_version}:*"` with `client.scan_iter`, delete each with `client.unlink`, which returns 1, and return the total.
 
-**If your class is behind,** the trainer may show this step instead; paste the answer and run the check.
+**If your class is behind,** the trainer may show this step instead and share the code; paste it and run the check.
 
 <details><summary>Hint</summary>
 
@@ -191,10 +191,10 @@ uv run pytest -m lab4_3 -k invalidate
 1 passed, 1 skipped, 207 deselected
 ```
 
-Now on the real stack. `make index ARGS=--full` updates all 477 chunks, so the index version moves on:
+Now on the real stack. `make index ARGS=--full` updates all 471 chunks, so the index version moves on:
 
 ```bash
-make index ARGS=--full      # ... Index now holds 109 log, 68 manual, 300 work_order. Index version 2.
+make index ARGS=--full      # ... Index now holds 116 log, 55 manual, 300 work_order. Index version 2.
 ```
 
 Ask a question you cached before: `x-cache: miss`. The old entries are still in Redis, but nothing can reach them. Clean them up:
@@ -232,8 +232,8 @@ After the optional Lab 4.4 (`make webrtc-check` installs aiortc), the same comma
 
 ## Stretch goals (if you finish early)
 
-- **Your own paraphrases.** In `recorded` mode, a question you make up misses the query cache and the recordings, so the fake answers and nothing is cached. Restart with `FIELDASSIST_LLM_PROVIDER=fake make run` and send, with one tenant: "the amp cooling fan quit and the fan light blinks red, what do I check first" (miss), the same with `QUIT` and extra spaces (hit-exact), then "my amp cooling fan quit and its fan light blinks red, what should I check first" (hit-semantic at 0.0465, with local vectors). Why do local vectors only match such close wording?
-- **The voice twin.** In the default tenant (no `X-Tenant-ID` header), ask the typed golden question g15 ("What torque should I use on the fan mounting screws when I replace the RX-200 PA fan?"), then `make demo-voice CLIPS=q04-fan-torque TENANT=default`. The voice answer is a `hit-semantic` at distance 0.117, just under the threshold. And with `TTS=1` you hear a tone: the hit returned g15's summary, which has no recorded speech. What does that tell you about caching spoken answers?
+- **Your own paraphrases.** In `recorded` mode, a question you make up misses the query cache and the recordings, so the fake answers and nothing is cached. Restart with `FIELDASSIST_LLM_PROVIDER=fake make run` and send, with one tenant: "the fan module quit and the status light is amber, what do I check first" (miss), the same with `QUIT` and extra spaces (hit-exact), then "my fan module quit and its status light is amber, what should I check first" (hit-semantic at 0.0572, with local vectors). Why do local vectors only match such close wording?
+- **The voice twin.** In the default tenant (no `X-Tenant-ID` header), ask the typed golden question g04 ("What kind of reference signal can I feed into the REF jack, and at what level?"), then `make demo-voice CLIPS=q02-ref-signal TENANT=default`. Gemini heard "ref jack" in lower case and no comma, so the exact key differs: the voice answer is a `hit-semantic` at distance 0.012. And with `TTS=1` you hear a tone: the hit returned g04's summary, which has no recorded speech. What does that tell you about caching spoken answers?
 - Set `FIELDASSIST_CACHE_SEMANTIC_THRESHOLD=0.25` and restart. Which pair from the Lesson 4.4 table would now give a wrong answer?
 
 ## Stuck?

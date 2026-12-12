@@ -161,7 +161,7 @@ def client(app: FastAPI) -> Iterator[TestClient]:
         yield test_client
 
 
-# ---- Class 2: a real pgvector database in a throwaway container (Testcontainers) ----
+# ---- Day 2: a real pgvector database in a throwaway container (Testcontainers) ----
 
 
 def docker_is_reachable() -> bool:
@@ -218,7 +218,7 @@ def db_conn(pgvector_url: str) -> Iterator[psycopg.Connection]:
     conn.close()
 
 
-# ---- Class 3: the shipped index in its own database, loaded once per test run ----
+# ---- Day 3: the shipped index in its own database, loaded once per test run ----
 
 RAG_DB_NAME = "knowledge_rag_test"  # ends in _test: these tests may rebuild it
 
@@ -236,9 +236,9 @@ def course_data_dir() -> Path:
 
 @pytest.fixture(scope="session")
 def rag_db_url(pgvector_url: str, course_data_dir: Path) -> str:
-    """A separate database with all 477 shipped chunks and vectors (like `make index`).
+    """A separate database with all 471 shipped chunks and vectors (like `make index`).
 
-    It lives next to the Class 2 test database, so their TRUNCATEs never touch it.
+    It lives next to the Day 2 test database, so their TRUNCATEs never touch it.
     """
     from app.services.retrieval import upsert_chunks
     from tests.fakes import shipped_index_rows
@@ -265,7 +265,7 @@ def rag_conn(rag_db_url: str) -> Iterator[psycopg.Connection]:
     conn.close()
 
 
-# ---- Class 4: a real Redis 8 (with the Query Engine) in a throwaway container ----
+# ---- Day 4: a real Redis 8 (with the Query Engine) in a throwaway container ----
 
 REDIS_IMAGE = "redis:8.2"
 

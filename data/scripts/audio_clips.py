@@ -25,37 +25,36 @@ RATE = 16_000
 
 # id -> (equipment model, kind, the words spoken: must match make_audio.sh)
 CLIPS = {
-    "q01-fan-alarm": (
-        "RX-200",
+    "q01-fan-seated": (
+        "SLR5500",
         "answerable",
-        "The cooling fan on the amplifier stopped, and the fan light is blinking red. "
-        "What should I check first?",
+        "I'm fitting a new fan module in the repeater. How do I know it's seated properly?",
     ),
-    "q02-gps-holdover": (
-        "RX-300",
+    "q02-ref-signal": (
+        "SLR5500",
         "answerable",
-        "The RX-300 lost its GPS reference. How long will it keep transmitting on its own?",
+        "What kind of reference signal can I feed into the REF jack, and at what level?",
     ),
-    "q03-hot-module": (
-        "PX-50",
+    "q03-hot-cabinet": (
+        "SLR5500",
         "answerable",
-        "The amplifier shelf is running hot, and only one module is affected. What should I do?",
+        "Three repeaters share one cabinet, and the middle one runs hot. "
+        "How should they be spaced?",
     ),
-    "q04-fan-torque": (
-        "RX-200",
+    "q04-sensitivity": (
+        "SLR5500",
         "answerable",
-        "What torque should I use on the fan mounting screws when I replace the PA fan?",
+        "What is the receiver sensitivity of the SLR 5500?",
     ),
     "q05-storm-noisy": (
-        "RX-200",
+        "SLR5500",
         "noisy",
-        "Coverage dropped after a lightning storm, and the TX light is amber. "
-        "What could cause it?",
+        "After a lightning storm, the Reference light is off. What fixed it at other sites?",
     ),
-    "q06-warranty-out-of-scope": (
-        "RX-300",
+    "q06-price-out-of-scope": (
+        "SLR5500",
         "out_of_scope",
-        "What is the warranty period on an RX-300?",
+        "How much does a replacement power supply module cost?",
     ),
 }
 

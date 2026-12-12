@@ -14,21 +14,15 @@ import uuid
 
 import httpx
 
-QUESTION = (
-    "The cooling fan on the amplifier stopped and the front panel shows a blinking red fan "
-    "light. What should I check first?"
-)
-PARAPHRASE = (
-    "My amplifier's cooling fan has stopped and the front panel fan light is blinking red. "
-    "What do I check first?"
-)
+QUESTION = "I'm fitting a new fan module in the repeater. How do I know it is seated properly?"
+PARAPHRASE = "I'm putting a new fan module into the repeater. How can I tell it's seated correctly?"
 
 
 def ask(client: httpx.Client, url: str, tenant: str, question: str) -> str | None:
     """One POST /diagnose; print the cache header, latency and tokens. Returns X-Cache."""
     started = time.perf_counter()
     response = client.post(
-        url, json={"model": "RX-200", "question": question}, headers={"X-Tenant-ID": tenant}
+        url, json={"model": "SLR5500", "question": question}, headers={"X-Tenant-ID": tenant}
     )
     ms = (time.perf_counter() - started) * 1000
     body = response.json()

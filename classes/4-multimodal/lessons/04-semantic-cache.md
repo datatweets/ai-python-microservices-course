@@ -1,11 +1,11 @@
 # Lesson 4.4: Caching LLM answers safely
 
 > **In this lesson** you'll see how a Redis cache answers repeat questions without the model: exact and semantic matches, keys, tenant and version isolation, TTL and invalidation.
-> **Time:** 12 min read + 5 min try-it · **You need:** Class 2's embeddings and cosine distance (Lessons 2.4 and 2.5), Class 3's `/diagnose`
+> **Time:** 12 min read + 5 min try-it · **You need:** Day 2's embeddings and cosine distance (Lessons 2.4 and 2.5), Day 3's `/diagnose`
 
 ## Why this matters
 
-Every RX-200 technician with a fan alarm asks nearly the same question. Each `/diagnose` call costs about 1,800 tokens and, on live Gemini, about a second. A cache in front of the chain answers a repeat in under a millisecond for free. But a cache that answers *the wrong question*, or gives one customer's answer to another, is a bug you can't see. Today's cache is fast **and** safe.
+Every SLR 5500 technician who fits a fan module asks nearly the same question. Each `/diagnose` call costs about 2,200 tokens and, on live Gemini, about a second. A cache in front of the chain answers a repeat in under a millisecond for free. But a cache that answers *the wrong question*, or gives one customer's answer to another, is a bug you can't see. Today's cache is fast **and** safe.
 
 ## The idea
 
@@ -22,7 +22,7 @@ request -> exact key?    same tenant, index version, model, symptoms and questio
         -> miss:         run the chain, store the answer with a TTL        miss
 ```
 
-An **exact-match cache** finds the same question after **normalization** ("  Fan  STOPPED " and "fan stopped" are equal). A **semantic cache** also finds a question with the same *meaning* in other words: "My amplifier's cooling fan has stopped..." for "The cooling fan on the amplifier stopped...". It compares the questions' embeddings, Class 2's vectors, with a **KNN** search (k nearest neighbors; here k = 1, the single closest cached question).
+An **exact-match cache** finds the same question after **normalization** ("  Fan  STOPPED " and "fan stopped" are equal). A **semantic cache** also finds a question with the same *meaning* in other words: "My amplifier's cooling fan has stopped..." for "The cooling fan on the amplifier stopped...". It compares the questions' embeddings, Day 2's vectors, with a **KNN** search (k nearest neighbors; here k = 1, the single closest cached question).
 
 ### The cache key
 
@@ -30,7 +30,7 @@ A **cache key** is the name an entry is stored under. Ours puts the parts you fi
 
 ```text
 fielddx:cache:v{version}:{tenant}:{sha256 of model + normalized question + symptoms}
-fielddx:cache:v1:default:569cd0a5d222e97b...
+fielddx:cache:v1:default:f8f7c9a2c0e741d9...
 ```
 
 One entry is two Redis keys with that prefix: the response JSON as a plain string (for the exact `GET`), and a **hash** with `:vec` added (tags, the embedding and the response) that the vector index searches. Everything that changes the answer is in the key: a different model or symptom list is a different question.
@@ -38,12 +38,12 @@ One entry is two Redis keys with that prefix: the response JSON as a plain strin
 ### Isolation: tenant and source version
 
 - **Tenant isolation.** A **tenant** is one customer (or one fleet) of a shared service. The `X-Tenant-ID` header names it (`default` if missing). The tenant is in every key and a filter on every search, so one tenant can never read another's cached answers. A tenant id must match `^[A-Za-z0-9_-]{1,64}$`; `acme:*` would sneak into a key pattern, so it gets a 422.
-- **Source version.** An answer is only as fresh as the manuals it came from. Class 2's index keeps a version number, and `make index` bumps it when rows change. The version is in every key and filter, so after a re-index old entries are simply **unreachable**: no lookup ever finds them.
+- **Source version.** An answer is only as fresh as the manuals it came from. Day 2's index keeps a version number, and `make index` bumps it when rows change. The version is in every key and filter, so after a re-index old entries are simply **unreachable**: no lookup ever finds them.
 
 The KNN search runs inside a **TAG** filter (an exact-value field in the Redis index). The given `prefilter` builds it:
 
 ```text
-(@tenant:{default} @version:{1} @model:{RX\-200} @symptoms:{81b7c13fd3d71a8d} @space:{gemini})
+(@tenant:{default} @version:{1} @model:{SLR5500} @symptoms:{cf24205b66fd61a4} @space:{gemini})
   =>[KNN 1 @embedding $vec AS distance]
 ```
 
@@ -55,12 +55,13 @@ The KNN search runs inside a **TAG** filter (an exact-value field in the Redis i
 
 | Pair of questions | Distance |
 | --- | --- |
-| Typed paraphrases of a golden question | 0.009–0.019 |
-| A voice transcript vs the typed question | up to 0.076 (the noisy clip) |
-| Voice "torque … PA fan" vs typed "torque … RX-200 PA fan" | 0.117: same intent, a hit is right |
-| The two closest **different** golden questions | 0.206 |
+| Typed paraphrases of a golden question | 0.016–0.018 |
+| A clean voice transcript vs the typed question | 0.001–0.012 |
+| A spoken rewording of g12 ("Three repeaters share one cabinet ...") | 0.108: same intent, a hit is right |
+| The misheard noisy clip vs g13 | 0.140: a miss, so it gets its own answer |
+| The two closest **different** golden questions | 0.283 |
 
-0.12 sits in the gap: every same-intent pair is below it, every different question well above. A higher threshold saves more tokens and risks a wrong answer; a lower one is safer and saves less.
+0.12 sits in the gap: every same-intent pair is below it, every different question well above. The misheard clip lands just above, the safe side: an answer to what we *heard* is not reused for what was *asked*. A higher threshold saves more tokens and risks a wrong answer; a lower one is safer and saves less.
 
 ### Only good answers, never forever
 
@@ -72,18 +73,18 @@ The KNN search runs inside a **TAG** filter (an exact-value field in the Redis i
 
 ```text
 X-Cache: hit-semantic            hit-exact | hit-semantic | miss | bypass
-X-Cache-Distance: 0.0188         semantic hits: how close
-X-Cache-Saved-Tokens: 1832       hits: the tokens this request didn't spend
+X-Cache-Distance: 0.0156         semantic hits: how close
+X-Cache-Saved-Tokens: 2169       hits: the tokens this request didn't spend
 Server-Timing: app;dur=0.9       milliseconds inside our endpoint
 ```
 
-A hit returns the stored answer with a new `answerId`, `usage` at 0 tokens and `"cached": true`. A semantic hit also adds the warning `cache: reused the answer to a similar question (distance 0.019)`, because the answer was written for different words.
+A hit returns the stored answer with a new `answerId`, `usage` at 0 tokens and `"cached": true`. A semantic hit also adds the warning `cache: reused the answer to a similar question (distance 0.016)`, because the answer was written for different words.
 
 **The cache never breaks a request.** Redis has a 0.5 s timeout. If it's down, the cache is **bypassed** (`X-Cache: bypass`) and retried 15 s later. `bypass` also means `cache_enabled=false`, or Lab 4.3 isn't done yet.
 
 ### Redis 8 as a vector store
 
-The given `ensure_index` creates the search index once with `FT.CREATE`: five TAG fields and a vector field (HNSW, COSINE, 768 dimensions), the same ideas as pgvector in Class 2. Redis then indexes every matching hash by itself. The **Redis Query Engine** that does this is built into Redis 8; older Redis versions don't have it.
+The given `ensure_index` creates the search index once with `FT.CREATE`: five TAG fields and a vector field (HNSW, COSINE, 768 dimensions), the same ideas as pgvector in Day 2. Redis then indexes every matching hash by itself. The **Redis Query Engine** that does this is built into Redis 8; older Redis versions don't have it.
 
 > **Coming from C#:** This is `IDistributedCache` (or .NET 9's `HybridCache`) over Redis, with a key builder that includes the tenant and the data version, and `AbsoluteExpirationRelativeToNow` as the TTL.
 > **Where it breaks:** A normal cache returns the value for the *same* key. A semantic cache returns the answer to a *different* question that looks close. That's a correctness decision, so the threshold is measured, every hit is labeled, and declines are never stored.
@@ -97,8 +98,8 @@ from app.models.diagnosis import DiagnosisRequest
 from app.services.cache import SemanticCache, exact_key
 from app.services.embeddings import QueryVector
 
-req = DiagnosisRequest(model="RX-200", question="  The PA fan STOPPED.  What now? ", symptoms=["PA_FAN_FAIL"])
-same = DiagnosisRequest(model="RX-200", question="the pa fan stopped. what now?", symptoms=["PA_FAN_FAIL"])
+req = DiagnosisRequest(model="SLR5500", question="  The fan module STOPPED.  What now? ", symptoms=["FAN_FAIL"])
+same = DiagnosisRequest(model="SLR5500", question="the fan module stopped. what now?", symptoms=["FAN_FAIL"])
 print(exact_key(req, "default", 1))
 print(exact_key(req, "default", 1) == exact_key(same, "default", 1))
 print(exact_key(req, "acme", 2)[:40])
@@ -107,17 +108,17 @@ print(cache.prefilter(req, QueryVector([0.0] * 768, "embedding", "precomputed"))
 ```
 
 ```text
-fielddx:cache:v1:default:569cd0a5d222e97ba9cecf3e5905fefc679bafa67bf0cebdfac68be811e1442f
+fielddx:cache:v1:default:f8f7c9a2c0e741d9dedea234f316b3d0b2b2070cf9bba4f35b721959c3763f73
 True
-fielddx:cache:v2:acme:569cd0a5d222e97ba9
-(@tenant:{default} @version:{1} @model:{RX\-200} @symptoms:{81b7c13fd3d71a8d} @space:{gemini})
+fielddx:cache:v2:acme:f8f7c9a2c0e741d9de
+(@tenant:{default} @version:{1} @model:{SLR5500} @symptoms:{cf24205b66fd61a4} @space:{gemini})
 ```
 
 Case and spaces don't matter. Tenant and version change the key's prefix, not its hash, so one `SCAN` pattern (`fielddx:cache:v1:*`) finds every key of version 1.
 
 ## Try it
 
-1. Add `symptoms=["FAN LED blinking red", "PA_FAN_FAIL"]` to both requests, in different orders. Are the keys still equal? Why?
+1. Add `symptoms=["Status LED amber", "FAN_FAIL"]` to both requests, in different orders. Are the keys still equal? Why?
 2. A cached answer was stored at version 1. You run `make index ARGS=--full` and the version becomes 2. Which line of `prefilter`'s output stops the old entry from matching?
 3. Why would caching an `insufficient_evidence` answer be risky? (Think about what happens after someone adds the missing manual page.)
 

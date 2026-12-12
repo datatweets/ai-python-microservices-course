@@ -1,7 +1,7 @@
-# Class 2: Vector databases & semantic search. Type `make help` to see every command.
+# Day 2: Vector databases & semantic search. Type `make help` to see every command.
 CLASS := 2
 # The course repo's docker-compose.yml: found from classes/N/start (or solution) in the
-# course repo, and from solutions/class-N in the trainer repo (the course repo is a sibling).
+# course repo, and from solutions/day-N in the trainer repo (the course repo is a sibling).
 COMPOSE_FILE ?= $(firstword $(wildcard ../../../docker-compose.yml \
 	../../../ai-python-microservices-course/docker-compose.yml) ../../../docker-compose.yml)
 # Override to use another compose project, e.g. make db-up COMPOSE="docker compose -p mytest -f ..."
@@ -22,6 +22,7 @@ export $(PORT_VARS)
 endif
 # Port for `make run` and `make docker-run`. Port busy? Try: make run PORT=8001
 PORT ?= 8000
+BIND_HOST ?= 127.0.0.1
 
 .PHONY: help setup run check lab lint format openapi docker-build docker-run acl-up acl-down acl-logs \
 	db-up db-down db-psql index eval-retrieval
@@ -30,10 +31,10 @@ help: ## Show this list of commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  make %-15s %s\n", $$1, $$2}'
 
 setup: ## Install Python packages into .venv (run once)
-	uv sync
+	uv sync --locked
 
 run: ## Start the API with auto-reload on http://localhost:8000 (docs at /docs; PORT=8001 to change)
-	uv run fastapi dev app/main.py --host 0.0.0.0 --port $(PORT)
+	uv run fastapi dev app/main.py --host $(BIND_HOST) --port $(PORT)
 
 check: ## Run every test and show lab progress
 	uv run pytest
@@ -54,7 +55,7 @@ docker-build: ## Build this service as a Docker image
 	docker build -t fielddx-class$(CLASS) .
 
 docker-run: ## Run the Docker image on port 8000 (PORT=8001 to change)
-	docker run --rm -p $(PORT):8000 fielddx-class$(CLASS)
+	docker run --rm -p $(BIND_HOST):$(PORT):8000 fielddx-class$(CLASS)
 
 acl-up: ## Start the mock C# ACL on http://localhost:8080
 	$(COMPOSE) up -d --build mock-acl

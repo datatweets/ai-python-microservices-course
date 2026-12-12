@@ -1,6 +1,6 @@
 # pytest vs xUnit cheat sheet
 
-> **At a glance:** what you know from xUnit, NUnit, Moq, `WebApplicationFactory` and Testcontainers for .NET, next to its pytest equivalent, with the names our course code uses. Taught in Class 5; see the [tooling cheat sheet](tooling-cheatsheet.md) for the `pytest` command-line flags.
+> **At a glance:** what you know from xUnit, NUnit, Moq, `WebApplicationFactory` and Testcontainers for .NET, next to its pytest equivalent, with the names our course code uses. Taught in Day 5; see the [tooling cheat sheet](tooling-cheatsheet.md) for the `pytest` command-line flags.
 > **Read the "Where it breaks" column:** that's where C# habits cause bugs in Python tests.
 
 ## Writing tests

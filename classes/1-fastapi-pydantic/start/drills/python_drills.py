@@ -21,12 +21,15 @@ class SiteConfigError(Exception):
 
 
 def parse_firmware(version: str) -> tuple[int, int, int]:
-    """Turn "4.2.1" into (4, 2, 1). Raise ValueError for anything that isn't x.y.z."""
-    # TODO(lab1.1): Split on "." and return three ints.
-    # Raise ValueError if there aren't exactly three parts.
-    # str.split(".") is like string.Split('.') in C#. int("x") raises ValueError by itself.
+    """Turn "R02.07.00" into (2, 7, 0). Raise ValueError for anything that isn't Rxx.yy.zz."""
+    # TODO(lab1.1): Drop the leading "R", split on "." and return three ints.
+    # Raise ValueError if the text doesn't start with "R" or there aren't exactly three parts.
+    # str.removeprefix("R") and str.split(".") are like C#'s string methods.
+    # int("07") is 7, and int("x") raises ValueError by itself.
     # A tuple (a, b, c) is like a C# ValueTuple.
-    raise NotImplementedError("TODO(lab1.1): Split on '.' and return three ints.")
+    raise NotImplementedError(
+        "TODO(lab1.1): Drop the leading 'R', split on '.' and return three ints."
+    )
 
 
 # ---- Drill 2: list comprehensions ----
@@ -65,10 +68,10 @@ class Equipment:
 
     @property
     def is_legacy(self) -> bool:
-        """True if the firmware major version is below 4 (those units need a manual reset)."""
-        # TODO(lab1.1): Return True if the firmware major is below 4.
+        """True if the firmware major version is below 2 (a course rule: R01 units are old)."""
+        # TODO(lab1.1): Return True if the firmware major is below 2.
         # You can reuse parse_firmware(self.firmware_version) from Drill 1.
-        raise NotImplementedError("TODO(lab1.1): Return True if the firmware major is below 4.")
+        raise NotImplementedError("TODO(lab1.1): Return True if the firmware major is below 2.")
 
 
 # ---- Drill 5: files and exception chaining ----

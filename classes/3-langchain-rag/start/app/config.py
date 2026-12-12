@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     max_audio_bytes: int = 960_000  # 30 s of 16 kHz mono PCM16 (16_000 samples * 2 bytes * 30)
     max_audio_chunk_bytes: int = 32_000
 
-    # ---- Class 2: knowledge index (Postgres + pgvector) and embeddings ----
+    # ---- Day 2: knowledge index (Postgres + pgvector) and embeddings ----
     database_url: str = "postgresql://course:course@localhost:5432/knowledge"
     # precomputed = shipped Gemini vectors + the query cache (no API calls, the default);
     # local = hashed bag-of-words on your machine; gemini = live Gemini API calls.
@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     # Where data/ lives (manuals, legacy DB, logs, embeddings). None = search upward for it.
     data_dir: str | None = None
 
-    # ---- Gemini access (Class 2 embeddings, Class 3 chat) ----
+    # ---- Gemini access (Day 2 embeddings, Day 3 chat) ----
     # SecretStr hides the value in logs and repr(): Settings(...) prints '**********'.
     google_api_key: SecretStr | None = None
     google_use_vertex: bool = False  # True = Vertex AI with ADC credentials instead of a key
@@ -51,7 +51,7 @@ class Settings(BaseSettings):
     # Corporate TLS inspection: path to a root CA bundle, used if the OS store is not enough.
     ca_bundle: str | None = None
 
-    # ---- Class 3: the LLM (LangChain + Gemini) and the RAG pipeline ----
+    # ---- Day 3: the LLM (LangChain + Gemini) and the RAG pipeline ----
     # recorded = replay real Gemini answers from data/recordings/rag (no API calls, the default);
     # fake = FakeDiagnosisLLM, deterministic and extractive; gemini = live calls (costs money).
     llm_provider: Literal["fake", "recorded", "gemini"] = "recorded"

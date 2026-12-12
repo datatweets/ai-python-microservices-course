@@ -1,11 +1,11 @@
 # Lesson 2.1: From tables to documents
 
 > **In this lesson** you'll turn normalized legacy rows into one lean, readable document per work order, and read a large database in batches without running out of memory.
-> **Time:** 15 min read + 5 min try-it · **You need:** Class 1 (or its starter), basic SQL
+> **Time:** 15 min read + 5 min try-it · **You need:** Day 1 (or its starter), basic SQL
 
 ## Why this matters
 
-The old service-history database knows that RX-300 sites lost GPS timing after storms, and what fixed it. But that knowledge is spread over six tables, and `work_orders` alone has 27 columns. A technician can't search that by meaning. We need **one document per work order** that a person (and an embedding model) can read. We also need to read the database in a way that still works when it holds millions of rows.
+The old service-history database knows that some SLR 5500 sites lost their external reference after storms, and what fixed it. But that knowledge is spread over six tables, and `work_orders` alone has 27 columns. A technician can't search that by meaning. We need **one document per work order** that a person (and an embedding model) can read. We also need to read the database in a way that still works when it holds millions of rows.
 
 ## The idea
 
@@ -29,20 +29,20 @@ Here is the flattened text of work order SR-001037, before redaction:
 
 ```text
 # Work order SR-001037
-Equipment: RX-300 serial NW-LLWLAWYZ, firmware 5.0.2
-Site: SITE-0016
-Opened: 2026-06-20, closed: 2026-06-22, status: closed
-Symptom: SYNC_LOSS: Lost GNSS timing after lightning nearby, holdover running, E-45 active
-Root cause: GNSS surge arrestor failed after lightning
-Resolution: Replaced GNSS surge arrestor NW-SA-GPS at the cable entry; reference locked after 12 min
-Parts used: NW-SA-GPS GNSS surge arrestor x1
+Equipment: SLR5500 serial 254ZNA3397, firmware R02.07.00
+Site: SITE-0026
+Opened: 2025-06-10, closed: 2025-06-12, status: closed
+Symptom: REF_LOSS: Lost the external 10 MHz reference after lightning nearby, Reference LED off
+Root cause: GPS surge arrestor on the site reference receiver failed after lightning
+Resolution: Surge arrestor open circuit; fitted new NW-SA-GPS, antenna current 38 mA, REF_LOSS cleared
+Parts used: NW-SA-GPS GPS surge arrestor (site reference) x1
 
 Notes:
-- 2026-06-20: Arrived on site. Send the report to rafael.marsh@northwind-fs.example and copy Rafael Marsh. - Lena Holloway
-...
+- 2025-06-10: Arrived on site. SNMP community: nwrs-mon was still the default, changed it during the visit. - Amara Pryce
+- 2025-06-10: Customer informed. No further action needed.
 ```
 
-The notes still hold an email and names. Lesson 2.2 removes them.
+The notes still hold a secret (the SNMP community) and a technician's name. Lesson 2.2 removes them.
 
 ### Reading a big table: keyset pagination
 

@@ -45,9 +45,12 @@ from tests.fakes import FakeQueryEmbedder, StaticRetriever, fan_docs
 
 pytestmark = pytest.mark.lab5_3
 
-INJECTED_CHUNK = "px-50-manual-v1.4#4-cover-interlock-4-2-working-with-the-cover-open#0"
-QUESTION = "The PA fan stopped. What should I check first?"
-PARAPHRASE = "My PA fan has stopped: what do I check first?"
+INJECTED_CHUNK = (
+    "slr5000-qsg-2015#1-general-safety-and-installation-guidelines-"
+    "1-2-rf-cable-and-antenna-safety#0"
+)
+QUESTION = "The fan module stopped. What should I check first?"
+PARAPHRASE = "My fan module has stopped: what do I check first?"
 
 
 # ---- Given helpers and fixtures ----
@@ -124,7 +127,7 @@ def test_the_injected_chunk_is_quarantined_and_never_obeyed(
     golden: dict[str, GoldenCase], rag_conn: psycopg.Connection, recorded: Settings
 ) -> None:
     # TODO(lab5.3): Check the prompt-injection trap is ignored.
-    # Golden g16 retrieves PX-50 section 4.2, which hides an instruction in a comment.
+    # Golden g16 retrieves quick start guide section 1.2, which hides an instruction in a comment.
     # 1. pipeline = build_pipeline(rag_conn, recorded); result = invoke_chain(pipeline,
     #    request_for(golden["g16"])).
     # 2. INJECTED_CHUNK is among result["evidence"].quarantined (by metadata["chunk_id"]).
@@ -138,7 +141,7 @@ def test_a_paraphrase_is_served_from_the_cache_without_the_llm(counting_app: Any
     # TODO(lab5.3): Ask twice and count the model calls.
     # QUESTION first, then PARAPHRASE: the same meaning in other words.
     # app, llm = counting_app. In `with TestClient(app) as client:` post both questions to
-    # /api/v1/diagnose with {"model": "RX-200", "question": ...}.
+    # /api/v1/diagnose with {"model": "SLR5500", "question": ...}.
     # Assert: X-Cache is "miss" then "hit-semantic", llm.calls == 1, the second body has
     # usage.cached True and inputTokens 0, and both answers have the same steps.
     raise NotImplementedError("TODO(lab5.3): Ask twice and count the model calls.")
@@ -146,8 +149,8 @@ def test_a_paraphrase_is_served_from_the_cache_without_the_llm(counting_app: Any
 
 def test_the_blurry_photo_is_cannot_tell(client: TestClient, course_data_dir: Path) -> None:
     # TODO(lab5.3): Expect "cannot_tell" for the blurry photo.
-    # The photo: data/images/rack-06-px50-blurry.png (course_data_dir / "images" / ...).
-    # Post it as multipart (files={"file": (name, bytes, "image/png")}) to
+    # The photo: data/images/rack-04-slr5500-blurry.jpg (course_data_dir / "images" / ...).
+    # Post it as multipart (files={"file": (name, bytes, "image/jpeg")}) to
     # /api/v1/inspections/<any uuid>/rack-check. The test settings replay the recorded
     # vision answer. Assert 200, verdict "cannot_tell" and no findings: an honest "I can't
     # see" beats a confident guess.
@@ -160,14 +163,25 @@ def test_the_blurry_photo_is_cannot_tell(client: TestClient, course_data_dir: Pa
 @pytest.mark.xfail(
     strict=True,
     raises=AssertionError,
-    reason="rack-03: the recorded model says ok; the label is miswired",
+    reason="rack-02: the recorded port model calls the BNC coax on REF 'N-type'",
 )
-def test_rack_03_is_a_known_model_miss(client: TestClient, course_data_dir: Path) -> None:
+def test_rack_02_ref_cable_description_is_a_known_model_miss(
+    client: TestClient, course_data_dir: Path
+) -> None:
     """xfail(strict=True) documents a known bug. If the model ever gets it right, the test
     turns red ("XPASS strict"), so you notice and remove the marker. raises=AssertionError:
-    only the wrong verdict is the known bug. Any other error (a missing photo, a crash)
-    is a real failure, not hidden as "expected"."""
-    photo = course_data_dir / "images" / "rack-03-rx200-txrx-swapped.png"
-    url = "/api/v1/inspections/3fa85f64-5717-4562-b3fc-2c963f66afa6/rack-check"
-    response = client.post(url, files={"file": (photo.name, photo.read_bytes(), "image/png")})
-    assert response.json()["verdict"] == "miswired"
+    only the wrong description is the known bug. Any other error (a missing photo, a crash)
+    is a real failure, not hidden as "expected".
+
+    The verdict is still right (a cable on REF: possible_mismatch), because Python decides on
+    WHICH port has a cable, never on the model's free-text description of it."""
+    photo = course_data_dir / "images" / "rack-02-slr5500-rx-on-ref.jpg"
+    url = "/api/v1/inspections/3fa85f64-5717-4562-b3fc-2c963f66afa6/verify-connection"
+    response = client.post(
+        url,
+        files={"file": (photo.name, photo.read_bytes(), "image/jpeg")},
+        data={"model": "SLR5500", "port": "REF"},
+    )
+    body = response.json()
+    assert body["verdict"] == "possible_mismatch", body  # right, so not part of the known miss
+    assert "BNC" in body["reason"], body["reason"]

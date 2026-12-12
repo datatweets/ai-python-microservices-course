@@ -22,7 +22,7 @@ import numpy as np
 import psycopg
 
 from app.config import Settings, get_settings
-from app.db.connection import connect, init_schema, postgres_fix
+from app.db.connection import CONNECT_TIMEOUT_SECONDS, connect, init_schema, postgres_fix
 from app.ingest.chunking import (
     DEFAULT_MAX_CHARS,
     DEFAULT_OVERLAP,
@@ -179,16 +179,23 @@ def run(embedder: EmbedderName, *, full: bool = False, dry_run: bool = False) ->
         f"(max_chars={DEFAULT_MAX_CHARS}, overlap={DEFAULT_OVERLAP})"
     )
     try:
-        conn = connect(settings.database_url)
+        if dry_run:
+            conn = psycopg.connect(settings.database_url, connect_timeout=CONNECT_TIMEOUT_SECONDS)
+            conn.read_only = True
+        else:
+            conn = connect(settings.database_url)
     except psycopg.OperationalError:
-        print(f"\n✘ Can't reach Postgres at {settings.database_url}. {postgres_fix()}")
+        print(f"\n✘ Can't reach the knowledge database. {postgres_fix()}")
         return 2
     with conn:
-        init_schema(conn)
+        if dry_run:
+            table = conn.execute("SELECT to_regclass('knowledge_chunks')").fetchone()
+            existing = retrieval.fetch_existing(conn) if table and table[0] else {}
+        else:
+            init_schema(conn)
+            existing = retrieval.fetch_existing(conn)
         model = model_for(embedder, settings, data_dir)
-        plan = plan_reindex(
-            existing_hashes(retrieval.fetch_existing(conn), model, full), corpus.chunks
-        )
+        plan = plan_reindex(existing_hashes(existing, model, full), corpus.chunks)
         print(f"Plan: {plan.summary()}")
         if dry_run:
             print("Dry run: nothing written.")

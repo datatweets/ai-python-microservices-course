@@ -1,6 +1,6 @@
 # Lab 5.2: Contract tests and real-container tests
 
-**Goal:** lock the API contract the C# client relies on, prove invalid payloads never reach the ACL, and test retrieval and the cache against a real pgvector and a real Redis · **Time:** 70 min · **Files you'll edit:** `tests/test_lab5_2_contracts.py`, `tests/containers.py`, `tests/test_lab5_2_containers.py`
+**Goal:** lock the API contract the C# client relies on, prove invalid payloads never reach the ACL, and test retrieval and the cache against a real pgvector and a real Redis · **Time:** 65 min · **Files you'll edit:** `tests/test_lab5_2_contracts.py`, `tests/containers.py`, `tests/test_lab5_2_containers.py`
 
 ## What you'll build
 
@@ -21,7 +21,7 @@ E     If this change is on purpose, run `make snapshot` and commit the new file.
 
 - [ ] You've read [Lesson 5.3](../../lessons/03-contract-tests.md) and [Lesson 5.4](../../lessons/04-testcontainers.md).
 - [ ] You're in `classes/5-testing/start`. Search for `TODO(lab5.2)`: there are nine markers in three files.
-- [ ] Part 1 (Steps 1–4) needs no Docker. Part 2 (Steps 5–10) needs Docker running. The first run downloads `pgvector/pgvector:pg17` (about 485 MB) and `redis:8.2` (about 160 MB) if Classes 2–4 didn't already.
+- [ ] Part 1 (Steps 1–4) needs no Docker. Part 2 (Steps 5–10) needs Docker running. The first run downloads `pgvector/pgvector:pg17` (about 485 MB) and `redis:8.2` (about 160 MB) if Days 2–4 didn't already.
 - [ ] Your work is committed (or at least saved): Step 4 changes a file on purpose and then puts it back with `git checkout`.
 - [ ] Already given, so read them: `contract_differences`, `current_contract` and `write_snapshot` at the top of `tests/test_lab5_2_contracts.py`; the `update_snapshot` fixture and the `--update-snapshot` option in `tests/conftest.py`; `knowledge_db`, `cache_redis`, `database_url` and `redis_url_of` in `tests/containers.py`; `skip_without_docker` in `tests/docker_support.py`; `sample_chunks`, `index_rows`, `TopicEmbedder` and `diagnosis_response` in `tests/fakes.py`.
 
@@ -31,7 +31,7 @@ Run `make lab N=2` now:
 ERROR tests/test_lab5_2_containers.py::test_filters_run_in_sql_and_hybrid_finds_exact_codes
 ERROR tests/test_lab5_2_containers.py::test_a_cached_answer_expires_after_its_ttl
 ERROR tests/test_lab5_2_containers.py::test_each_test_starts_with_an_empty_cache_and_tenants_stay_apart
-============ 9 failed, 1 skipped, 260 deselected, 4 errors in 0.33s ============
+============ 9 failed, 1 skipped, 261 deselected, 4 errors in 0.33s ============
 ================================= Lab progress =================================
   ✘ Lab 5.2   0/13 passing   (13 to go)
 ```
@@ -40,7 +40,7 @@ The `deselected` number varies (it depends on how many rows your Lab 5.1 table h
 
 Thirteen tests: 2 contract tests, 7 invalid-payload rows and 4 container tests. The 4 errors are the container tests: they fail in setup, in your TODO fixtures (`NOT DONE YET → TODO(lab5.2): Start a pgvector container and yield it.`).
 
-**If you're behind,** skip Step 4 (read it instead) and Step 9 (paste its answer).
+**If you're behind,** skip Step 4 (read it instead) and Step 9 (the trainer shares its answer).
 
 ## Part 1: Contract tests
 
@@ -62,7 +62,7 @@ uv run pytest -m lab5_2 -k snapshot
 ```
 
 ```text
-================= 1 passed, 1 skipped, 272 deselected in 0.12s =================
+================= 1 passed, 1 skipped, 273 deselected in 0.12s =================
 ```
 
 (The `1 skipped` is the optional WebRTC file, as in Lab 5.1. The `deselected` number depends on how many table rows you wrote there.)
@@ -83,7 +83,7 @@ uv run pytest -m lab5_2 -k csharp
 ```
 
 ```text
-================= 1 passed, 1 skipped, 272 deselected in 0.13s =================
+================= 1 passed, 1 skipped, 273 deselected in 0.13s =================
 ```
 
 ### Step 3: Invalid payloads never reach the ACL
@@ -210,7 +210,7 @@ Open `tests/test_lab5_2_containers.py` and find `# TODO(lab5.2): Seed 5 chunks a
 
 <details><summary>Hint</summary>
 
-`assert upsert_chunks(knowledge_db, index_rows(sample_chunks())) == 5`. Then `hits = semantic_search(knowledge_db, TopicEmbedder().embed_query("fan stopped"), k=3)`. Compare a tuple: `(hits[0].doc_id, hits[0].section) == ("rx-200-manual-v3.1", "5.1 PA fan alarm")`. For "best first": `scores = [hit.score for hit in hits]` and `scores == sorted(scores, reverse=True)`.
+`assert upsert_chunks(knowledge_db, index_rows(sample_chunks())) == 5`. Then `hits = semantic_search(knowledge_db, TopicEmbedder().embed_query("fan stopped"), k=3)`. Compare a tuple: `(hits[0].doc_id, hits[0].section) == ("slr5500-bsim-aa", "11.6.1.6 Fan installation")`. For "best first": `scores = [hit.score for hit in hits]` and `scores == sorted(scores, reverse=True)`.
 </details>
 
 Check:
@@ -220,7 +220,7 @@ uv run pytest -m lab5_2 -k seeded
 ```
 
 ```text
-================= 1 passed, 1 skipped, 272 deselected in 1.79s =================
+================= 1 passed, 1 skipped, 273 deselected in 1.79s =================
 ```
 
 ### Step 7: Filters and hybrid search, in real SQL
@@ -229,7 +229,7 @@ Find `# TODO(lab5.2): Check the filters and a hybrid search.` This test starts f
 
 <details><summary>Hint</summary>
 
-Search with one query vector and two filters: `filters=SearchFilters(model="RX-300")` (two hits, both `model == "RX-300"`) and `filters=SearchFilters(source="work_order")` (only `wo-sr-001037`). Then `hybrid_search(knowledge_db, "E-35", TopicEmbedder().embed_query("E-35"), k=1)`: the full-text half matches the exact alarm code, so `code[0].doc_id == "rx-300-manual-v2.0"`. `{hit.model for hit in rx300} == {"RX-300"}` is a neat way to say "every hit is an RX-300".
+Search with one query vector and two filters: `filters=SearchFilters(version="06-23")` (only the data sheet, `slr5500-datasheet-2023`) and `filters=SearchFilters(source="work_order")` (only `wo-sr-001037`). Then `hybrid_search(knowledge_db, "PMTE4023", TopicEmbedder().embed_query("PMTE4023"), k=1)`: the full-text half matches the exact part number, so `code[0].section == "1.9 Model chart"`. A list comprehension, `[hit.doc_id for hit in sheet]`, makes each check one line.
 </details>
 
 Check, and watch the fixtures work with `--setup-show`:
@@ -291,7 +291,7 @@ uv run pytest -m lab5_2 -k ttl --durations=1
 
 ```text
 1.52s call     tests/test_lab5_2_containers.py::test_a_cached_answer_expires_after_its_ttl
-================= 1 passed, 1 skipped, 272 deselected in 2.17s =================
+================= 1 passed, 1 skipped, 273 deselected in 2.17s =================
 ```
 
 This is the one test today that waits on the clock. It waits 1.5 s for a 1 s TTL (a safe margin) and asserts on the keys being gone, not on a time.
@@ -307,7 +307,7 @@ uv run pytest -m lab5_2 -k tenants
 ```
 
 ```text
-================= 1 passed, 1 skipped, 272 deselected in 0.58s =================
+================= 1 passed, 1 skipped, 273 deselected in 0.58s =================
 ```
 
 **Break it, and watch it fail.** A passing test proves something only if it *can* fail. In `tests/containers.py`, put a `#` in front of `client.flushdb()` in the `cache_redis` fixture, then run Steps 9 and 10 together (Step 10 alone runs first, so there's nothing to flush):
@@ -332,7 +332,7 @@ make lab N=2
 ```
 
 ```text
-================ 13 passed, 1 skipped, 260 deselected in 3.83s =================
+================ 13 passed, 1 skipped, 261 deselected in 3.83s =================
 ================================= Lab progress =================================
   ✔ Lab 5.2   13/13 passing
 ```
@@ -349,13 +349,13 @@ pgvector/pgvector:pg17     Up 7 seconds
 testcontainers/ryuk:0.8.1  Up 7 seconds
 ```
 
-Two Postgres and two Redis. The Class 2–4 tests use the given `pgvector_url` and `redis_url` fixtures, and your Lab 5.2 tests use your `pgvector_container` and `redis_container`. They're kept separate so the earlier tests passed while yours were still TODOs. Ryuk is the cleanup helper. When the run ends, `docker ps` is empty again. In a real project you'd keep one session fixture per service.
+Two Postgres and two Redis. The Day 2–4 tests use the given `pgvector_url` and `redis_url` fixtures, and your Lab 5.2 tests use your `pgvector_container` and `redis_container`. They're kept separate so the earlier tests passed while yours were still TODOs. Ryuk is the cleanup helper. When the run ends, `docker ps` is empty again. In a real project you'd keep one session fixture per service.
 
 Without Docker, these four tests are **skipped**, and the table says `✔ Lab 5.2   9/9 passing   [4 skipped: start Docker]`. Under `make test-all` they **fail** instead (Lab 5.4 explains why CI wants that).
 
 ## Stretch goals (if you finish early)
 
-- Write a test that a different `source_version` misses: store with `SemanticCache(..., source_version=1)`, then look up with `source_version=2`. That's how a re-index invalidates the cache (Class 4).
+- Write a test that a different `source_version` misses: store with `SemanticCache(..., source_version=1)`, then look up with `source_version=2`. That's how a re-index invalidates the cache (Day 4).
 - Add an eighth invalid payload row, for example a serial number with lowercase letters, or 11 symptoms.
 - Time the session scope: change `pgvector_container` to `scope="function"` for one run of `make lab N=2` and compare the time. Then change it back.
 

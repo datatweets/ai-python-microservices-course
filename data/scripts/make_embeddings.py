@@ -1,10 +1,11 @@
 """Pre-compute the embeddings in data/embeddings/ (trainer only: needs a Gemini key).
 
-The chunks come from the Class 2 solution's own code (flatten, redact, chunk), so chunk
-ids and content hashes match what `make index` produces. Run it from a Class 2 solution:
+The chunks come from the Day 2 solution's own code (flatten, redact, chunk), so chunk
+ids and content hashes match what `make index` produces. Run it from the trainer's Day 2
+solution:
 
-    cd classes/2-vector-search/solution        (or the trainer's solutions/class-2)
-    FIELDASSIST_GOOGLE_API_KEY=... uv run python ../../../data/scripts/make_embeddings.py --app-dir .
+    cd solutions/day-2
+    FIELDASSIST_GOOGLE_API_KEY=... uv run python <course>/data/scripts/make_embeddings.py --app-dir .
 
 Cost: vectors already in data/embeddings/ are reused by content hash, so a re-run only
 embeds chunks or queries that changed. A full run is about 7 batched requests (cents).
@@ -57,55 +58,56 @@ def patient_batch(gemini, texts, task_type):  # noqa: ANN001
 
 # Queries a technician (or a lab step, or a curl example) is likely to type.
 COMMON_QUERIES = [
-    "PA fan alarm",
-    "PA_FAN_FAIL",
+    "fan alarm",
+    "FAN_FAIL",
     "fan not spinning",
-    "how to replace the PA fan",
-    "fan screw torque",
+    "how to replace a fan module",
+    "fan module seated",
     "TX power low",
     "TX_POWER_LOW after storm",
     "low output power",
     "VSWR high",
     "VSWR_HIGH after rain",
     "water in the antenna connector",
-    "how to measure reflected power",
-    "TEMP_HIGH",
-    "radio overheating",
-    "shelter too hot",
-    "clean the air filter",
-    "SYNC_LOSS",
-    "lost GPS timing",
-    "how long does holdover last",
-    "GNSS antenna fault",
-    "E-41",
-    "what does E-27 mean",
-    "hot swap fan module RX-300",
-    "replace PA module PX-50",
-    "PX-50 fan tray alarm",
-    "cover interlock",
-    "bypass the interlock",
+    "PA_TEMP_HIGH",
+    "repeater overheating",
+    "how many repeaters in one cabinet",
+    "clean the fan grill",
+    "REF_LOSS",
+    "Reference LED off",
+    "external 10 MHz reference",
+    "RX_NO_SIGNAL",
+    "Rx LEDs never light",
+    "which jack for the receive antenna",
+    "status LED solid red",
+    "all LEDs flashing",
     "front panel LEDs",
-    "firmware 4.2.1 fixes",
-    "DC input voltage low",
-    "battery string weak",
+    "Aux connector pinout",
+    "ground wire size",
+    "torque for the ground screw",
+    "reference oscillator alignment",
+    "PA kit for UHF",
+    "what is PMTE4023",
+    "receiver sensitivity",
+    "AC_FAIL",
+    "battery revert",
     "surge arrestor replaced",
 ]
 
-# Class 4: the cache demo's paraphrases (`make demo-cache` asks the golden question, then
+# Day 4: the cache demo's paraphrases (`make demo-cache` asks the golden question, then
 # one of these: a semantic cache hit needs both in the same vector space).
-CLASS4_PARAPHRASES = [
-    "My amplifier's cooling fan has stopped and the front panel fan light is blinking red. "
-    "What do I check first?",
-    "The RX-300 has lost its GPS reference. How long can it keep transmitting by itself?",
+DAY4_PARAPHRASES = [
+    "I'm putting a new fan module into the repeater. How can I tell it's seated correctly?",
+    "Which reference signals can go into the REF jack, and what level do they need?",
 ]
 
 
-def class4_queries() -> list[str]:
-    """Class 4: the recorded voice transcripts (data/audio/transcripts.json) + paraphrases."""
+def day4_queries() -> list[str]:
+    """Day 4: the recorded voice transcripts (data/audio/transcripts.json) + paraphrases."""
     path = DATA_DIR / "audio" / "transcripts.json"
     clips = json.loads(path.read_text(encoding="utf-8"))["clips"] if path.exists() else []
     heard = [c["recorded"]["transcript"] for c in clips if "recorded" in c]
-    return heard + CLASS4_PARAPHRASES
+    return heard + DAY4_PARAPHRASES
 
 
 def load_jsonl(path: Path) -> list[dict]:
@@ -124,7 +126,7 @@ def previous_document_vectors() -> dict[str, np.ndarray]:
     return {row["content_hash"]: matrix[i] for i, row in enumerate(rows)}
 
 
-def chunk_rows(chunks, content_hash) -> list[dict]:  # noqa: ANN001 (Class 2 types, imported late)
+def chunk_rows(chunks, content_hash) -> list[dict]:  # noqa: ANN001 (Day 2 types, imported late)
     """The chunks.jsonl rows."""
     return [
         {
@@ -170,9 +172,9 @@ def query_cache(golden: list[dict], gemini, local_only, query_key) -> list[dict]
     old = {query_key(row["query"]): row for row in load_jsonl(OUT / "query-cache.jsonl")}
     wanted = [(g["question"], "golden") for g in golden] + [(q, "common") for q in COMMON_QUERIES]
     seen = {query_key(text) for text, _ in wanted}
-    for text in class4_queries():  # skip any that are already golden questions
+    for text in day4_queries():  # skip any that are already golden questions
         if query_key(text) not in seen:
-            wanted.append((text, "class4"))
+            wanted.append((text, "day4"))
             seen.add(query_key(text))
     missing = [text for text, _ in wanted if query_key(text) not in old]
     if missing and local_only:
@@ -204,10 +206,10 @@ Generated by `data/scripts/make_embeddings.py` on {date}. Do not edit by hand.
 | Dimension | {dim} (`output_dimensionality={dim}`), vectors L2-normalized |
 | Document task type | `RETRIEVAL_DOCUMENT` |
 | Query task type | `RETRIEVAL_QUERY` |
-| Chunker | Class 2 `chunk_markdown`, max_chars={max_chars}, overlap={overlap} |
+| Chunker | Day 2 `chunk_markdown`, max_chars={max_chars}, overlap={overlap} |
 | Embedded text | `embedding_input(chunk)`: manual title > section path, blank line, chunk text |
 | Chunks | {n_chunks} ({per_source}) |
-| Cached queries | {n_queries} ({n_golden} golden questions + {n_common} common queries + {n_class4} Class 4 voice transcripts and paraphrases) |
+| Cached queries | {n_queries} ({n_golden} golden questions + {n_common} common queries + {n_day4} Day 4 voice transcripts and paraphrases) |
 
 ## Files
 
@@ -225,14 +227,14 @@ text changed (an edited manual, a different chunker) gets no shipped vector: the
 command reports how many.
 
 Regenerate (trainer, needs a key; reuses unchanged vectors, so re-runs are nearly free):
-`cd solutions/class-2 && FIELDASSIST_GOOGLE_API_KEY=... uv run python <course>/data/scripts/make_embeddings.py --app-dir .`
+`cd solutions/day-2 && FIELDASSIST_GOOGLE_API_KEY=... uv run python <course>/data/scripts/make_embeddings.py --app-dir .`
 """
 
 
 def main() -> int:
     """Build every file in data/embeddings/."""
     parser = argparse.ArgumentParser()
-    parser.add_argument("--app-dir", type=Path, required=True, help="a Class 2 solution folder")
+    parser.add_argument("--app-dir", type=Path, required=True, help="a Day 2 solution folder")
     parser.add_argument("--local-only", action="store_true", help="no API calls")
     args = parser.parse_args()
     sys.path.insert(0, str(args.app_dir.resolve()))
@@ -291,7 +293,7 @@ def main() -> int:
         max_chars=DEFAULT_MAX_CHARS, overlap=DEFAULT_OVERLAP, n_chunks=len(rows),
         per_source=", ".join(f"{n} {s}" for s, n in sorted(per_source.items())),
         n_queries=len(queries), n_golden=len(golden), n_common=len(COMMON_QUERIES),
-        n_class4=sum(1 for q in queries if q["kind"] == "class4")), encoding="utf-8")
+        n_day4=sum(1 for q in queries if q["kind"] == "day4")), encoding="utf-8")
     print(f"wrote data/embeddings/: {len(rows)} chunks, {len(queries)} queries, "
           f"{manifest['gemini_api_calls']} Gemini API calls")
     return 0

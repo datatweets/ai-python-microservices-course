@@ -151,6 +151,7 @@ def test_base64_upload_gives_the_same_receipt(client: TestClient) -> None:
 # ---- Audio WebSocket (app/api/media.py) ----
 
 
+@pytest.mark.bonus
 def test_audio_socket_acks_each_frame_and_completes(client: TestClient) -> None:
     frames = [b"\x01\x00" * 4000, b"\x02\x00" * 4000, b"\x03\x00" * 8000]  # 8000 + 8000 + 16000
     with client.websocket_connect(AUDIO_URL) as ws:
@@ -170,6 +171,7 @@ def test_audio_socket_acks_each_frame_and_completes(client: TestClient) -> None:
     assert closed.value.code == 1000, "Close normally (1000) after 'complete'"
 
 
+@pytest.mark.bonus
 def test_audio_socket_rejects_a_frame_that_is_too_big(small_limits_client: TestClient) -> None:
     with small_limits_client.websocket_connect(AUDIO_URL) as ws:
         ws.send_bytes(b"\x00" * 101)  # limit is 100 per frame
@@ -180,6 +182,7 @@ def test_audio_socket_rejects_a_frame_that_is_too_big(small_limits_client: TestC
     assert closed.value.code == 1009, "Close with 1009 (message too big)"
 
 
+@pytest.mark.bonus
 def test_audio_socket_rejects_a_clip_that_is_too_long(small_limits_client: TestClient) -> None:
     with small_limits_client.websocket_connect(AUDIO_URL) as ws:
         for _ in range(2):
@@ -193,6 +196,7 @@ def test_audio_socket_rejects_a_clip_that_is_too_long(small_limits_client: TestC
     assert closed.value.code == 1009
 
 
+@pytest.mark.bonus
 def test_audio_socket_rejects_bad_text_messages(client: TestClient) -> None:
     with client.websocket_connect(AUDIO_URL) as ws:
         ws.send_text("hello?")

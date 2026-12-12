@@ -2,14 +2,14 @@
 
 Usage (after `make e2e-up`):  make e2e-demo        (or: uv run python -m scripts.e2e_demo)
 
-1. The API is ready: the C# ACL, the database and the Redis cache answer.
-2. Submit an inspection: priority computed, work order registered with the (mock) C# ACL;
-   the same Idempotency-Key again gives the same work order.
-3. Rack photo: the vision check finds the unplugged fan.
+1. The API, database and Redis cache are ready (and the mock C# ACL, with ACL=mock).
+2. Submit an inspection: priority computed, work order registered (with the built-in fake
+   of the C# ACL, or the real mock); the same Idempotency-Key again gives the same work order.
+3. Rack photo: the vision check finds the receive coax on the wrong jack.
 4. Voice question over the WebSocket: transcript, a cited answer, and a spoken answer.
-5. An unsupported question (warranty) is declined, not guessed.
+5. An unsupported question (a part price) is declined, not guessed.
 6. The same voice question again is a cache hit (0 tokens), and so is the typed version.
-7. Verify one connection: TX OUT matches the wiring spec on rack-01, not on rack-03.
+7. Verify one connection: Rx matches the wiring spec on rack-01, not on rack-03.
 
 It prints a ✔/✘ checklist and exits 1 if anything is ✘. Each run uses a new tenant id,
 so the first voice question is always a cache miss.
@@ -38,13 +38,12 @@ from app.paths import find_data_dir
 from tests.fakes import valid_inspection
 
 FRAME_BYTES = 32_000  # 1 s of 16 kHz mono PCM16, like a phone app would send
-RACK_PHOTO = "rack-04-px50-fan-unplugged.png"
-CONNECTION_PHOTOS = ("rack-01-rx200-ok.png", "rack-03-rx200-txrx-swapped.png")
-ANSWERABLE_CLIP = "q01-fan-alarm"
-DECLINE_CLIP = "q06-warranty-out-of-scope"
+RACK_PHOTO = "rack-02-slr5500-rx-on-ref.jpg"
+CONNECTION_PHOTOS = ("rack-01-slr5500-ok.jpg", "rack-03-slr5500-rx-empty.jpg")
+ANSWERABLE_CLIP = "q01-fan-seated"
+DECLINE_CLIP = "q06-price-out-of-scope"
 TYPED_QUESTION = (  # golden g01: the typed version of what q01 says out loud
-    "The cooling fan on the amplifier stopped and the front panel shows a blinking red fan "
-    "light. What should I check first?"
+    "I'm fitting a new fan module in the repeater. How do I know it is seated properly?"
 )
 
 
@@ -117,22 +116,33 @@ def wav_seconds(data: bytes) -> float:
         return reader.getnframes() / reader.getframerate()
 
 
-def step_ready(http: httpx.Client, todo: Checklist) -> bool:
-    """1. GET /health/ready: the API, the C# ACL, the database and the Redis cache answer."""
+def step_ready(http: httpx.Client, todo: Checklist) -> str | None:
+    """1. GET /health/ready: the API, the database and the Redis cache answer.
+
+    Returns where work orders go: "the C# ACL" (ACL=mock) or "the built-in fake ACL".
+    """
     todo.section("1. The assistant is up")
     response = http.get("/health/ready")
     checks = response.json().get("checks", {}) if response.status_code <= 503 else {}
-    return todo.check(
-        response.status_code == 200 and set(checks.values()) == {"ok"} and len(checks) == 3,
+    # acl is "ok" when the real mock C# ACL answers, "skipped" with the built-in fake.
+    ok = todo.check(
+        response.status_code == 200
+        and checks.get("acl") in ("ok", "skipped")
+        and (checks.get("db"), checks.get("cache")) == ("ok", "ok"),
         f"GET /health/ready: {response.status_code}, checks {checks}",
         "start the stack with `make e2e-up`",
     )
+    if not ok:
+        return None
+    return "the C# ACL" if checks.get("acl") == "ok" else "the built-in fake ACL"
 
 
-def step_inspection(http: httpx.Client, scenario: Scenario, todo: Checklist) -> str | None:
-    """2. Submit an inspection; the mock C# ACL registers a work order (idempotently)."""
-    todo.section("2. Submit an inspection (registered with the C# ACL)")
-    body = valid_inspection(severity="high", symptoms=["PA fan alarm", "Tx power low"])
+def step_inspection(
+    http: httpx.Client, scenario: Scenario, acl: str, todo: Checklist
+) -> str | None:
+    """2. Submit an inspection; a work order is registered (idempotently)."""
+    todo.section(f"2. Submit an inspection (work order from {acl})")
+    body = valid_inspection(severity="high", symptoms=["Fan alarm", "Tx power low"])
     headers = {"Idempotency-Key": f"e2e-{scenario.run_id}", "X-Correlation-ID": scenario.tenant}
     first = http.post("/api/v1/inspections", json=body, headers=headers)
     created = first.json()
@@ -157,12 +167,12 @@ def step_inspection(http: httpx.Client, scenario: Scenario, todo: Checklist) -> 
 
 
 def step_rack_photo(http: httpx.Client, scenario: Scenario, inspection_id: str, todo: Checklist):
-    """3. The rack photo: the vision check spots the unplugged fan."""
+    """3. The rack photo: the vision check spots the receive coax on the wrong jack."""
     todo.section(f"3. Rack photo ({RACK_PHOTO})")
     photo = scenario.data_dir / "images" / RACK_PHOTO
     response = http.post(
         f"/api/v1/inspections/{inspection_id}/rack-check",
-        files={"file": (photo.name, photo.read_bytes(), "image/png")},
+        files={"file": (photo.name, photo.read_bytes(), "image/jpeg")},
     )
     body = response.json()
     findings = [f"{f['component']}: {f['issue']}" for f in body.get("findings", [])]
@@ -240,7 +250,7 @@ def step_repeat(http: httpx.Client, scenario: Scenario, first: dict[str, Any], t
     todo.check(answer.get("steps") == first.get("steps"), "the same steps as the first answer")
     typed = http.post(
         "/api/v1/diagnose",
-        json={"model": "RX-200", "question": TYPED_QUESTION},
+        json={"model": "SLR5500", "question": TYPED_QUESTION},
         headers={"X-Tenant-ID": scenario.tenant},
     )
     todo.check(
@@ -252,35 +262,35 @@ def step_repeat(http: httpx.Client, scenario: Scenario, first: dict[str, Any], t
     )
 
 
-def verify_tx_out(http: httpx.Client, scenario: Scenario, photo: str) -> dict[str, Any]:
-    """POST one photo to verify-connection for the RX-200's TX OUT port."""
+def verify_rx(http: httpx.Client, scenario: Scenario, photo: str) -> dict[str, Any]:
+    """POST one photo to verify-connection for the SLR 5500's Rx port."""
     path = scenario.data_dir / "images" / photo
     response = http.post(
         f"/api/v1/inspections/{uuid.uuid4()}/verify-connection",
-        files={"file": (path.name, path.read_bytes(), "image/png")},
-        data={"model": "RX-200", "port": "TX OUT"},
+        files={"file": (path.name, path.read_bytes(), "image/jpeg")},
+        data={"model": "SLR5500", "port": "Rx"},
     )
     return {"status": response.status_code, **response.json()}
 
 
 def step_connection(http: httpx.Client, scenario: Scenario, todo: Checklist) -> None:
     """7. The capstone feature: the model says what it sees, Python compares with the spec."""
-    todo.section("7. Verify one connection (TX OUT against the RX-200 wiring spec)")
-    good = verify_tx_out(http, scenario, CONNECTION_PHOTOS[0])
+    todo.section("7. Verify one connection (Rx against the SLR 5500 wiring spec)")
+    good = verify_rx(http, scenario, CONNECTION_PHOTOS[0])
     todo.check(
         good["status"] == 200
         and good.get("verdict") == "match"
-        and good.get("citation", {}).get("id") == "rx-200-wiring-v3.1#tx-out",
+        and good.get("citation", {}).get("id") == "slr5500-wiring-v1.0#rx",
         f"rack-01: {good.get('verdict')}: {good.get('reason')} "
         f"[{good.get('citation', {}).get('id')}]",
         str(good)[:200],
     )
-    bad = verify_tx_out(http, scenario, CONNECTION_PHOTOS[1])
+    bad = verify_rx(http, scenario, CONNECTION_PHOTOS[1])
     box = bad.get("box") or {}
     todo.check(
         bad["status"] == 200
         and bad.get("verdict") == "possible_mismatch"
-        and bad.get("observed") == "RX OUT"
+        and bad.get("observed") == "nothing"
         and bad.get("provider") == "recorded"
         and bool(box),
         f"rack-03: {bad.get('verdict')}: sees {bad.get('observed')}, port boxed at "
@@ -299,8 +309,9 @@ def main() -> int:
     print(f"End-to-end run {scenario.run_id} against {scenario.server}")
     try:
         with httpx.Client(base_url=scenario.server, timeout=60) as http:
-            if step_ready(http, todo):
-                inspection_id = step_inspection(http, scenario, todo)
+            acl = step_ready(http, todo)
+            if acl:
+                inspection_id = step_inspection(http, scenario, acl, todo)
                 if inspection_id:
                     step_rack_photo(http, scenario, inspection_id, todo)
                 first = step_voice(scenario, todo)

@@ -3,11 +3,11 @@
 LangChain's `Embeddings` interface has two methods, `embed_documents(texts)` and
 `embed_query(text)`, and every vector store and retriever accepts it. Two of them here:
 
-- `LocalLangChainEmbeddings` wraps Class 2's LocalEmbedder: free, offline, lexical.
+- `LocalLangChainEmbeddings` wraps Day 2's LocalEmbedder: free, offline, lexical.
 - `build_gemini_embeddings` gives `GoogleGenerativeAIEmbeddings` at 768 dimensions with
   our cost rules (timeout, no silent SDK retries, corporate TLS). Live calls cost money.
 
-The app's retriever doesn't use these directly: it follows Class 2's offline rule
+The app's retriever doesn't use these directly: it follows Day 2's offline rule
 (shipped query cache first, then local vectors), which needs two vector columns.
 """
 
@@ -21,7 +21,7 @@ from app.services.embeddings import EMBEDDING_DIM, LocalEmbedder
 
 
 class LocalLangChainEmbeddings(Embeddings):
-    """Class 2's LocalEmbedder behind LangChain's Embeddings interface (adapter pattern)."""
+    """Day 2's LocalEmbedder behind LangChain's Embeddings interface (adapter pattern)."""
 
     def __init__(self, dim: int = EMBEDDING_DIM) -> None:
         self.local = LocalEmbedder(dim)

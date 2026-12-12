@@ -76,7 +76,7 @@ Given `@dataclass class Equipment: model: str`, what happens when you run `Equip
 
 <details><summary>Answer</summary>
 
-It works, and `model` holds the int `42`. Type hints aren't enforced at run time, and a dataclass doesn't validate. Tools like mypy flag it before you run. In Class 1, Pydantic models check types when data arrives. (Lesson 04)
+It works, and `model` holds the int `42`. Type hints aren't enforced at run time, and a dataclass doesn't validate. Tools like mypy flag it before you run. In Day 1, Pydantic models check types when data arrives. (Lesson 04)
 </details>
 
 ## 7. Protocols
@@ -122,7 +122,7 @@ In a FastAPI handler, a teammate writes `time.sleep(2)` inside an `async def`. W
 
 <details><summary>Answer</summary>
 
-Python runs all coroutines on one event-loop thread. A blocking call stops that thread, so *every* request waits 2 seconds. ASP.NET Core would only tie up one thread-pool thread. Write `await asyncio.sleep(2)`. For blocking code you can't change, use `await asyncio.to_thread(func, ...)`. (Lesson 05, and Class 1 goes deeper)
+Python runs all coroutines on one event-loop thread. A blocking call stops that thread, so *every* request waits 2 seconds. ASP.NET Core would only tie up one thread-pool thread. Write `await asyncio.sleep(2)`. For blocking code you can't change, use `await asyncio.to_thread(func, ...)`. (Lesson 05, and Day 1 goes deeper)
 </details>
 
 ## 10. pytest

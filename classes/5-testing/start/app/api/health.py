@@ -56,7 +56,7 @@ async def ready(
 ) -> ReadyStatus:
     """Readiness: 200 if the ACL (http mode) and the database answer, else 503 "degraded".
 
-    The cache (Class 4) is reported too, but never makes us unready: without Redis every
+    The cache (Day 4) is reported too, but never makes us unready: without Redis every
     answer just bypasses the cache. The entry is left out when the cache is switched off.
     """
     if settings.acl_mode == "fake":

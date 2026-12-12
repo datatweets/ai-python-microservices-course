@@ -1,7 +1,7 @@
-"""POST /api/v1/inspections/{inspectionId}/verify-connection: is this one cable where the spec says?
+"""POST /api/v1/inspections/{inspectionId}/verify-connection: is this port wired as specified?
 
-Given code: the capstone puts Classes 1-4 together. The upload checks are Lab 1.5's, the
-image preparation is Lab 4.1's, and the answer is cited like Class 3's.
+Given code: the capstone puts Days 1-4 together. The upload checks are Lab 1.5's, the
+image preparation is Lab 4.1's, and the answer is cited like Day 3's.
 """
 
 from __future__ import annotations
@@ -59,7 +59,7 @@ async def verify_connection(
     inspection_id: UUID,
     file: Annotated[UploadFile, File(description="A PNG or JPEG photo of the rack")],
     model: Annotated[EquipmentModel, Form(description="The equipment in the photo")],
-    port: Annotated[str, Form(min_length=1, max_length=20, description="e.g. TX OUT")],
+    port: Annotated[str, Form(min_length=1, max_length=20, description="e.g. Rx")],
     settings: Annotated[Settings, Depends(get_settings)],
     specs: Annotated[dict[str, WiringSpec], Depends(get_wiring_specs)],
     llm: Annotated[VisionModel, Depends(get_port_model)],
@@ -81,7 +81,7 @@ async def verify_connection(
         verdict=verdict,
         model=model,
         port=rule.port,
-        expected=rule.connects_to,
+        expected=rule.expected,
         observed=observed,
         reason=reason,
         citation=spec.citation(rule),

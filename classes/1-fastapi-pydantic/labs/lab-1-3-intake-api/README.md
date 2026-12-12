@@ -29,7 +29,7 @@ Run `make lab N=3` now. Three tests already pass: FastAPI rejects bad fields by 
 
 ### Step 1: Clean up symptoms
 
-Technicians type `"  PA fan  alarm"` and `"pa fan alarm"` in the same list. Turn the list into tidy, unique texts: trim, squeeze inner spaces to one, and drop repeats ignoring case. Keep the first spelling and the original order.
+Technicians type `"  Fan  alarm"` and `"fan alarm"` in the same list. Turn the list into tidy, unique texts: trim, squeeze inner spaces to one, and drop repeats ignoring case. Keep the first spelling and the original order.
 
 In `app/models/inspection.py`:
 

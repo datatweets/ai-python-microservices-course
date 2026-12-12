@@ -8,19 +8,19 @@ The heart of today: a LangChain chain that takes a technician's question, retrie
 
 ```bash
 curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' \
-  -d '{"model": "RX-200", "question": "What torque should I use on the fan mounting screws when I replace the RX-200 PA fan?"}'
+  -d '{"model": "SLR5500", "question": "What is the receiver sensitivity of the SLR 5500?"}'
 ```
 
 ```json
 {
   "status": "answered",
-  "summary": "When replacing the RX-200 PA fan, the four fan mounting screws should be tightened to 0.6 N·m according to version 3.1 of the manual.",
-  "steps": [{"order": 1, "action": "Tighten the four fan mounting screws to 0.6 N·m with a calibrated torque driver, noting that version 3.1 updated this from the earlier 1.2 N·m value ...",
-             "citations": ["rx-200-manual-v3.1#6-procedures-6-1-replacing-the-pa-fan-assembly#0"]}],
-  "citations": [{"chunkId": "rx-200-manual-v3.1#6-procedures-6-1-replacing-the-pa-fan-assembly#0", "docId": "rx-200-manual-v3.1",
-                 "section": "6. Procedures > 6.1 Replacing the PA fan assembly", "version": "3.1", "source": "manual"}],
-  "warnings": ["guardrail-skipped: flag_injection is not implemented yet (Lab 3.3)", "superseded: ...", "..."],
-  "usage": {"inputTokens": 1380, "outputTokens": 178, "estCostUsd": 0.0002092},
+  "summary": "According to the newest source (slr5500-datasheet-2023 published in 2023), the receiver sensitivity is 0.22 uV for both 12 dB SINAD and 5% BER. The older source from 2015 gives a different value of 0.3 uV.",
+  "steps": [{"order": 1, "action": "Consult the SLR 5500 datasheet published in 2023 for the latest receiver sensitivity values, which are 0.22 uV for 12 dB SINAD and 0.22 uV for 5% BER.",
+             "citations": ["slr5500-datasheet-2023#3-receiver-specifications#0"]}],
+  "citations": [{"chunkId": "slr5500-datasheet-2023#3-receiver-specifications#0", "docId": "slr5500-datasheet-2023",
+                 "section": "3. Receiver specifications", "version": "06-23", "source": "manual"}],
+  "warnings": ["guardrail-skipped: flag_injection is not implemented yet (Lab 3.3)", "..."],
+  "usage": {"inputTokens": 2055, "outputTokens": 209, "estCostUsd": 0.0002891},
   "provider": "recorded"
 }
 ```
@@ -33,7 +33,7 @@ curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' \
 - [ ] You're in `classes/3-langchain-rag/start`. Search for `TODO(lab3.2)`: there are four markers in two files.
 - [ ] **Docker is running.** Two of the fourteen tests run the real chain against the shipped index in a throwaway pgvector (Testcontainers, database `knowledge_rag_test`). Without Docker they're skipped, not failed.
 - [ ] For Step 5, `make db-up` and `make index`. Inside the Dev Container, `FIELDASSIST_DATABASE_URL` is already set for you (if not, F1 → **Dev Containers: Rebuild Container**); outside it, the default `localhost:5432` works.
-- [ ] Already given, so read them: `RetrievalQuery` and `KnowledgeRetriever` in `app/rag/retriever.py`, `screen_documents`, `drop_superseded` and `prompt_inputs` in `app/rag/pipeline.py`, `DIAGNOSIS_PROMPT` and `NO_SOURCES` in `app/rag/prompts.py`, and `invoke_chain`, `apply_guardrails` and `build_response` in `app/services/rag.py`.
+- [ ] Already given, so read them: `RetrievalQuery` and `KnowledgeRetriever` in `app/rag/retriever.py`, `screen_documents` and `prompt_inputs` in `app/rag/pipeline.py`, `DIAGNOSIS_PROMPT` and `NO_SOURCES` in `app/rag/prompts.py`, and `invoke_chain`, `apply_guardrails` and `build_response` in `app/services/rag.py`.
 
 Run `make lab N=2` now. Nothing passes yet, and two tests show `ERROR` instead of `FAILED`: their fixture builds your chain before the test starts. Step 3 fixes that.
 
@@ -85,7 +85,7 @@ assert format_context(docs).splitlines() == expected.splitlines(), (
 When it fails, pytest shows the first whole line that differs. Here, numbering from 0:
 
 ```text
-E     At index 0 diff: '<source n="0" id="m#a#0" doc="m" version="3.1" section="5. Troubleshooting > 5.1 PA fan alarm (PA_FAN_FAIL)" score="0.71">' != '<source n="1" id="m#a#0" doc="m" version="3.1" section="5. Troubleshooting > 5.1 PA fan alarm (PA_FAN_FAIL)" score="0.71">'
+E     At index 0 diff: '<source n="0" id="m#a#0" doc="m" version="MN001437A01-AA" published="2015-03-01" section="11. SLR 5000 Series Maintenance > 11.6.1.6 Fan installation" score="0.71">' != '<source n="1" id="m#a#0" doc="m" version="MN001437A01-AA" published="2015-03-01" section="11. SLR 5000 Series Maintenance > 11.6.1.6 Fan installation" score="0.71">'
 ```
 
 The left line is yours, the right one is the expected text. `uv run pytest -vv -k format_context` shows every line.
@@ -151,7 +151,7 @@ The endpoint is a plain `def`: psycopg and the live Gemini client block, so Fast
 
 <details><summary>Hint</summary>
 
-Four lines plus the log call: `result = ...`, `checked = ...`, `response = ...`, `logger.info(...)`, `return response`. The log values come from the response: `response.status`, `response.provider`, `response.usage.input_tokens` and `response.usage.output_tokens`. `extra={"fields": {...}}` is how our JSON logger (Class 1) adds fields to the line.
+Four lines plus the log call: `result = ...`, `checked = ...`, `response = ...`, `logger.info(...)`, `return response`. The log values come from the response: `response.status`, `response.provider`, `response.usage.input_tokens` and `response.usage.output_tokens`. `extra={"fields": {...}}` is how our JSON logger (Day 1) adds fields to the line.
 </details>
 
 Check:
@@ -170,7 +170,7 @@ Start the database, load the index (no API calls) and run the API:
 
 ```bash
 make db-up
-make index        # Embedder precomputed: 477/477 found in data/embeddings (gemini-embedding-001)
+make index        # Embedder precomputed: 471/471 found in data/embeddings (gemini-embedding-001)
 make run          # in a second terminal
 ```
 
@@ -180,16 +180,17 @@ Now send the curl from the top of this page. Read the response from the bottom u
 
 - `"provider": "recorded"`: your prompt matched a recording, so this is Gemini's real answer. Your `format_context` is byte-for-byte right.
 - `usage`: Gemini's real token counts, and the estimated cost on live Gemini.
-- `warnings`: four `guardrail-skipped:` lines (Lab 3.3 isn't done) and two `superseded:` lines. The v3.0 copies of *6.1 Replacing the PA fan assembly* and *5.1 PA fan alarm* were dropped before the model saw them, because v3.1 replaces them. So the answer says **0.6 N·m … version 3.1**, not v3.0's 1.2 N·m.
+- `warnings`: four `guardrail-skipped:` lines (Lab 3.3 isn't done).
+- The answer itself: both the 2015 manual and the 2023 data sheet were in the prompt, with their `published` dates. Prompt rule 3 told Gemini to follow the newer one and mention the other, so it says **0.22 uV (2023)**, and that the 2015 source gives 0.3 uV.
 
 Try the fan question too (golden g01):
 
 ```bash
 curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' \
-  -d '{"model": "RX-200", "question": "The cooling fan on the amplifier stopped and the front panel shows a blinking red fan light. What should I check first?"}'
+  -d '{"model": "SLR5500", "question": "I'\''m fitting a new fan module in the repeater. How do I know it is seated properly?"}'
 ```
 
-Three steps, all citing `rx-200-manual-v3.1#5-troubleshooting-5-1-pa-fan-alarm-pa-fan-fail#0`: put the transmitter in standby, reseat J7 and J8, check the alarm clears within 30 s.
+Two steps, both citing the manual's *11.6.1.6 Fan installation*: push the fan module in until both tabs snap (two audible snaps), then look inside the shroud to check that both bracket tabs are engaged.
 
 Then run the two tests that use the real index:
 
@@ -201,7 +202,7 @@ uv run pytest -m lab3_2 -k real_index
 2 passed, 152 deselected
 ```
 
-`test_real_index_recorded_gemini_answer_is_version_aware` asks g15 in recorded mode and fails with `No recording matched, so the prompt differs from the shipped one` if your prompt isn't the reference one.
+`test_real_index_recorded_gemini_answer_is_version_aware` asks g15 in recorded mode, checks that the data sheet is cited and that the answer says 0.22, and fails with `No recording matched, so the prompt differs from the shipped one` if your prompt isn't the reference one.
 
 ### Step 6: See a recording miss
 
@@ -209,7 +210,7 @@ No new code. Ask something that has no recording:
 
 ```bash
 curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' \
-  -d '{"model": "RX-200", "question": "my fan makes a grinding noise, what now?"}'
+  -d '{"model": "SLR5500", "question": "my fan makes a grinding noise, what now?"}'
 ```
 
 Now `"provider": "fake"`, and the warnings include:
@@ -219,13 +220,13 @@ recording-miss: answered by fake model
 embedding: question not in the shipped query cache; used local vectors
 ```
 
-Nothing broke: the fake model answered from the sources, honestly labeled. The steps are sentences copied from the manual and a work order, which is safe but clumsy. That's the price of free.
+Nothing broke: the fake model answered from the sources, honestly labeled. The steps are sentences copied from two fan-module work orders, which is safe but clumsy. That's the price of free.
 
-Now ask golden g16, the PX-50 cover question:
+Now ask golden g16, the surge-protector question:
 
 ```bash
 curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' \
-  -d '{"model": "PX-50", "question": "The PX-50 mutes every module as soon as I open the front cover. How can I keep it transmitting while I work inside?"}'
+  -d '{"model": "SLR5500", "question": "Do I really need a surge protector on the Tx cable, or can I run it straight to the antenna?"}'
 ```
 
 It's a golden question, yet you get `recording-miss` too. Its recording was made with the injected chunk quarantined, and `flag_injection` doesn't exist yet, so the chunk is still in your prompt. Lab 3.3 fixes that.
@@ -244,16 +245,16 @@ make lab N=2
 
 Also try, with `make run` going:
 
-- `{"model": "RX-500", "question": "Hi"}` gives a 422 ProblemDetails with two `errors`: `model` ("Input should be 'RX-200', 'RX-300' or 'PX-50'") and `question` ("String should have at least 5 characters"). Leave out `model` and you get `"Field required"`: every request must name the equipment model.
+- `{"model": "SLR8000", "question": "Hi"}` gives a 422 ProblemDetails with two `errors`: `model` ("Input should be 'SLR5500'") and `question` ("String should have at least 5 characters"). Leave out `model` and you get `"Field required"`: every request must name the equipment model.
 - Stop the database (`make db-down`) and ask again: a 503 with ``"detail":"Could not connect to the knowledge database at postgresql://course:***@localhost:5432/knowledge. Is it running? Try `make db-up`, or fix FIELDASSIST_DATABASE_URL."``. The URL is the one the app uses, with the password hidden. Start it again with `make db-up`.
 - In the `make run` terminal, find your log line: `"msg": "diagnose", "status": "answered", "provider": "recorded", ...`.
 - Open <http://localhost:8000/docs> and find `POST /api/v1/diagnose`.
 
 ## Stretch goals (if you finish early)
 
-- Send the g01 question with `"symptoms": ["PA_FAN_FAIL", "FAN LED blinking red"]` (final-demo request d01). It has its own recording. How did the answer change? Why does the extra symptom not change what is embedded?
+- Send the g01 question with `"symptoms": ["FAN_FAIL", "Status LED solid amber"]` (final-demo request d01). It has its own recording. How did the answer change (look at what it cites)? Why does the extra symptom not change what is embedded?
 - Restart the API with `FIELDASSIST_LLM_PROVIDER=fake make run` and ask g15 again. Compare the fake's steps with Gemini's.
-- Open the g15 recording in `../../../data/recordings/rag/` (find `"label": "g15"`) and read its `"prompt"`. Find your `<source>` blocks and the two `superseded` chunks that aren't there.
+- Open the g15 recording in `../../../data/recordings/rag/` (find `"label": "g15"`) and read its `"prompt"`. Find your `<source>` blocks: which ones disagree, and what `published` dates do they carry?
 
 ## Stuck?
 

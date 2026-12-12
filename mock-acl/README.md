@@ -1,7 +1,7 @@
 # Mock C# ACL
 
 A small ASP.NET Core minimal API (.NET 10) that plays the C# **Anti-Corruption Layer**:
-the system of record for work orders. The Python service calls it from Class 1 onward.
+the system of record for work orders. The Python service calls it from Day 1 onward.
 Data lives in memory and is lost on restart.
 
 ## Run it

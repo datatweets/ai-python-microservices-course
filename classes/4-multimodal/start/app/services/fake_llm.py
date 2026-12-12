@@ -31,17 +31,22 @@ INSUFFICIENT_SUMMARY = "The sources do not cover this question, so I can't answe
 
 # Lab 3.1 triage: keyword -> (alarm code, component). First match wins.
 TRIAGE_RULES: tuple[tuple[str, str, str], ...] = (
-    ("fan", "PA_FAN_FAIL", "PA fan assembly"),
-    ("vswr", "VSWR_HIGH", "antenna feeder and connectors"),
-    ("reflected", "VSWR_HIGH", "antenna feeder and connectors"),
-    ("gps", "SYNC_LOSS", "GNSS antenna and surge arrestor"),
-    ("sync", "SYNC_LOSS", "GNSS antenna and surge arrestor"),
-    ("timing", "SYNC_LOSS", "GNSS antenna and surge arrestor"),
-    ("hot", "TEMP_HIGH", "air filter and heatsink"),
-    ("temp", "TEMP_HIGH", "air filter and heatsink"),
-    ("overheat", "TEMP_HIGH", "air filter and heatsink"),
-    ("power", "TX_POWER_LOW", "PA output and RF jumper"),
-    ("coverage", "TX_POWER_LOW", "PA output and RF jumper"),
+    ("fan", "FAN_FAIL", "front fan modules"),
+    ("vswr", "VSWR_HIGH", "Tx coax and N-type connector"),
+    ("reflected", "VSWR_HIGH", "Tx coax and N-type connector"),
+    ("reference", "REF_LOSS", "REF jack and site reference"),
+    ("ref_loss", "REF_LOSS", "REF jack and site reference"),
+    ("rx_no_signal", "RX_NO_SIGNAL", "Rx coax on the Rx BNC jack"),
+    ("rx led", "RX_NO_SIGNAL", "Rx coax on the Rx BNC jack"),
+    ("receive", "RX_NO_SIGNAL", "Rx coax on the Rx BNC jack"),
+    ("hot", "PA_TEMP_HIGH", "fan grill and cabinet spacing"),
+    ("temp", "PA_TEMP_HIGH", "fan grill and cabinet spacing"),
+    ("overheat", "PA_TEMP_HIGH", "fan grill and cabinet spacing"),
+    ("ac_fail", "AC_FAIL", "AC supply and battery revert"),
+    ("mains", "AC_FAIL", "AC supply and battery revert"),
+    ("battery", "AC_FAIL", "AC supply and battery revert"),
+    ("power", "TX_POWER_LOW", "PA FRU and channel power setting"),
+    ("coverage", "TX_POWER_LOW", "PA FRU and channel power setting"),
 )
 
 

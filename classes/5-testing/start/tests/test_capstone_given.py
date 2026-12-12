@@ -24,15 +24,16 @@ from app.services.vision import prepare_image
 from app.services.wiring import WiringRule, load_wiring_specs, normalize_label, parse_spec
 from tests.fakes import make_png
 
-TX_OUT = WiringRule("TX OUT", "TX IN", "DUPLEXER DX-2", "coax jumper")
+RX = WiringRule("Rx", "cable", "receive coax with a BNC plug")
+REF = WiringRule("REF", "nothing", "no external reference: leave it open")
 SPEC = """# X wiring
 
-Source: x-wiring · Version: 1.0 · Section: 2 Rack wiring
+Source: x-wiring · Version: 1.0 · Section: rear panel
 
-| Port | Connects to | At the other end | Cable |
-| --- | --- | --- | --- |
-| TX OUT | TX IN | DUPLEXER DX-2 | coax jumper |
-| GND | GND BAR | rack ground bar | strap |
+| Port | Must have | Cable |
+| --- | --- | --- |
+| Rx | cable | receive coax with a BNC plug |
+| REF | nothing | no external reference: leave it open |
 """
 
 
@@ -40,7 +41,7 @@ def seen(*cables: tuple[str | None, str | None], empty: tuple[str, ...] = ()) ->
     """Observations of a readable photo with these (endA, endB) cables."""
     return PortObservations(
         photo_readable=True,
-        cables=[CableObservation(cable="jumper", end_a=a, end_b=b) for a, b in cables],
+        cables=[CableObservation(cable="coax", end_a=a, end_b=b) for a, b in cables],
         empty_ports=list(empty),
         port_boxes=[],
     )
@@ -51,10 +52,14 @@ def seen(*cables: tuple[str | None, str | None], empty: tuple[str, ...] = ()) ->
 
 def test_parse_spec_reads_the_source_line_and_every_row() -> None:
     spec = parse_spec("X", SPEC)
-    assert (spec.source, spec.version, spec.section) == ("x-wiring", "1.0", "2 Rack wiring")
-    assert spec.ports == ["TX OUT", "GND"]
-    assert spec.rule_for("tx  out") == spec.rules[0] and spec.rule_for("ANT") is None
-    assert spec.citation(spec.rules[0]).id == "x-wiring-v1.0#tx-out"
+    assert (spec.source, spec.version, spec.section) == ("x-wiring", "1.0", "rear panel")
+    assert spec.ports == ["Rx", "REF"]
+    assert spec.rule_for(" rx ") == spec.rules[0] and spec.rule_for("Tx") is None
+    assert spec.citation(spec.rules[0]).id == "x-wiring-v1.0#rx"
+    assert (spec.rules[0].expected, spec.rules[1].expected) == (
+        "receive coax with a BNC plug",
+        "nothing",
+    )
 
 
 def test_a_spec_without_a_source_line_is_an_error() -> None:
@@ -62,51 +67,70 @@ def test_a_spec_without_a_source_line_is_an_error() -> None:
         parse_spec("X", SPEC.replace("Source:", "From:"))
 
 
-def test_shipped_specs_cover_the_rx200_and_px50_only(course_data_dir: Path) -> None:
+def test_a_rule_must_say_cable_or_nothing() -> None:
+    with pytest.raises(ValueError, match="cable or nothing"):
+        parse_spec("X", SPEC.replace("| Rx | cable |", "| Rx | maybe |"))
+
+
+def test_the_shipped_spec_covers_the_slr5500_rear_panel(course_data_dir: Path) -> None:
     specs = load_wiring_specs(course_data_dir)
-    assert sorted(specs) == ["PX-50", "RX-200"]  # no RX-300 spec: the API must say so
-    tx_out, rf_out = specs["RX-200"].rule_for("TX OUT"), specs["PX-50"].rule_for("RF OUT")
-    assert tx_out is not None and tx_out.connects_to == "TX IN"
-    assert rf_out is not None and rf_out.connects_to == "TX IN"
+    assert sorted(specs) == ["SLR5500"]
+    spec = specs["SLR5500"]
+    assert spec.ports == ["Tx", "Rx", "REF", "AUX", "Ethernet 1", "Ethernet 2", "AC"]
+    rx, ref = spec.rule_for("RX"), spec.rule_for("ref")
+    assert rx is not None and rx.must_have == "cable" and "BNC" in rx.cable
+    assert ref is not None and ref.must_have == "nothing"
     assert load_wiring_specs(None) == {}
 
 
 def test_normalize_label() -> None:
-    assert normalize_label(" tx_out ") == normalize_label("TX  OUT") == "TX OUT"
+    assert normalize_label(" ethernet_1 ") == normalize_label("Ethernet  1") == "ETHERNET 1"
 
 
 # ---- Python decides ----
 
 
 @pytest.mark.parametrize(
-    ("observations", "verdict", "observed"),
+    ("rule", "observations", "verdict", "observed"),
     [
-        (seen(("TX OUT", "TX IN")), "match", "TX IN"),
-        (seen(("tx in", "tx out")), "match", "tx in"),  # either end, any case
-        (seen(("TX OUT", "RX OUT")), "possible_mismatch", "RX OUT"),
-        (seen(empty=("TX OUT",)), "possible_mismatch", None),
-        (seen(("TX OUT", None)), "need_clearer_photo", None),  # leaves the photo
-        (seen(("RX IN", "RX OUT")), "need_clearer_photo", None),  # no cable at TX OUT
-        (seen(("TX OUT", "TX IN"), ("TX OUT", "ANT")), "need_clearer_photo", None),
+        (RX, seen(("Rx", None)), "match", "cable"),
+        (RX, seen((None, "rx")), "match", "cable"),  # either end, any case
+        (RX, seen(empty=("Rx",)), "possible_mismatch", "nothing"),
+        (REF, seen(empty=("REF",)), "match", "nothing"),
+        (REF, seen(("REF", None)), "possible_mismatch", "cable"),
+        (RX, seen(("Rx", None), empty=("rx",)), "need_clearer_photo", None),
+        (RX, seen(("Tx", None)), "need_clearer_photo", None),  # Rx neither cabled nor empty
+        (RX, seen(("Rx", None), ("Rx", None)), "need_clearer_photo", None),
         (
+            RX,
             PortObservations(photo_readable=False, cables=[], empty_ports=[], port_boxes=[]),
             "need_clearer_photo",
             None,
         ),
     ],
-    ids=["match", "either-end", "mismatch", "empty", "off-photo", "not-seen", "two", "blurry"],
+    ids=[
+        "cable-match",
+        "either-end",
+        "missing-cable",
+        "empty-match",
+        "cable-on-empty-port",
+        "contradiction",
+        "not-seen",
+        "two",
+        "blurry",
+    ],
 )
 def test_compare_connection(
-    observations: PortObservations, verdict: str, observed: str | None
+    rule: WiringRule, observations: PortObservations, verdict: str, observed: str | None
 ) -> None:
-    got_verdict, got_observed, reason = compare_connection(TX_OUT, observations)
+    got_verdict, got_observed, reason = compare_connection(rule, observations)
     assert (got_verdict, got_observed) == (verdict, observed)
-    assert "TX OUT" in reason or verdict == "need_clearer_photo"
+    assert rule.port in reason or verdict == "need_clearer_photo"
 
 
 def test_pixel_box_scales_to_the_original_photo() -> None:
     img = prepare_image(make_png(2000, 1000))  # sent at 1024 x 512
-    box = pixel_box(PortBox(port="TX OUT", box_2d=[500, 250, 600, 300]), img)
+    box = pixel_box(PortBox(port="Rx", box_2d=[500, 250, 600, 300]), img)
     assert box is not None and box.model_dump() == {"x": 500, "y": 500, "width": 100, "height": 100}
     assert pixel_box(None, img) is None
 
@@ -118,7 +142,7 @@ def test_unparseable_model_output_is_need_clearer_photo(course_data_dir: Path) -
         def generate(self, contents, *, schema, image_sha256):  # noqa: ANN001, ANN201
             return ModelReply("not json", "gemini", self.model)
 
-    spec = load_wiring_specs(course_data_dir)["RX-200"]
+    spec = load_wiring_specs(course_data_dir)["SLR5500"]
     observations, reply = observe_ports(prepare_image(make_png()), Garbage(), spec)
     assert not observations.photo_readable
     assert reply.warnings[0].startswith("model-output-invalid")

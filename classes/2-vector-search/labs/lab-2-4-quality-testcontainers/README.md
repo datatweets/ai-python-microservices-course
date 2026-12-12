@@ -10,11 +10,15 @@ Two numbers that tell you whether search is good, and a test that proves the SQL
 Retrieval quality: 16 answerable golden questions, k=5, filtered by each question's model
 
   setup                          hit@5     MRR
-  full-text only (tsvector)       0.81    0.56
-  local, semantic                 0.94    0.55
-  local, hybrid                   0.88    0.61
-  gemini, semantic                0.94    0.91
-  gemini, hybrid                  1.00    0.91
+  full-text only (tsvector)       0.81    0.66
+  local, semantic                 0.69    0.55
+  local, hybrid                   0.81    0.67
+  gemini, semantic                0.94    0.82
+  gemini, hybrid                  0.94    0.83
+
+Best: gemini, hybrid. Misses: 1
+  - g10: I swapped the modem module. Do I have to adjust anything afterwards?
+      top hit: wo-sr-001226#work-order-sr-001226#0
 ```
 
 ## Before you start
@@ -100,31 +104,33 @@ make eval-retrieval
 Retrieval quality: 16 answerable golden questions, k=5, filtered by each question's model
 
   setup                          hit@5     MRR
-  full-text only (tsvector)       0.81    0.56
-  local, semantic                 0.94    0.55
-  local, hybrid                   0.88    0.61
-  gemini, semantic                0.94    0.91
-  gemini, hybrid                  1.00    0.91
+  full-text only (tsvector)       0.81    0.66
+  local, semantic                 0.69    0.55
+  local, hybrid                   0.81    0.67
+  gemini, semantic                0.94    0.82
+  gemini, hybrid                  0.94    0.83
 
-Best: gemini, hybrid. Misses: 0
+Best: gemini, hybrid. Misses: 1
+  - g10: I swapped the modem module. Do I have to adjust anything afterwards?
+      top hit: wo-sr-001226#work-order-sr-001226#0
 ```
 
-The last line (a JSON summary) is left out here. It shows that Gemini semantic and hybrid tie on MRR (0.906); the CLI then picks the one with the higher hit@5. Gemini semantic's one miss is `g02`. Ties between chunks are broken the same way on every machine (newest manual version first, then `chunk_id`), so your numbers match these exactly.
+The last line (a JSON summary) is left out here. It shows that Gemini semantic and hybrid tie on hit@5 (0.938), and hybrid has the slightly higher MRR (0.828 against 0.825). Ties between chunks are broken the same way on every machine (by `chunk_id`), so your numbers match these exactly.
 
 Read the table with Lesson 2.6 in mind:
 
-- **Semantic beats lexical.** The words-only setups find most answers but rank them low (MRR about 0.55–0.61). Gemini ranks them first or second (0.91).
-- **Hybrid finds everything at k=5.** It adds exact words, like `E-35` and `E-27` in the RX-300 table chunks, to Gemini's meaning.
-- **The miss teaches something.** For `g02`, storm-related work orders crowd out the manual. In Lab 2.3's API, add `"source": "manual"` to the filters for this question: manual section 5.2 comes first. Or use hybrid.
+- **Semantic beats lexical.** The words-only setups find many answers but rank them lower (MRR about 0.55–0.67). Gemini ranks them first or second (0.82).
+- **Hybrid adds exact words.** A part number like `PMTE4023` or a pin name in the Aux table is easy for full-text search and hard for meaning. Here hybrid only just beats semantic: our golden questions are mostly worded like a technician, not like a parts list.
+- **The miss teaches something.** For `g10`, work orders come first, and they aren't wrong: each says "Replaced the Modem FRU, then aligned the reference oscillator (10.3)". The golden set expects the manual, so it counts as a miss. In Lab 2.3's API, add `"source": "manual"` to the filters for this question, and the manual comes back.
 
-  Send the whole g02 question, word for word. The shipped query cache only knows the exact golden questions; a shortened one falls back to local vectors (`"embeddingMode": "local-fallback"`). With `make run` going:
+  Send the whole g10 question, word for word. The shipped query cache only knows the exact golden questions; a shortened one falls back to local vectors (`"embeddingMode": "local-fallback"`). With `make run` going:
 
   ```bash
   curl -s localhost:8000/api/v1/knowledge/search -H 'Content-Type: application/json' \
-    -d '{"query": "Coverage dropped at the edge of the service area after a lightning storm and the TX light is amber. What could cause it?", "k": 3, "mode": "semantic", "filters": {"model": "RX-200", "source": "manual"}}'
+    -d '{"query": "I swapped the modem module. Do I have to adjust anything afterwards?", "k": 3, "mode": "semantic", "filters": {"source": "manual"}}'
   ```
 
-  The top two results are the v3.1 and v3.0 copies of *5.2 Low transmit power (TX_POWER_LOW)*, both scoring 0.751881. Without `"source": "manual"`, three storm work orders come first.
+  The top result is *11.2 Routine maintenance* (0.631444), which says the only routine task is the reference oscillator calibration, and *10.3 Reference oscillator alignment* is third. Without `"source": "manual"`, three modem-swap work orders come first.
 
 Then try two variations:
 
@@ -133,7 +139,7 @@ make eval-retrieval ARGS=--no-filter
 make eval-retrieval ARGS="--k 3"
 ```
 
-Without the model filter, everything drops (full-text to hit@5 0.62 / MRR 0.46, Gemini semantic MRR to 0.83): the PX-50 and RX-200 both have fan alarms. With k=3, the local setups drop most (local semantic to hit@3 0.62), while Gemini stays at 0.94.
+Without the model filter, nothing changes: every chunk is an SLR 5500, so the filter has nothing to remove. It starts to matter the day a second repeater model is indexed. With k=3, Gemini drops to hit@3 0.88 and full-text to 0.75, while local hybrid holds at 0.81.
 
 ### Step 5: Your first Testcontainers test
 
@@ -183,18 +189,19 @@ make check
 ```
 
 ```text
-======================== 94 passed, 5 skipped in 2.37s =========================
+======================== 106 passed, 5 skipped in 3.04s ========================
 ================================= Lab progress =================================
   ✔ Lab 1.3   15/15 passing
   ✔ Lab 1.4   14/14 passing
   ✔ Lab 1.5   12/12 passing
+  ✔ Lab 2.0   12/12 passing
   ✔ Lab 2.1   17/17 passing
   ✔ Lab 2.2   13/13 passing
   ✔ Lab 2.3   13/13 passing
   ✔ Lab 2.4   6/6 passing
 ```
 
-The 5 skipped tests are Class 1's integration tests, which need the mock C# ACL (`make acl-up`).
+The 5 skipped tests are Day 1's integration tests, which need the mock C# ACL (`make acl-up`).
 
 ## Stretch goals (if you finish early)
 

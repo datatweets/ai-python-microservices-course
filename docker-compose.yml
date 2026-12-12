@@ -1,18 +1,19 @@
 # Supporting services for the course. Start only what you need, e.g.:
-#   docker compose up -d --build mock-acl      (Class 1)
-#   docker compose up -d pgvector              (Class 2)
-#   docker compose up -d redis                 (Class 4)
+#   docker compose up -d --build mock-acl      (optional: the mock C# ACL, Days 1 and 5)
+#   docker compose up -d pgvector              (Day 2)
+#   docker compose up -d redis                 (Day 4)
 # Our Python service itself runs with `make run` inside classes/<N>/start.
 
 services:
-  # The mock C# Anti-Corruption Layer (work orders). Used from Class 1.
+  # The mock C# Anti-Corruption Layer (work orders). Used from Day 1.
   mock-acl:
     build: ./mock-acl
     ports:
-      - "${ACL_PORT:-8080}:8080"  # port 8080 busy? ACL_PORT=8081 docker compose up -d mock-acl
+      # Loopback only by default; the Dev Container sets COURSE_BIND_HOST=0.0.0.0. Port busy? ACL_PORT=8081
+      - "${COURSE_BIND_HOST:-127.0.0.1}:${ACL_PORT:-8080}:8080"
     restart: unless-stopped
 
-  # Postgres + the pgvector extension: the knowledge store. Used from Class 2 (not needed in Class 1).
+  # Postgres + the pgvector extension: the knowledge store. Used from Day 2 (not needed in Day 1).
   pgvector:
     image: pgvector/pgvector:pg17
     environment:
@@ -20,7 +21,7 @@ services:
       POSTGRES_PASSWORD: course
       POSTGRES_DB: knowledge
     ports:
-      - "${PG_PORT:-5432}:5432"  # port 5432 busy? PG_PORT=55432 docker compose up -d pgvector
+      - "${COURSE_BIND_HOST:-127.0.0.1}:${PG_PORT:-5432}:5432"
     volumes:
       - pgvector-data:/var/lib/postgresql/data
     healthcheck:
@@ -29,13 +30,13 @@ services:
       timeout: 3s
       retries: 10
 
-  # Redis: the answer cache. Used from Class 4 (not needed in Classes 1-3).
+  # Redis: the answer cache. Used from Day 4 (not needed in Days 1-3).
   redis:
     image: redis:8.2
     # A cache needs no disk: no snapshots, no append-only file, so a stop really empties it.
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     ports:
-      - "${REDIS_PORT:-6379}:6379"  # port 6379 busy? REDIS_PORT=6380 docker compose up -d redis
+      - "${COURSE_BIND_HOST:-127.0.0.1}:${REDIS_PORT:-6379}:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s

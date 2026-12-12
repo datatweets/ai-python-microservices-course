@@ -40,9 +40,9 @@ def work_order(site_id: str = "SITE-0042") -> WorkOrderCreate:
     return WorkOrderCreate(
         inspection_id=uuid.uuid4(),
         site_id=site_id,
-        equipment_serial="NW-7Q2K9P4M",
+        equipment_serial="524TQK0042",
         priority=Priority.P2,
-        summary="RX-200 NW-7Q2K9P4M: PA fan alarm",
+        summary="SLR5500 524TQK0042: Fan alarm",
     )
 
 

@@ -1,6 +1,6 @@
 """Vision, speech-to-text and text-to-speech models in fake, recorded and gemini modes. Given.
 
-Like Class 3's LLM factory, one setting picks the mode for all three (`llm_provider`):
+Like Day 3's LLM factory, one setting picks the mode for all three (`llm_provider`):
 
     fake      deterministic, no network: tests use it
     recorded  replays real Gemini answers shipped in data/ (the default: zero cost);
@@ -59,7 +59,7 @@ MEDIA_RESOLUTION = types.MediaResolution.MEDIA_RESOLUTION_MEDIUM
 STT_PROMPT = (
     "Transcribe this voice message from a field technician exactly, in English. "
     "Return only the words that were spoken, with normal punctuation. "
-    "Write equipment names like RX-200, RX-300 and PX-50 with a hyphen. "
+    "Write the repeater name as SLR 5500, and jack names as printed: Tx, Rx, REF. "
     "If there is no speech, return an empty answer."
 )
 

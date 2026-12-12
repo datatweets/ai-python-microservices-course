@@ -5,7 +5,7 @@
 
 ## Why this matters
 
-A technician types "lost GPS timing". The manual calls it `SYNC_LOSS`. A `LIKE '%GPS%'` query, or any word match, finds nothing in common between the two. An embedding model knows they mean the same thing. That's the whole point of today: **search by meaning**. But embeddings cost money and time, so we must also make sure we never embed the same text twice.
+A technician types "Reference LED off". The service records call it `REF_LOSS`. A `LIKE '%LED%'` query, or any word match, finds nothing in common between the two. An embedding model knows they mean the same thing. That's the whole point of today: **search by meaning**. But embeddings cost money and time, so we must also make sure we never embed the same text twice.
 
 ## The idea
 
@@ -28,7 +28,7 @@ Gemini needs a **task type**: `RETRIEVAL_DOCUMENT` when it embeds chunks, and `R
 ### How we avoid spending money (the offline rule)
 
 1. **Chunks:** `make index` uses the shipped Gemini vectors. No API calls.
-2. **Queries:** the shipped **query cache** has Gemini vectors for 52 queries: the 20 golden questions plus 32 common ones, such as "PA fan alarm", "fan screw torque", "lost GPS timing", "what does E-27 mean", "TX power low", "VSWR high", "cover interlock" and "bypass the interlock". Matching ignores case and extra spaces.
+2. **Queries:** the shipped **query cache** has Gemini vectors for 60 queries: the 20 golden questions, 34 common ones and 6 from Day 4's voice demo. Common ones include "fan alarm", "Reference LED off", "external 10 MHz reference", "what is PMTE4023", "TX power low", "VSWR high", "Aux connector pinout" and "torque for the ground screw". Matching ignores case and extra spaces.
 3. **Any other query** is embedded with `LocalEmbedder` and compared with a second vector column, `embedding_local`. The response says `"embeddingMode": "local-fallback"`, so you always know which one you got.
 4. **Live Gemini** runs only when you set `FIELDASSIST_EMBEDDING_PROVIDER=gemini`. It isn't part of any lab today.
 
@@ -66,24 +66,24 @@ from pathlib import Path
 from app.services.embeddings import PrecomputedEmbedder
 
 shipped = PrecomputedEmbedder(Path("../../../data/embeddings"))
-gps = shipped.cached_query("lost GPS timing")
-print(gps.shape, gps.dtype, round(float(gps @ gps), 3))
-for other in ["  LOST gps   timing ", "SYNC_LOSS", "GNSS antenna fault", "PA fan alarm"]:
-    print(f"{other!r:24} {float(gps @ shipped.cached_query(other)):.2f}")
+ref = shipped.cached_query("Reference LED off")
+print(ref.shape, ref.dtype, round(float(ref @ ref), 3))
+for other in ["  REFERENCE led   OFF ", "REF_LOSS", "external 10 MHz reference", "fan alarm"]:
+    print(f"{other!r:30} {float(ref @ shipped.cached_query(other)):.2f}")
 print(shipped.cached_query("why is my radio beeping"))
 ```
 
 ```text
 (768,) float32 1.0
-'  LOST gps   timing '   1.00
-'SYNC_LOSS'              0.75
-'GNSS antenna fault'     0.68
-'PA fan alarm'           0.49
+'  REFERENCE led   OFF '       1.00
+'REF_LOSS'                     0.70
+'external 10 MHz reference'    0.65
+'fan alarm'                    0.54
 None
 ```
 
 - The messy spelling finds the same cached vector: case and spaces don't matter.
-- `SYNC_LOSS` shares no word with "lost GPS timing", and still scores 0.75.
+- `REF_LOSS` shares no word with "Reference LED off", and still scores 0.70.
 - Gemini scores sit in a narrow band. Unrelated text is still about 0.5, and good matches are about 0.6–0.75. Compare scores with each other, not with 1.0.
 - A query that isn't cached gives `None`. The API then falls back to local vectors.
 
@@ -96,12 +96,12 @@ None
    from app.services.embeddings import LocalEmbedder
 
    local = LocalEmbedder()
-   gps = local.embed("lost GPS timing")
-   for other in ["SYNC_LOSS", "GNSS antenna fault", "GPS timing lost after storm"]:
-       print(f"{other!r:30} {float(gps @ local.embed(other)):.2f}")
+   ref = local.embed("Reference LED off")
+   for other in ["REF_LOSS", "external 10 MHz reference", "Reference LED off after storm"]:
+       print(f"{other!r:32} {float(ref @ local.embed(other)):.2f}")
    ```
 
-   You get `0.00`, `0.00` and `0.77`: no shared words, no similarity.
+   You get `0.00`, `0.29` and `0.77`: one shared word ("reference") gives a little, no shared words give nothing.
 3. Open `../../../data/embeddings/manifest.json` and find the model, the dimension, the task types and the chunker settings. That's provenance for the whole index.
 
 ## Watch out
@@ -109,13 +109,13 @@ None
 - **`hash()` instead of `hashlib`.** It looks fine in tests (one process), but the API and `make index` run in different processes, so their local vectors won't agree. Use `hashlib.blake2b`.
 - **Forgetting to normalize.** Without `normalize(...)`, long texts get long vectors and the dot product stops being cosine similarity.
 - **Reading a Gemini score as a percentage.** 0.65 is a good match here, not "65% sure".
-- **"Just re-embed everything."** With 477 chunks it's cheap; with 5 million it's a bill. Hash, compare, and embed only what changed.
+- **"Just re-embed everything."** With 471 chunks it's cheap; with 5 million it's a bill. Hash, compare, and embed only what changed.
 
 ## Recap
 
 - An embedding is a vector; similar meaning gives similar direction. Ours have 768 numbers, normalized.
 - Gemini `gemini-embedding-001` knows meaning. `LocalEmbedder` only matches words.
-- Offline by default: shipped chunk vectors, a 52-query cache, and a `local-fallback` that says so.
+- Offline by default: shipped chunk vectors, a 60-query cache, and a `local-fallback` that says so.
 - Each chunk has provenance (doc id, version, section, content hash, model). Re-index only what changed.
 - Shipped vectors match only byte-identical chunks. Two tests check that for you.
 

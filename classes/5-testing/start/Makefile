@@ -1,7 +1,7 @@
-# Class 5: testing, CI and the end-to-end run. Type `make help` to see every command.
+# Day 5: testing, CI and the end-to-end run. Type `make help` to see every command.
 CLASS := 5
 # The course repo's docker-compose.yml: found from classes/N/start (or solution) in the
-# course repo, and from solutions/class-N in the trainer repo (the course repo is a sibling).
+# course repo, and from solutions/day-N in the trainer repo (the course repo is a sibling).
 COMPOSE_FILE ?= $(firstword $(wildcard ../../../docker-compose.yml \
 	../../../ai-python-microservices-course/docker-compose.yml) ../../../docker-compose.yml)
 # Override to use another compose project, e.g. make db-up COMPOSE="docker compose -p mytest -f ..."
@@ -23,26 +23,33 @@ export $(PORT_VARS)
 endif
 # Port for `make run` and `make docker-run`. Port busy? Try: make run PORT=8001
 PORT ?= 8000
+BIND_HOST ?= 127.0.0.1
 # Voice clips for `make demo-voice` (names in data/audio, without .wav); TTS=0 for text only
-CLIPS ?= q01-fan-alarm q04-fan-torque
+CLIPS ?= q01-fan-seated q04-sensitivity
 TTS ?= 1
 # X-Tenant-ID for `make demo-voice`; empty = a fresh demo-<id> each run (first answer: a miss)
 TENANT ?=
-# Class 5: the end-to-end stack (compose.e2e.yml). Port 8000 busy? make e2e-up E2E_PORT=8001
+# Day 5: the end-to-end stack (compose.e2e.yml). Port 8000 busy? make e2e-up E2E_PORT=8001
 E2E_PORT ?= 8000
 E2E_PROJECT ?= fielddx-e2e
-# The course repo root (it holds mock-acl/ and data/): the folder of the course compose file.
+# Native runs publish on loopback. A Dev Container reaches the host's published port.
+E2E_BIND_HOST ?= $(if $(wildcard /.dockerenv),0.0.0.0,127.0.0.1)
+# The course repo root (it holds data/): the folder of the course compose file.
 COURSE_ROOT := $(abspath $(dir $(COMPOSE_FILE)))
 # The same folder as your laptop's Docker sees it (for the data/ bind mount). Inside the Dev
 # Container that is another path: devcontainer.json sets LOCAL_WORKSPACE_FOLDER to it.
 HOST_COURSE_ROOT ?= $(or $(LOCAL_WORKSPACE_FOLDER),$(COURSE_ROOT))
-# The mock ACL image `make acl-up` built: <course folder name>-mock-acl (compose's naming).
-MOCK_ACL_IMAGE ?= $(shell basename "$(COURSE_ROOT)" | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9_-')-mock-acl
 # Where `make e2e-demo` finds the API: this machine, or (from inside a container such as the
 # Dev Container) your laptop. Override it: make e2e-demo SERVER=http://localhost:8001
 E2E_HOST ?= $(if $(wildcard /.dockerenv),host.docker.internal,localhost)
 SERVER ?= http://$(E2E_HOST):$(E2E_PORT)
-E2E = COURSE_ROOT=$(COURSE_ROOT) HOST_COURSE_ROOT=$(HOST_COURSE_ROOT) MOCK_ACL_IMAGE=$(MOCK_ACL_IMAGE) \
+# ACL=mock adds the mock C# ACL to the stack (the trainer's projector run); empty = built-in fake.
+ACL ?=
+# The mock ACL image `make acl-up` built: <course folder name>-mock-acl (compose's naming).
+MOCK_ACL_IMAGE ?= $(shell basename "$(COURSE_ROOT)" | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9_-')-mock-acl
+E2E_ACL = $(if $(filter mock,$(ACL)),--profile acl,)
+E2E = COURSE_ROOT="$(COURSE_ROOT)" HOST_COURSE_ROOT="$(HOST_COURSE_ROOT)" MOCK_ACL_IMAGE=$(MOCK_ACL_IMAGE) \
+	E2E_ACL_MODE=$(if $(filter mock,$(ACL)),http,fake) E2E_BIND_HOST=$(E2E_BIND_HOST) \
 	E2E_PORT=$(E2E_PORT) docker compose -p $(E2E_PROJECT) -f compose.e2e.yml
 # Jobs for `make ci-local`, e.g. JOBS="lint unit" (empty = all four, in order)
 JOBS ?=
@@ -56,10 +63,10 @@ help: ## Show this list of commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  make %-15s %s\n", $$1, $$2}'
 
 setup: ## Install Python packages into .venv (run once)
-	uv sync
+	uv sync --locked
 
 run: ## Start the API with auto-reload on http://localhost:8000 (docs at /docs; PORT=8001 to change)
-	uv run fastapi dev app/main.py --host 0.0.0.0 --port $(PORT)
+	uv run fastapi dev app/main.py --host $(BIND_HOST) --port $(PORT)
 
 check: ## Run every test and show lab progress (not the optional WebRTC lab: make webrtc-check)
 	uv run pytest -m "not webrtc"
@@ -95,7 +102,7 @@ docker-build: ## Build this service as a Docker image
 	docker build -t fielddx-class$(CLASS) .
 
 docker-run: ## Run the Docker image on port 8000 (PORT=8001 to change)
-	docker run --rm -p $(PORT):8000 fielddx-class$(CLASS)
+	docker run --rm -p $(BIND_HOST):$(PORT):8000 fielddx-class$(CLASS)
 
 acl-up: ## Start the mock C# ACL on http://localhost:8080
 	$(COMPOSE) up -d --build mock-acl
@@ -156,16 +163,16 @@ record-multimodal: ## (trainer only) Record vision, STT, RAG and TTS answers (ne
 	@test -f app/eval/record_multimodal.py || (echo "make record-multimodal is for the trainer: the recordings ship with the course." && exit 1)
 	uv run python -m app.eval.record_multimodal --step $(STEP) $(ARGS)
 
-e2e-up: ## Start the whole assistant: mock ACL, pgvector, Redis and this API (on E2E_PORT)
+e2e-up: ## Start the whole assistant: pgvector, Redis and this API (ACL=mock adds the C# mock)
 	$(E2E) build api
-	$(E2E) up -d --wait
+	$(E2E) $(E2E_ACL) up -d --wait
 	@echo "✔ The assistant is up on http://localhost:$(E2E_PORT) (docs at /docs). Next: make e2e-demo"
 
 e2e-demo: ## Run the end-to-end scenario against `make e2e-up` and print a checklist (SERVER=...)
 	uv run python -m scripts.e2e_demo --server $(SERVER)
 
-e2e-logs: ## Follow the API and mock ACL logs of the end-to-end stack
-	$(E2E) logs -f api mock-acl
+e2e-logs: ## Follow the API logs of the end-to-end stack (and the mock C# ACL's, with ACL=mock)
+	$(E2E) $(E2E_ACL) logs -f api $(if $(E2E_ACL),mock-acl,)
 
 e2e-down: ## Stop the end-to-end stack and delete its data (it is all throwaway)
-	$(E2E) down -v --remove-orphans
+	$(E2E) --profile acl down -v --remove-orphans

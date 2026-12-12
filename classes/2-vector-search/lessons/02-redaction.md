@@ -5,7 +5,7 @@
 
 ## Why this matters
 
-Technicians write notes like "Called Dana Whitfield on (212) 555-0142" and "password: Nw!site2024". Once that text is in the vector index, any search, or any answer an LLM writes in Class 3, can show it to someone who shouldn't see it. A vector index is also hard to audit and hard to delete from. So we clean the text **before** anything is embedded.
+Technicians write notes like "Called Dana Whitfield on (212) 555-0142" and "password: Nw!site2024". Once that text is in the vector index, any search, or any answer an LLM writes in Day 3, can show it to someone who shouldn't see it. A vector index is also hard to audit and hard to delete from. So we clean the text **before** anything is embedded.
 
 ## The idea
 
@@ -21,9 +21,9 @@ Our denylist runs in this order, because the order matters:
 | Order | Tag | Example in | Example out |
 | --- | --- | --- | --- |
 | 1 | `SECRET` (labeled) | `password: Nw!site2024` | `password: [SECRET]` |
-| 2 | `SECRET` (bare key) | `nwk_live_0123456789abcdef0123` | `[SECRET]` |
+| 2 | `SECRET` (bare key) | `fdx_live_0123456789abcdef0123` | `[SECRET]` |
 | 3 | `EMAIL` | `dana.whitfield@northwind-fs.example` | `[EMAIL]` |
-| 4 | `IP` | `10.44.12.7` (but not firmware `4.2.1`) | `[IP]` |
+| 4 | `IP` | `10.44.12.7` (but not firmware `R02.07.00`) | `[IP]` |
 | 5 | `PHONE` | `(212) 555-0142`, `212-555-0142`, `+1 415 555 0117` | `[PHONE]` |
 | 6 | `ADDRESS` | `1450 Quarry Road` | `[ADDRESS]` |
 | 7 | `NAME` | `Dana Whitfield` (from the technician list) | `[NAME]` |
@@ -73,11 +73,11 @@ The sweep is the one that catches the surprises: a phone format you didn't think
 
 1. Copy the "See it" code into `scratch.py` in `start/` and run it with `uv run python scratch.py`.
 2. Change the note to `"pwd=abc123 and PASSWORD: x"`. Both secrets are replaced, so the count is 2. The first label comes back as `pwd: [SECRET]`: the replacement always writes `: `.
-3. Add an IP rule: `re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")`. Check that `"login from 10.44.12.7, firmware 4.2.1"` keeps the firmware version. This short pattern is simpler than the lab's (which also rejects parts above 255, such as `999.1.1.1`), but on our data both give identical chunks: the notes and logs have no such numbers. The lab uses the stricter one, as the TODO gives it.
+3. Add an IP rule: `re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")`. Check that `"login from 10.44.12.7, firmware R02.07.00"` keeps the firmware version. This short pattern is simpler than the lab's (which also rejects parts above 255, such as `999.1.1.1`), but on our data both give identical chunks: the notes and logs have no such numbers. The lab uses the stricter one, as the TODO gives it.
 
 ## Watch out
 
-- **A pattern that is too greedy.** `\d+(\.\d+)+` matches firmware `4.2.1` as an IP. An IPv4 address has exactly four parts.
+- **A pattern that is too greedy.** `\d+(\.\d+)+` matches the `02.07.00` in firmware `R02.07.00` as an IP. An IPv4 address has exactly four parts.
 - **Case-sensitive names.** Notes say `DANA WHITFIELD` too. Compile the name pattern with `re.IGNORECASE`.
 - **Counts with zeros.** Store a tag only when `subn` found something, so "nothing found" gives `{}`.
 - **Redacting after embedding.** Too late: the vector was made from the raw text. Redact first, then chunk, then embed.

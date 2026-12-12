@@ -1,6 +1,6 @@
-"""Models for Class 4: rack-photo checks, transcripts and voice answers. Given code.
+"""Models for Day 4: rack-photo checks, transcripts and voice answers. Given code.
 
-As in Class 3, two kinds of models live here:
+As in Day 3, two kinds of models live here:
 - `RackCheckAnswer` is what we ask the vision model to fill in (structured output).
 - `RackCheck`, `Transcript` and the voice messages are our API contract (camelCase JSON).
 """
@@ -25,7 +25,7 @@ class RackFinding(CamelModel):
     """One problem the model sees in the photo."""
 
     component: Annotated[
-        str, Field(max_length=80, description="The part, e.g. 'TX/RX jumpers' or 'fan J7'.")
+        str, Field(max_length=80, description="The part, e.g. 'Rx jack' or 'REF jack'.")
     ]
     issue: Annotated[str, Field(max_length=400, description="What is wrong, in one sentence.")]
     severity: Annotated[FindingSeverity, Field(description="low, medium or high.")]

@@ -5,7 +5,7 @@
 
 ## Why this matters
 
-We have 477 chunks, each with a vector. Now the Field Diagnosis Assistant needs "the 5 chunks closest in meaning to this question, but only for the RX-200". With **pgvector**, that's one SQL query in the Postgres you already know how to run, back up and secure. And because meaning alone misses exact codes like `E-27`, we'll also mix in Postgres's own full-text search.
+We have 471 chunks, each with a vector. Now the Field Diagnosis Assistant needs "the 5 chunks closest in meaning to this question, but only from the manuals". With **pgvector**, that's one SQL query in the Postgres you already know how to run, back up and secure. And because meaning alone misses exact part numbers like `PMTE4023`, we'll also mix in Postgres's own full-text search.
 
 ## The idea
 
@@ -32,7 +32,7 @@ CREATE INDEX knowledge_chunks_embedding_hnsw
     ON knowledge_chunks USING hnsw (embedding vector_cosine_ops);
 ```
 
-The operator class must match the operator: `vector_cosine_ops` serves `<=>`. With only 477 rows, the planner still picks an exact scan (`Seq Scan` in `EXPLAIN`): reading 477 rows is cheaper than walking a graph. HNSW starts to pay off at tens of thousands of rows.
+The operator class must match the operator: `vector_cosine_ops` serves `<=>`. With only 471 rows, the planner still picks an exact scan (`Seq Scan` in `EXPLAIN`): reading 471 rows is cheaper than walking a graph. HNSW starts to pay off at tens of thousands of rows.
 
 ### Filters
 
@@ -40,7 +40,7 @@ The operator class must match the operator: `vector_cosine_ops` serves `<=>`. Wi
 
 ### Full-text search and hybrid
 
-**Full-text search** matches words. Postgres stores a **tsvector** (the words of a text, stemmed: "alarms" becomes "alarm") and matches it with a **tsquery**. A GIN index makes it fast. It's great at exact tokens like `E-27` or `PA_FAN_FAIL`, which embeddings blur. The given `lexical_search` does this, ranked by `ts_rank_cd`.
+**Full-text search** matches words. Postgres stores a **tsvector** (the words of a text, stemmed: "alarms" becomes "alarm") and matches it with a **tsquery**. A GIN index makes it fast. It's great at exact tokens like `PMTE4023` or `REF_LOSS`, which embeddings blur. The given `lexical_search` does this, ranked by `ts_rank_cd`.
 
 **Hybrid search** runs both searches and merges the two ranked lists. We merge with **Reciprocal Rank Fusion (RRF)**: each chunk scores `1 / (60 + rank)` in each list it appears in, and the scores are added. Ranks, not raw scores, because cosine similarity and `ts_rank_cd` are on different scales. A chunk that's first in both lists scores 1/61 + 1/61 ≈ 0.0328.
 
@@ -63,32 +63,32 @@ Never compare a hybrid score with a semantic one.
 
 ## See it
 
-After Lab 2.3 has built the index, open a SQL prompt with `make db-psql` and find the RX-300 manual chunks closest to the fan hot-swap section:
+After Lab 2.3 has built the index, open a SQL prompt with `make db-psql` and find the manual chunks closest to the fan installation section:
 
 ```sql
 SELECT chunk_id, round((1 - (embedding <=> q.v))::numeric, 3) AS score
 FROM knowledge_chunks,
      (SELECT embedding AS v FROM knowledge_chunks
-      WHERE chunk_id = 'rx-300-manual-v2.0#6-procedures-6-1-hot-swapping-a-fan-module#0') AS q
-WHERE model = 'RX-300' AND source = 'manual'
+      WHERE chunk_id = 'slr5500-bsim-aa#11-slr-5000-series-maintenance-and-disassembly-reassembly-11-6-1-6-fan-installation#0') AS q
+WHERE source = 'manual'
 ORDER BY embedding <=> q.v
 LIMIT 4;
 ```
 
 ```text
-                            chunk_id                             | score
------------------------------------------------------------------+-------
- rx-300-manual-v2.0#6-procedures-6-1-hot-swapping-a-fan-module#0 | 1.000
- rx-300-manual-v2.0#1-overview#0                                 | 0.858
- rx-300-manual-v2.0#2-safety-warnings#0                          | 0.846
- rx-300-manual-v2.0#9-migrating-from-the-rx-200#0                | 0.843
+                                              chunk_id                                               | score
+-----------------------------------------------------------------------------------------------------+-------
+ slr5500-bsim-aa#11-slr-5000-series-maintenance-and-disassembly-reassembly-11-6-1-6-fan-installation#0 | 1.000
+ slr5500-bsim-aa#11-slr-5000-series-maintenance-and-disassembly-reassembly-11-5-2-4-fan-disassembly#0  | 0.916
+ slr5500-bsim-aa#11-slr-5000-series-maintenance-and-disassembly-reassembly-11-9-torque-charts#0        | 0.839
+ slr5000-qsg-2015#2-pre-installation-2-3-mechanical-installation#0                                     | 0.836
 ```
 
-The section is closest to itself (1.000). And RRF by hand, in plain Python. These are the real top 3 of each search for `"what does E-27 mean"` (no filters), with shortened ids:
+The section is closest to itself (1.000), and the fan removal steps come next. And RRF by hand, in plain Python. These are the real top 3 of each search for `"what is PMTE4023"` (filtered to manuals), with shortened ids. Full-text finds just one chunk:
 
 ```python
-semantic = ["wo-sr-001279", "rx-300#4.1", "wo-sr-001267"]
-full_text = ["rx-300#5.1", "rx-300#4.2-table-0", "rx-300#4.1"]
+semantic = ["bsim#7.2.8-aux-3", "bsim#7.2.8-aux-2", "bsim#1.9-model-chart"]
+full_text = ["bsim#1.9-model-chart"]
 
 scores: dict[str, float] = {}
 for ranked in (semantic, full_text):
@@ -100,14 +100,12 @@ for chunk_id, score in sorted(scores.items(), key=lambda item: (-item[1], item[0
 ```
 
 ```text
-0.032002  rx-300#4.1
-0.016393  rx-300#5.1
-0.016393  wo-sr-001279
-0.016129  rx-300#4.2-table-0
-0.015873  wo-sr-001267
+0.032266  bsim#1.9-model-chart
+0.016393  bsim#7.2.8-aux-3
+0.016129  bsim#7.2.8-aux-2
 ```
 
-The alarm table, where E-27 is explained, isn't even in the semantic top 20: a table of codes doesn't "mean" much. Full-text ranks it 2nd, because `E-27` is in it. Section 4.1 is in both lists, so it wins. The table comes 4th (0.016129), which is exactly what `"mode": "hybrid"` returns for this query. Ties sort by `chunk_id`, as in `reciprocal_rank_fusion`.
+The model chart, where PMTE4023 is listed, is only 3rd by meaning: to an embedding, a part number "means" little, and two pieces of the Aux pin table look just as close. Full-text ranks it 1st, because `PMTE4023` is in it. It's in both lists, so it wins, which is exactly what `"mode": "hybrid"` returns for this query. Ties sort by `chunk_id`, as in `reciprocal_rank_fusion`.
 
 ## pgvector or Pinecone?
 
@@ -117,7 +115,7 @@ The alarm table, where E-27 is explained, isn't even in the semantic top 20: a t
 | --- | --- | --- |
 | Runs where | your Postgres (on-prem or cloud) | Pinecone's cloud (serverless) |
 | Data next to relational data | yes: joins, transactions, one backup | no: a separate store to keep in sync |
-| Filters | any SQL `WHERE` | metadata filters, e.g. `{"model": {"$eq": "RX-200"}}` |
+| Filters | any SQL `WHERE` | metadata filters, e.g. `{"model": {"$eq": "SLR5500"}}` |
 | Full-text and hybrid | built in (tsvector + RRF in SQL) | not built in (needs sparse vectors) |
 | Scale and tuning | you tune HNSW and Postgres memory | scales to billions with no tuning |
 | Cost and compliance | your servers | pay per use; check data residency first |
@@ -129,8 +127,8 @@ For a few million chunks next to data you already keep in Postgres, pgvector is 
 After Lab 2.3's `make index`, in `make db-psql`:
 
 1. `SELECT '[1,0]'::vector <=> '[0,1]'::vector, '[1,0]'::vector <=> '[-1,0]'::vector, '[1,0]'::vector <=> '[2,0]'::vector;` gives `1`, `2` and `0`. Length doesn't matter, only direction.
-2. `SELECT plainto_tsquery('english', 'What does E-27 mean on the RX-300?');` shows the words full-text search looks for: `'e' & '-27' & 'mean' & 'rx' & '-300'`.
-3. Ask Postgres how it would find the 5 nearest chunks with no filter: `EXPLAIN (COSTS OFF) SELECT chunk_id FROM knowledge_chunks ORDER BY embedding <=> (SELECT embedding FROM knowledge_chunks LIMIT 1) LIMIT 5;` It says `Seq Scan`, because 477 rows are cheap to scan exactly. Now run `SET enable_seqscan = off;` and explain it again: it says `Index Scan using knowledge_chunks_embedding_hnsw`. (With a `WHERE model = …` filter, Postgres prefers the ordinary B-tree filter index instead, which is a fair choice at this size.)
+2. `SELECT plainto_tsquery('english', 'What is PMTE4023 on the SLR 5500?');` shows the words full-text search looks for: `'pmte4023' & 'slr' & '5500'`.
+3. Ask Postgres how it would find the 5 nearest chunks with no filter: `EXPLAIN (COSTS OFF) SELECT chunk_id FROM knowledge_chunks ORDER BY embedding <=> (SELECT embedding FROM knowledge_chunks LIMIT 1) LIMIT 5;` It says `Seq Scan`, because 471 rows are cheap to scan exactly. Now run `SET enable_seqscan = off;` and explain it again: it says `Index Scan using knowledge_chunks_embedding_hnsw`. (With a `WHERE source = …` filter, Postgres prefers the ordinary B-tree filter index instead, which is a fair choice at this size.)
 
 Type `\q` to leave psql.
 
@@ -144,7 +142,7 @@ Type `\q` to leave psql.
 ## Recap
 
 - pgvector adds `vector(768)` and `<=>` (cosine distance) to Postgres. Score = 1 − distance.
-- Exact search reads every row; HNSW is approximate and fast at scale. At 477 rows, Postgres reads them all.
+- Exact search reads every row; HNSW is approximate and fast at scale. At 471 rows, Postgres reads them all.
 - Filters are plain `WHERE` clauses on `model`, `source` and `version`.
 - Hybrid search fuses semantic and full-text ranks with RRF; its scores run from about 0.016 to 0.033.
 - pgvector keeps vectors with your data; Pinecone runs the index for you at very large scale.

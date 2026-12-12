@@ -3,7 +3,7 @@
     DiagnosisRequest
       -> shape_query        question + symptoms + model -> RetrievalQuery      (Lab 3.2)
       -> retriever          hybrid search in pgvector   -> list[Document]      (given)
-      -> screen_documents   quarantine injections, drop superseded versions    (given)
+      -> screen_documents   quarantine chunks that look like prompt injections (given)
       -> format_context     numbered <source> blocks with chunk ids            (Lab 3.2)
       -> DIAGNOSIS_PROMPT | llm.with_structured_output(DiagnosisAnswer)        (Lab 3.2)
 
@@ -56,7 +56,8 @@ def format_context(docs: list[Document]) -> str:
         meta = doc.metadata
         header = (
             f'<source n="{number}" id="{meta["chunk_id"]}" doc="{meta["doc_id"]}" '
-            f'version="{meta.get("version") or "-"}" section="{meta["section"]}" '
+            f'version="{meta.get("version") or "-"}" published="{meta.get("published") or "-"}" '
+            f'section="{meta["section"]}" '
             f'score="{meta["score"]:.2f}">'
         )
         blocks.append(f"{header}\n{doc.page_content.strip()}\n</source>")
@@ -85,12 +86,11 @@ class Evidence:
 
     kept: list[Document]
     quarantined: list[Document] = field(default_factory=list)
-    superseded: list[Document] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
 
 
 def screen_documents(docs: list[Document]) -> Evidence:
-    """Quarantine chunks with hidden instructions; drop sections a newer manual replaced."""
+    """Quarantine chunks with hidden instructions. The rest are kept, in order."""
     evidence = Evidence(kept=[])
     for doc in docs:
         found: list[str] = guardrails.call_guardrail(
@@ -107,25 +107,7 @@ def screen_documents(docs: list[Document]) -> Evidence:
             logger.warning(warning, extra={"fields": {"patterns": found}})
         else:
             evidence.kept.append(doc)
-    drop_superseded(evidence)
     return evidence
-
-
-def drop_superseded(evidence: Evidence) -> None:
-    """If v3.1 of a manual says it supersedes v3.0, the same section from v3.0 goes."""
-    newer = {
-        (doc.metadata["supersedes"], doc.metadata["section"])
-        for doc in evidence.kept
-        if doc.metadata.get("supersedes")
-    }
-    for doc in list(evidence.kept):
-        if (doc.metadata["doc_id"], doc.metadata["section"]) in newer:
-            evidence.kept.remove(doc)
-            evidence.superseded.append(doc)
-            evidence.warnings.append(
-                f"superseded: {doc.metadata['chunk_id']} (v{doc.metadata['version']}) "
-                "was replaced by a newer manual version"
-            )
 
 
 def prompt_inputs(state: dict[str, Any]) -> dict[str, str]:

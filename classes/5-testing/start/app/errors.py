@@ -209,13 +209,13 @@ class LlmUnavailableError(UpstreamUnavailableError):
 
 
 class MultimodalUnavailableError(UpstreamUnavailableError):
-    """Class 4: the vision, speech-to-text or text-to-speech model failed or has no key."""
+    """Day 4: the vision, speech-to-text or text-to-speech model failed or has no key."""
 
     title = "The vision or speech model is not available right now"
 
 
 class BadAudioError(ValidationFailedError):
-    """Class 4: audio that is not 16 kHz, mono, 16-bit PCM (or not a WAV file at all)."""
+    """Day 4: audio that is not 16 kHz, mono, 16-bit PCM (or not a WAV file at all)."""
 
     title = "The audio is not 16 kHz mono PCM16"
 

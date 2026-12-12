@@ -25,37 +25,37 @@ pytestmark = pytest.mark.lab2_2
 MANUAL = """\
 Intro text before any heading.
 
-# 5. Troubleshooting
+# 11. Maintenance
 
-Use the tables in order.
+Follow the steps in order.
 
-## 5.1 PA fan alarm
+## 11.5.2.4 Fan disassembly
 
-Fan stopped: reseat J7.
+Press the tab below the fan module.
 
-## 5.2 Low power
+## 11.6.1.6 Fan installation
 
-Check the jumper.
+Push until both tabs snap.
 
-# 6. Procedures
+# 12. Installation
 
-## 6.1 Replace the fan
+## 12.1.4.3 Ground connection
 
-1. Standby.
-2. Swap the fan.
+1. Use 8 AWG wire.
+2. Connect it to the site ground.
 """
 
 
-def doc(text: str = MANUAL, doc_id: str = "rx-200-manual-v3.1") -> SourceDocument:
+def doc(text: str = MANUAL, doc_id: str = "slr5500-bsim-aa") -> SourceDocument:
     """A small manual document."""
     return SourceDocument(
         doc_id=doc_id,
         source="manual",
-        model="RX-200",
-        version="3.1",
-        title="RX-200 Manual",
+        model="SLR5500",
+        version="MN001437A01-AA",
+        title="SLR 5500 Manual",
         text=text,
-        metadata={"title": "RX-200 Manual"},
+        metadata={"title": "SLR 5500 Manual"},
     )
 
 
@@ -64,32 +64,34 @@ def test_split_sections_keeps_the_heading_path() -> None:
     paths = [section.path for section in sections]
     assert paths == [
         (),
-        ("5. Troubleshooting",),
-        ("5. Troubleshooting", "5.1 PA fan alarm"),
-        ("5. Troubleshooting", "5.2 Low power"),
-        ("6. Procedures", "6.1 Replace the fan"),
-    ], "A ## heading sits under the last # heading; empty sections (6. Procedures) are skipped"
-    assert sections[2].body == "Fan stopped: reseat J7.", "Bodies are stripped, without the heading"
+        ("11. Maintenance",),
+        ("11. Maintenance", "11.5.2.4 Fan disassembly"),
+        ("11. Maintenance", "11.6.1.6 Fan installation"),
+        ("12. Installation", "12.1.4.3 Ground connection"),
+    ], "A ## heading sits under the last # heading; empty sections (12. Installation) are skipped"
+    assert sections[2].body == "Press the tab below the fan module.", (
+        "Bodies are stripped, without the heading"
+    )
 
 
 def test_chunk_markdown_names_sections_and_copies_ids() -> None:
     chunks = chunk_markdown(doc())
     assert [c.section for c in chunks] == [
-        "RX-200 Manual",
-        "5. Troubleshooting",
-        "5. Troubleshooting > 5.1 PA fan alarm",
-        "5. Troubleshooting > 5.2 Low power",
-        "6. Procedures > 6.1 Replace the fan",
+        "SLR 5500 Manual",
+        "11. Maintenance",
+        "11. Maintenance > 11.5.2.4 Fan disassembly",
+        "11. Maintenance > 11.6.1.6 Fan installation",
+        "12. Installation > 12.1.4.3 Ground connection",
     ], "Join the path with ' > '; text before the first heading uses the document title"
     first = chunks[2]
-    assert first.chunk_id == "rx-200-manual-v3.1#5-troubleshooting-5-1-pa-fan-alarm#0"
+    assert first.chunk_id == "slr5500-bsim-aa#11-maintenance-11-5-2-4-fan-disassembly#0"
     assert (first.doc_id, first.source, first.model, first.version) == (
-        "rx-200-manual-v3.1",
+        "slr5500-bsim-aa",
         "manual",
-        "RX-200",
-        "3.1",
+        "SLR5500",
+        "MN001437A01-AA",
     )
-    assert first.metadata == {"title": "RX-200 Manual"}
+    assert first.metadata == {"title": "SLR 5500 Manual"}
 
 
 def test_long_sections_are_split_by_size_with_overlap() -> None:
@@ -106,12 +108,12 @@ def test_long_sections_are_split_by_size_with_overlap() -> None:
 
 
 def test_a_long_table_keeps_its_header_in_every_piece() -> None:
-    header = "| Code | Alarm | Action |\n|---|---|---|\n"
-    rows = "".join(f"| E-{i:02d} | ALARM_{i} | {'check the thing ' * 4}|\n" for i in range(30))
-    chunks = chunk_markdown(doc(f"# Alarms\n\n{header}{rows}"), max_chars=800, overlap=100)
+    header = "| Pin | Assignment | Signal |\n|---|---|---|\n"
+    rows = "".join(f"| {i} | GPIO {i} | {'open collector output ' * 3}|\n" for i in range(30))
+    chunks = chunk_markdown(doc(f"# Aux pinout\n\n{header}{rows}"), max_chars=800, overlap=100)
     assert len(chunks) > 1, "The table is longer than max_chars, so it must be split"
     for chunk in chunks:
-        assert chunk.text.startswith("| Code | Alarm | Action |"), (
+        assert chunk.text.startswith("| Pin | Assignment | Signal |"), (
             "Tables get no overlap, header first"
         )
 
@@ -122,12 +124,12 @@ def test_content_hash_is_stable_and_changes_with_content() -> None:
     assert len(digest) == 64 and int(digest, 16) >= 0, "Use hashlib.sha256(...).hexdigest()"
     assert content_hash(first) == digest, "Same chunk, same hash"
     assert content_hash(first) != content_hash(second)
-    edited = first.model_copy(update={"text": first.text + " Torque 0.6 N·m."})
+    edited = first.model_copy(update={"text": first.text + " Torque 2.3 N-m."})
     assert content_hash(edited) != digest, "Changing the text must change the hash"
 
 
 def test_local_embedder_returns_unit_vectors_of_768() -> None:
-    vector = LocalEmbedder().embed("PA fan alarm on the RX-200")
+    vector = LocalEmbedder().embed("Fan alarm on the SLR 5500")
     assert isinstance(vector, np.ndarray) and vector.shape == (768,), "Return a numpy array of 768"
     assert vector.dtype == np.float32
     assert np.linalg.norm(vector) == pytest.approx(1.0, abs=1e-5), "L2-normalize with normalize()"
@@ -152,7 +154,7 @@ def test_local_embedder_puts_shared_words_closer() -> None:
     embedder = LocalEmbedder()
     query = embedder.embed("PA fan alarm")
     related = embedder.embed("The PA fan alarm is raised when a fan stops")
-    unrelated = embedder.embed("GPS holdover lasts eight hours")
+    unrelated = embedder.embed("Reference LED off after a storm")
     assert float(query @ related) > float(query @ unrelated) + 0.2, "Shared words -> higher cosine"
 
 
@@ -160,11 +162,11 @@ def test_plan_reindex_finds_inserts_updates_deletes() -> None:
     chunks = chunk_markdown(doc())
     existing = {c.chunk_id: content_hash(c) for c in chunks[:3]}
     existing[chunks[1].chunk_id] = "old-hash"
-    existing["rx-200-manual-v3.1#gone#0"] = "whatever"
+    existing["slr5500-bsim-aa#gone#0"] = "whatever"
     plan = plan_reindex(existing, chunks)
     assert [c.chunk_id for c in plan.insert] == [c.chunk_id for c in chunks[3:]]
     assert [c.chunk_id for c in plan.update] == [chunks[1].chunk_id]
-    assert plan.delete == ["rx-200-manual-v3.1#gone#0"]
+    assert plan.delete == ["slr5500-bsim-aa#gone#0"]
     assert plan.unchanged == 2
     again = plan_reindex({c.chunk_id: content_hash(c) for c in chunks}, chunks)
     assert (again.insert, again.update, again.delete, again.unchanged) == ([], [], [], len(chunks))

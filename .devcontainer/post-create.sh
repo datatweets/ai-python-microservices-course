@@ -14,7 +14,7 @@ uv --version
 for project in classes/*/start; do
   if [ -f "$project/pyproject.toml" ]; then
     echo "Installing packages in $project ..."
-    (cd "$project" && uv sync)
+    (cd "$project" && uv sync --locked)
   fi
 done
 

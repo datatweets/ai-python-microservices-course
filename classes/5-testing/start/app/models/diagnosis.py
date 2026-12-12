@@ -19,7 +19,16 @@ from app.models.knowledge import KnowledgeSource
 
 Provider = Literal["fake", "recorded", "gemini"]
 DiagnosisStatus = Literal["answered", "insufficient_evidence"]
-AlarmCode = Literal["PA_FAN_FAIL", "TX_POWER_LOW", "VSWR_HIGH", "TEMP_HIGH", "SYNC_LOSS", "UNKNOWN"]
+AlarmCode = Literal[
+    "FAN_FAIL",
+    "PA_TEMP_HIGH",
+    "VSWR_HIGH",
+    "TX_POWER_LOW",
+    "RX_NO_SIGNAL",
+    "REF_LOSS",
+    "AC_FAIL",
+    "UNKNOWN",
+]
 
 MAX_STEPS = 6
 
@@ -60,7 +69,7 @@ class TriageHint(CamelModel):
     """Lab 3.1: a first guess at the alarm and the part involved, from symptoms only."""
 
     likely_alarm: Annotated[AlarmCode, Field(description="The alarm code that best fits.")]
-    component: Annotated[str, Field(description="The part to look at first, e.g. 'PA fan'.")]
+    component: Annotated[str, Field(description="The part to look at first, e.g. 'fan module'.")]
     reason: Annotated[str, Field(max_length=200, description="One short sentence: why.")]
 
 
@@ -94,7 +103,7 @@ class Usage(CamelModel):
     input_tokens: int = 0
     output_tokens: int = 0
     est_cost_usd: float = 0.0
-    # Class 4: true when the answer came from the Redis cache (then no tokens were spent).
+    # Day 4: true when the answer came from the Redis cache (then no tokens were spent).
     cached: bool = False
 
 

@@ -1,0 +1,13 @@
+# Keep Unix line endings (LF) in every text file, on every operating system.
+# The scripts and Makefiles run in Linux (the Dev Container or WSL 2), where Windows line
+# endings (CRLF) break them with errors like "$'\r': command not found".
+* text=auto eol=lf
+
+# Binary files: never touch them.
+*.png binary
+*.jpg binary
+*.pdf binary
+*.wav binary
+*.pcm binary
+*.npy binary
+*.sqlite binary

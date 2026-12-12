@@ -37,8 +37,8 @@ __all__ = [
 VALID_INSPECTION: dict[str, Any] = {
     "siteId": "SITE-0042",
     "technicianId": "TECH-0007",
-    "equipment": {"model": "RX-200", "serialNumber": "NW-7Q2K9P4M", "firmwareVersion": "4.2.1"},
-    "symptoms": ["PA fan alarm", "Tx power low"],
+    "equipment": {"model": "SLR5500", "serialNumber": "524TQK0042", "firmwareVersion": "R02.07.00"},
+    "symptoms": ["Fan alarm", "Tx power low"],
     "severity": "high",
     "observedAt": "2026-11-20T08:15:00Z",
     "notes": "Alarm started after storm.",
@@ -80,10 +80,10 @@ def make_png(width: int = 40, height: int = 30) -> bytes:
     return buffer.getvalue()
 
 
-# ---- Class 2 ----
+# ---- Day 2 ----
 
 LEGACY_SCHEMA = Path(__file__).with_name("legacy_schema.sql")
-TOPICS = ("fan", "power", "vswr", "temperature", "sync")
+TOPICS = ("fan", "power", "vswr", "temperature", "reference")
 
 
 class TopicEmbedder:
@@ -123,47 +123,47 @@ class FakeQueryEmbedder:
 
 
 def sample_chunks() -> list[Chunk]:
-    """Five small chunks on five different topics (two models, two sources)."""
+    """Five small chunks on five different topics (two documents' versions, two sources)."""
     rows: list[tuple[str, Source, str, str | None, str, str]] = [
         (
-            "rx-200-manual-v3.1",
+            "slr5500-bsim-aa",
             "manual",
-            "RX-200",
-            "3.1",
-            "5.1 PA fan alarm",
-            "Fan stopped: reseat the fan connector J7.",
+            "SLR5500",
+            "MN001437A01-AA",
+            "11.6.1.6 Fan installation",
+            "Fan alarm: refit the fan module until both tabs snap.",
         ),
         (
-            "rx-200-manual-v3.1",
+            "slr5500-bsim-aa",
             "manual",
-            "RX-200",
-            "3.1",
-            "5.2 Low power",
-            "Low power after a storm: check the jumper.",
+            "SLR5500",
+            "MN001437A01-AA",
+            "1.7 Basic troubleshooting",
+            "Low power after a storm: check the Tx coax.",
         ),
         (
-            "rx-300-manual-v2.0",
+            "slr5500-bsim-aa",
             "manual",
-            "RX-300",
-            "2.0",
-            "5.3 VSWR",
-            "VSWR warning E-35 at 2.0:1: check the connector.",
+            "SLR5500",
+            "MN001437A01-AA",
+            "1.9 Model chart",
+            "VSWR rollback that stays after the coax is fixed: order PA kit PMTE4023.",
         ),
         (
-            "px-50-manual-v1.4",
+            "slr5500-datasheet-2023",
             "manual",
-            "PX-50",
-            "1.4",
-            "6.2 Temperature",
-            "Temperature too high: clean the heatsink fins.",
+            "SLR5500",
+            "06-23",
+            "2. General specifications",
+            "Temperature range -30 to +60 C: above it the PA rolls back.",
         ),
         (
             "wo-sr-001037",
             "work_order",
-            "RX-300",
+            "SLR5500",
             None,
             "Work order SR-001037",
-            "Sync lost: replaced the GNSS surge arrestor.",
+            "Reference lost: replaced the GPS surge arrestor.",
         ),
     ]
     return [
@@ -203,8 +203,8 @@ def make_legacy_db(work_orders: int = 7) -> sqlite3.Connection:
         "'2020-01-01')"
     )
     conn.execute(
-        "INSERT INTO equipment VALUES (1, 'NW-7Q2K9P4M', 'RX-200', '4.2.1', 'SITE-0042', 'R1-U10', "
-        "'2021-05-01', 'AT-1', 'PO-1', 'W3')"
+        "INSERT INTO equipment VALUES (1, '524TQK0042', 'SLR5500', 'MDR10QCGANQ1AN', 'UHF', "
+        "'R02.07.00', 'SITE-0042', 'R1-U10', '2021-05-01', 'AT-1', 'PO-1', 'W3')"
     )
     conn.execute(
         "INSERT INTO technicians VALUES ('TECH-0007', 'Dana Whitfield', '(212) 555-0142', "
@@ -218,8 +218,8 @@ def make_legacy_db(work_orders: int = 7) -> sqlite3.Connection:
             "technician_id, opened_at, closed_at, status, priority, symptom_code, symptom_text, "
             "root_cause, resolution_code, resolution_text, customer_contact, dispatch_notes, "
             "billing_code) VALUES "
-            "(?, ?, 1, 'SITE-0042', 'TECH-0007', ?, ?, 'closed', 'P3', 'PA_FAN_FAIL', "
-            "'Fan 2 not spinning', 'Worn bearings', 'REPLACED_PART', 'Replaced PA fan assembly', "
+            "(?, ?, 1, 'SITE-0042', 'TECH-0007', ?, ?, 'closed', 'P3', 'FAN_FAIL', "
+            "'Fan 2 not spinning', 'Worn bearings', 'REPLACED_PART', 'Replaced fan module 2', "
             "'Ada Landlord, (212) 555-0100', 'Site at 1450 Quarry Road', 'BC-100')",
             (
                 wo_id,
@@ -236,19 +236,20 @@ def make_legacy_db(work_orders: int = 7) -> sqlite3.Connection:
         )
         conn.execute(
             "INSERT INTO work_order_notes (work_order_id, author_technician_id, created_at, body) "
-            "VALUES (?, 'TECH-0007', ?, 'Fan tach readings 3100 rpm and 3200 rpm after the fix.')",
+            "VALUES (?, 'TECH-0007', ?, "
+            "'RDAC alarm log clear after the fix; Status LED solid green.')",
             (wo_id, f"2026-03-{10 + n:02d}T09:20:00Z"),
         )
         conn.execute(
             "INSERT INTO parts_used (work_order_id, part_number, description, quantity, unit_cost) "
-            "VALUES (?, 'NW-FAN-200', 'PA fan assembly (2 fans + harness)', 1, 86.0)",
+            "VALUES (?, 'NW-FAN-5K', 'SLR 5000 front fan module (stock)', 1, 48.0)",
             (wo_id,),
         )
     conn.commit()
     return conn
 
 
-# ---- Class 3 ----
+# ---- Day 3 ----
 
 
 def shipped_index_rows(data_dir: Path) -> list[IndexRow]:
@@ -273,10 +274,10 @@ def make_doc(
     text: str,
     *,
     score: float = 0.75,
-    section: str = "5. Troubleshooting > 5.1 PA fan alarm (PA_FAN_FAIL)",
-    version: str | None = "3.1",
+    section: str = "11. SLR 5000 Series Maintenance > 11.6.1.6 Fan installation",
+    version: str | None = "MN001437A01-AA",
+    published: str | None = "2015-03-01",
     doc_id: str | None = None,
-    supersedes: str | None = None,
     mode: str = "precomputed",
 ) -> Any:
     """A retrieved chunk as a LangChain Document, with the metadata our retriever sets."""
@@ -289,34 +290,34 @@ def make_doc(
             "chunk_id": chunk_id,
             "doc_id": doc_id or chunk_id.split("#")[0],
             "source": "manual",
-            "model": "RX-200",
+            "model": "SLR5500",
             "version": version,
             "section": section,
             "score": score,
             "rrf_score": 0.03,
             "embedding_mode": mode,
-            "supersedes": supersedes,
+            "published": published,
         },
     )
 
 
 FAN_TEXT = (
-    "Fan stopped or below 2400 rpm. The usual cause is a loose fan connector J7 or J8.\n\n"
-    "1. Put the transmitter in standby.\n2. Reseat J7 and J8.\n"
+    "Fan alarm after service. The usual cause is a fan cable left off its jumper cable.\n\n"
+    "1. Push the fan module in until both tabs snap.\n2. Connect the fan cable to its jumper.\n"
     "3. Check that the alarm clears within 30 s."
 )
-POWER_TEXT = "Low transmit power after a storm: check the surge arrestor and the RF jumper."
+POWER_TEXT = "Low transmit power after a storm: check the surge arrestor and the Tx coax."
 
 
 def fan_docs() -> list[Any]:
-    """Two retrieved chunks: the RX-200 fan alarm section and the low-power section."""
+    """Two retrieved chunks: the fan installation section and a low-power section."""
     return [
-        make_doc("rx-200-manual-v3.1#5-1-pa-fan#0", FAN_TEXT, score=0.71),
+        make_doc("slr5500-bsim-aa#11-6-1-6-fan#0", FAN_TEXT, score=0.71),
         make_doc(
-            "rx-200-manual-v3.1#5-2-low-power#0",
+            "slr5500-bsim-aa#1-7-troubleshooting#0",
             POWER_TEXT,
             score=0.66,
-            section="5. Troubleshooting > 5.2 Low transmit power (TX_POWER_LOW)",
+            section="1. SLR 5000 Series Repeater > 1.7 Basic repeater level troubleshooting",
         ),
     ]
 
@@ -347,13 +348,14 @@ def sources_block(docs: Sequence[Any]) -> str:
         m = doc.metadata
         blocks.append(
             f'<source n="{number}" id="{m["chunk_id"]}" doc="{m["doc_id"]}" '
-            f'version="{m.get("version") or "-"}" section="{m["section"]}" '
+            f'version="{m.get("version") or "-"}" published="{m.get("published") or "-"}" '
+            f'section="{m["section"]}" '
             f'score="{m["score"]:.2f}">\n{doc.page_content.strip()}\n</source>'
         )
     return "\n\n".join(blocks)
 
 
-# ---- Class 4 ----
+# ---- Day 4 ----
 
 
 class ScriptedVisionModel:
@@ -431,7 +433,10 @@ def pcm_tone(seconds: float, rate: int = 16_000) -> bytes:
 
 
 def diagnosis_response(
-    *, status: str = "answered", summary: str = "Reseat the fan connector J7.", tokens: int = 1500
+    *,
+    status: str = "answered",
+    summary: str = "Refit the fan module until both tabs snap.",
+    tokens: int = 1500,
 ) -> Any:
     """A DiagnosisResponse as /diagnose would return it."""
     from app.models.diagnosis import DiagnosisResponse
@@ -441,7 +446,7 @@ def diagnosis_response(
             "answerId": "a-1",
             "status": status,
             "summary": summary,
-            "steps": [{"order": 1, "action": "Reseat J7.", "citations": ["rx-200#1"]}]
+            "steps": [{"order": 1, "action": "Refit the fan module.", "citations": ["slr5500#1"]}]
             if status == "answered"
             else [],
             "citations": [],

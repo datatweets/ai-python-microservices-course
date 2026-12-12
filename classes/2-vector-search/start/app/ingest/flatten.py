@@ -93,13 +93,13 @@ def flatten_work_order(
     The text must look exactly like this (the shipped embeddings were made from it):
 
         # Work order SR-001042
-        Equipment: RX-300 serial NW-ABCD2345, firmware 5.1.3
+        Equipment: SLR5500 serial 254ZNA3397, firmware R02.07.00
         Site: SITE-0042
         Opened: 2025-03-14, closed: 2025-03-15, status: closed
-        Symptom: SYNC_LOSS: E-41 SYNC_LOSS after thunderstorm
-        Root cause: GNSS surge arrestor failed after lightning        (only if not empty)
-        Resolution: Replaced GNSS surge arrestor ...                    (only if not empty)
-        Parts used: NW-SA-GPS GNSS surge arrestor x1; ...               (only if any)
+        Symptom: REF_LOSS: Lost the external 10 MHz reference after lightning
+        Root cause: GPS surge arrestor failed after lightning          (only if not empty)
+        Resolution: Replaced GPS surge arrestor ...                      (only if not empty)
+        Parts used: NW-SA-GPS GPS surge arrestor (site reference) x1; ...  (only if any)
 
         Notes:                                                         (only if any)
         - 2025-03-14: Arrived on site. ...

@@ -4,16 +4,16 @@
 
 ## What you'll build
 
-The middle of the ingest pipeline. Manuals, work orders and device logs are split at their headings, then by size, into 477 chunks. Each chunk has a stable id, its heading path and a content hash. You also write the free, offline `LocalEmbedder`, and the plan that tells `make index` what to insert, update or delete.
+The middle of the ingest pipeline. Manuals, work orders and device logs are split at their headings, then by size, into 471 chunks. Each chunk has a stable id, its heading path and a content hash. You also write the free, offline `LocalEmbedder`, and the plan that tells `make index` what to insert, update or delete.
 
 At the end, a dry run against the database shows the plan for an empty index:
 
 ```text
 Data: /workspaces/ai-python-microservices-course/data
-Loaded 4 manuals, 300 work orders, 100 device-log weeks
-Redacted: 46 ADDRESS, 165 EMAIL, 157 IP, 546 NAME, 153 PHONE, 27 SECRET
-Chunked into 477 chunks (max_chars=1200, overlap=150)
-Plan: 477 to insert, 0 to update, 0 to delete, 0 unchanged
+Loaded 3 manuals, 300 work orders, 100 device-log weeks
+Redacted: 48 ADDRESS, 150 EMAIL, 142 IP, 517 NAME, 139 PHONE, 22 SECRET
+Chunked into 471 chunks (max_chars=1200, overlap=150)
+Plan: 471 to insert, 0 to update, 0 to delete, 0 unchanged
 Dry run: nothing written.
 ```
 
@@ -139,7 +139,7 @@ uv run pytest -m lab2_2 -k shipped_embeddings
 1 passed, 98 deselected
 ```
 
-If it passes, all 477 of your chunks are byte for byte the shipped ones, so `make index` can reuse every shipped Gemini vector.
+If it passes, all 471 of your chunks are byte for byte the shipped ones, so `make index` can reuse every shipped Gemini vector.
 
 If it fails, the message names the first chunk that differs, and pytest shows the first line that differs, yours on the left:
 
@@ -162,10 +162,10 @@ uv run python -m app.ingest.build --dry-run
 
 ```text
 Data: /workspaces/ai-python-microservices-course/data
-Loaded 4 manuals, 300 work orders, 100 device-log weeks
-Redacted: 46 ADDRESS, 165 EMAIL, 157 IP, 546 NAME, 153 PHONE, 27 SECRET
-Chunked into 477 chunks (max_chars=1200, overlap=150)
-Plan: 477 to insert, 0 to update, 0 to delete, 0 unchanged
+Loaded 3 manuals, 300 work orders, 100 device-log weeks
+Redacted: 48 ADDRESS, 150 EMAIL, 142 IP, 517 NAME, 139 PHONE, 22 SECRET
+Chunked into 471 chunks (max_chars=1200, overlap=150)
+Plan: 471 to insert, 0 to update, 0 to delete, 0 unchanged
 Dry run: nothing written.
 ```
 
@@ -187,7 +187,7 @@ Then compare the two embedders on words and meaning: see Lesson 2.4, "Try it", s
 
 ## Stretch goals (if you finish early)
 
-- Chunk the RX-300 manual with `max_chars=600` in a scratch file. How many pieces does section 4.2 get now, and does each still start with the header?
+- Chunk the SLR 5500 service manual (`slr5500-bsim-aa.md`) with `max_chars=600` in a scratch file. How many pieces does section 7.2.8 (the Aux pinout) get now, and does each still start with the header?
 - Change `overlap` to 0 and count how many chunks get shorter. Then put it back: the shipped vectors use 150.
 - Read `existing_hashes` in `app/ingest/build.py`. Why does a row made by another embedding model count as changed?
 
@@ -195,7 +195,7 @@ Then compare the two embedders on words and meaning: see Lesson 2.4, "Try it", s
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| `AssertionError: A ## heading sits under the last # heading; ...` with `('5. Troubleshooting', '5.1 PA fan alarm', '5.2 Low power')` | The path keeps growing: you append without cutting back to the level | `path = path[: level - 1] + [match[2]]` |
+| `AssertionError: A ## heading sits under the last # heading; ...` with `('11. Maintenance', '11.5.2.4 Fan disassembly', '11.6.1.6 Fan installation')` | The path keeps growing: you append without cutting back to the level | `path = path[: level - 1] + [match[2]]` |
 | The same message, with `('6. Procedures',) != ('6. Procedures', '6.1 Replace the fan')` | An empty section was kept | Save a section only if its body `.strip()` isn't empty |
 | `AssertionError: Each later chunk starts with overlap_tail(previous piece, overlap) + a blank line` | No overlap, or overlap taken from the previous chunk's text | `overlap_tail(pieces[part - 1], overlap)` + `"\n\n"` + piece |
 | `AssertionError: Join the path with ' > '; ...` | Another separator, or no title for text before the first heading | `" > ".join(section.path) or doc.title` |
@@ -204,7 +204,7 @@ Then compare the two embedders on words and meaning: see Lesson 2.4, "Try it", s
 | `AssertionError: Use hashlib (blake2b), not hash(): hash() changes every run` | Something random in the vector, such as `np.random` | `hashlib.blake2b(token.encode("utf-8"), digest_size=8)` |
 | All Lab 2.2 tests pass with `hash()`, but local search in the API looks random | `hash()` is the same inside one test run, but differs between `make index` and `make run` | Use `hashlib.blake2b`, then `make index EMBEDDER=local` and `make index` again |
 | `AssertionError: L2-normalize with normalize()` | You returned the raw counts | `return normalize(vector)` |
-| `... your text differs from the shipped chunk ...` on a `px-50-...`, `rx-...` chunk | Your chunk text differs, e.g. the overlap is joined with a space | Compare with Steps 1–2; the `At index ... diff:` line shows the first line that differs |
+| `... your text differs from the shipped chunk ...` on a `slr5500-...` or `slr5000-...` chunk | Your chunk text differs, e.g. the overlap is joined with a space | Compare with Steps 1–2; the `At index ... diff:` line shows the first line that differs |
 | `... section and lines match, but the content hash doesn't ...` | The hash input differs, e.g. no `"\n"` between section and text | The hash is of `f"{chunk.section}\n{chunk.text}"` (Step 3) |
 | `... your text differs from the shipped chunk ...` on a `wo-sr-...` chunk | Flatten or redact output differs from the reference | Run Lab 2.1's `-k shipped_chunks` test; compare with the Lab 2.1 answers (often `closed:`, `Root cause:` or a regex) |
 | You can't tell what the shipped chunk should be | The diff shows only the first line that differs | `grep '<chunk id>' ../../../data/embeddings/chunks.jsonl` shows the whole shipped chunk; `uv run pytest -vv ...` shows the full diff |

@@ -13,9 +13,9 @@ A technician sends a list of symptoms. You clean it, group inspections by severi
 
 | Python | Literal | Closest C# | Notes |
 | --- | --- | --- | --- |
-| `list` | `["PA fan alarm", "Tx power low"]` | `List<T>` | Ordered, mutable, allows duplicates |
+| `list` | `["Fan alarm", "Tx power low"]` | `List<T>` | Ordered, mutable, allows duplicates |
 | `dict` | `{"low": 1, "high": 3}` | `Dictionary<K,V>` | Keeps insertion order (C# doesn't promise that) |
-| `set` | `{"RX-200", "PX-50"}` | `HashSet<T>` | Unique items, fast `in`, no order |
+| `set` | `{"FAN_FAIL", "REF_LOSS"}` | `HashSet<T>` | Unique items, fast `in`, no order |
 | `tuple` | `(4, 2, 1)` | `ValueTuple` / `(int, int, int)` | Fixed size, **immutable** |
 
 One collection can hold mixed types, but don't do that in course code. Type hints say what's inside: `list[str]`, `dict[str, int]`, `set[str]`, `tuple[int, int, int]`.
@@ -26,20 +26,20 @@ One collection can hold mixed types, but don't do that in course code. Type hint
 ## See it
 
 ```python
-symptoms = ["PA fan alarm", "Tx power low"]                     # list  ~ List<string>
+symptoms = ["Fan alarm", "Tx power low"]                        # list  ~ List<string>
 rank = {"low": 1, "medium": 2, "high": 3, "critical": 4}      # dict  ~ Dictionary<string,int>
-models = {"RX-200", "RX-300", "PX-50"}                          # set   ~ HashSet<string>
+alarms = {"FAN_FAIL", "REF_LOSS", "VSWR_HIGH"}                 # set   ~ HashSet<string>
 version = (4, 2, 1)                                             # tuple ~ (int, int, int)
 
 symptoms.append("VSWR high")
 print(len(symptoms), symptoms[0], symptoms[-1])
 print(rank["high"], rank.get("unknown", 0))
-print("RX-200" in models, "RX-500" in models)
+print("FAN_FAIL" in alarms, "UNKNOWN" in alarms)
 print(version[0], version > (4, 1, 9))
 ```
 
 ```text
-3 PA fan alarm VSWR high
+3 Fan alarm VSWR high
 3 0
 True False
 4 True
@@ -150,7 +150,7 @@ critical
 
 ```python
 major, minor, patch = (4, 2, 1)
-first, *rest = ["PA fan alarm", "Tx power low", "VSWR high"]
+first, *rest = ["Fan alarm", "Tx power low", "VSWR high"]
 print(first, "|", rest)
 
 for name, value in rank.items():         # .items() gives (key, value) pairs
@@ -159,12 +159,12 @@ for name, value in rank.items():         # .items() gives (key, value) pairs
 defaults = {"timeout": 2.0, "attempts": 3}
 print({**defaults, "attempts": 5})       # merge dicts; later keys win
 
-a, b = "RX-200", "PX-50"
+a, b = "SITE-0042", "SITE-0017"
 a, b = b, a                              # swap without a temp variable
 ```
 
 ```text
-PA fan alarm | ['Tx power low', 'VSWR high']
+Fan alarm | ['Tx power low', 'VSWR high']
 low 1
 medium 2
 high 3
@@ -183,7 +183,7 @@ Use the `inspections` list from above.
 ## Watch out
 
 - **Assignment doesn't copy.** After `b = a`, both names point at the same list. Use `a.copy()`, `list(a)` or `a[:]` for a copy.
-- **`("RX-200")` is a string, not a tuple.** A one-item tuple needs a comma: `("RX-200",)`.
+- **`("SLR5500")` is a string, not a tuple.** A one-item tuple needs a comma: `("SLR5500",)`.
 - **`items.sort()` returns `None`.** Writing `result = items.sort()` gives you `None`. Use `sorted(items)` when you want the new list.
 - **Don't add or remove items while looping over the same list.** Build a new list with a comprehension instead.
 

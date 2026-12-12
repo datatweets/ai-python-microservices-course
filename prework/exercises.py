@@ -60,7 +60,7 @@ class Inspection:
         """Exercise 10 (lesson 04): return a one-line summary.
 
         Format: "<site_id> <model> [<severity>] <n> symptoms"
-            "SITE-0042 RX-200 [high] 2 symptoms"
+            "SITE-0042 SLR5500 [high] 2 symptoms"
         Use "1 symptom" (singular) when there is exactly one.
         """
         raise NotImplementedError("Exercise 10: write Inspection.summary")
@@ -85,7 +85,7 @@ def mask_serial(serial: str) -> str:
     """Exercise 2: hide the middle of a serial number for log messages.
 
     Keep the first 3 and last 3 characters. Replace each one in between with "*".
-    "NW-7Q2K9P4M" -> "NW-*****P4M"
+    "524TQK0042" -> "524****042"
     Serials shorter than 7 characters come back unchanged.
     Hint: slicing (serial[:3], serial[-3:]) and "*" * n.
     """
@@ -129,7 +129,7 @@ def clean_symptoms(raw: list[str]) -> list[str]:
     - strip spaces at both ends and turn runs of inner spaces into one space
     - drop entries that end up empty
     - drop duplicates, ignoring case; keep the first spelling and the order
-    ["  PA fan alarm", "pa fan   alarm", "", "Tx power low "] -> ["PA fan alarm", "Tx power low"]
+    ["  Fan alarm", "fan   alarm", "", "Tx power low "] -> ["Fan alarm", "Tx power low"]
     Hint: " ".join(text.split()) normalizes spaces. A set remembers what you've seen.
     """
     raise NotImplementedError("Exercise 5: write clean_symptoms")
@@ -224,10 +224,10 @@ def _sample(ns: ModuleType) -> list[Any]:
     """Build four inspections using the module's own Inspection and Severity."""
     sev, make = ns.Severity, ns.Inspection
     return [
-        make("insp-1", "SITE-0042", "RX-200", sev.HIGH, ["PA fan alarm", "Tx power low"]),
-        make("insp-2", "SITE-0017", "PX-50", sev.LOW, ["Door sensor open"]),
-        make("insp-3", "SITE-0042", "RX-300", sev.MEDIUM, ["VSWR high"]),
-        make("insp-4", "SITE-0005", "RX-200", sev.CRITICAL, ["Smoke near PSU"]),
+        make("insp-1", "SITE-0042", "SLR5500", sev.HIGH, ["Fan alarm", "Tx power low"]),
+        make("insp-2", "SITE-0017", "SLR5500", sev.LOW, ["Door sensor open"]),
+        make("insp-3", "SITE-0042", "SLR5500", sev.MEDIUM, ["VSWR high"]),
+        make("insp-4", "SITE-0005", "SLR5500", sev.CRITICAL, ["Smoke near PSU"]),
     ]
 
 
@@ -248,10 +248,10 @@ def check_1(ns: ModuleType) -> None:
 
 def check_2(ns: ModuleType) -> None:
     cases = {
-        "NW-7Q2K9P4M": "NW-*****P4M",
-        "NW-ABCDEFGH": "NW-*****FGH",
+        "524TQK0042": "524****042",
+        "811ABC1234": "811****234",
         "AB-1234": "AB-*234",
-        "NW-1": "NW-1",
+        "524T": "524T",
         "": "",
     }
     for serial, expected in cases.items():
@@ -278,8 +278,8 @@ def check_4(ns: ModuleType) -> None:
 
 
 def check_5(ns: ModuleType) -> None:
-    raw = ["  PA fan alarm", "pa fan   alarm", "", "Tx power low ", "   ", "TX POWER LOW"]
-    _expect(ns.clean_symptoms(raw), ["PA fan alarm", "Tx power low"], "clean_symptoms(...)")
+    raw = ["  Fan alarm", "fan   alarm", "", "Tx power low ", "   ", "TX POWER LOW"]
+    _expect(ns.clean_symptoms(raw), ["Fan alarm", "Tx power low"], "clean_symptoms(...)")
     _expect(ns.clean_symptoms([]), [], "clean_symptoms([])")
     original = ["  VSWR high "]
     ns.clean_symptoms(original)
@@ -336,8 +336,8 @@ def check_9(ns: ModuleType) -> None:
 
 def check_10(ns: ModuleType) -> None:
     first, second = _sample(ns)[:2]
-    _expect(first.summary(), "SITE-0042 RX-200 [high] 2 symptoms", "insp-1.summary()")
-    _expect(second.summary(), "SITE-0017 PX-50 [low] 1 symptom", "insp-2.summary()")
+    _expect(first.summary(), "SITE-0042 SLR5500 [high] 2 symptoms", "insp-1.summary()")
+    _expect(second.summary(), "SITE-0017 SLR5500 [low] 1 symptom", "insp-2.summary()")
 
 
 def check_11(ns: ModuleType) -> None:

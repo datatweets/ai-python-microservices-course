@@ -7,11 +7,11 @@
 Two small chains and a splitter, the warm-up for today's RAG chain. `build_summary_chain` turns a service note into one sentence. `build_triage_chain` turns symptoms into a typed `TriageHint`. `split_manual` cuts a Markdown manual by headings, then by size, and every chunk keeps its headings.
 
 ```python
-build_triage_chain(llm).invoke(triage_inputs("RX-300", ["Lost GPS timing"]))
+build_triage_chain(llm).invoke(triage_inputs("SLR5500", ["Reference LED off"]))
 ```
 
 ```text
-TriageHint(likely_alarm='SYNC_LOSS', component='GNSS antenna and surge arrestor', reason="The symptoms mention 'gps'.")
+TriageHint(likely_alarm='REF_LOSS', component='REF jack and site reference', reason="The symptoms mention 'reference'.")
 ```
 
 Every test uses `FakeDiagnosisLLM`: a real LangChain chat model that never calls the network and always gives the same answer for the same prompt. Your chains don't know or care which model they get.
@@ -71,9 +71,9 @@ uv run pytest -m lab3_1 -k triage
 4 passed, 150 deselected
 ```
 
-The fake model picks the alarm by keyword (`fan` → `PA_FAN_FAIL`, `gps` → `SYNC_LOSS`, nothing → `UNKNOWN`). Gemini would reason about it, but the chain is the same.
+The fake model picks the alarm by keyword (`fan` → `FAN_FAIL`, `reference` → `REF_LOSS`, nothing → `UNKNOWN`). Gemini would reason about it, but the chain is the same.
 
-**Predict, then run.** What does `build_triage_chain(FakeDiagnosisLLM()).invoke(triage_inputs("PX-50", []))` return? Write down your guess (the type and the alarm), then run it in a scratch file (`from app.services.fake_llm import FakeDiagnosisLLM`).
+**Predict, then run.** What does `build_triage_chain(FakeDiagnosisLLM()).invoke(triage_inputs("SLR5500", []))` return? Write down your guess (the type and the alarm), then run it in a scratch file (`from app.services.fake_llm import FakeDiagnosisLLM`).
 
 ### Step 3: Split a manual by headings, then by size
 
@@ -96,7 +96,7 @@ uv run pytest -m lab3_1 -k split_manual
 
 Now look at a real manual. Run the "See it" code of [Lesson 3.2](../../lessons/02-chunking-and-embeddings.md#see-it): `22 chunks, longest 1132 chars`, and the fan section's metadata holds both headings plus `doc_id`, `model`, `version` and `section`.
 
-### Step 4: Compare with Class 2's chunker
+### Step 4: Compare with Day 2's chunker
 
 No new code. Run this as `scratch.py` in `start/`:
 
@@ -106,20 +106,20 @@ from pathlib import Path
 from app.ingest.manuals import parse_front_matter
 from app.rag.splitting import split_manual
 
-body = parse_front_matter(Path("../../../data/manuals/rx-300-v2.0.md").read_text())[1]
+body = parse_front_matter(Path("../../../data/manuals/slr5500-bsim-aa.md").read_text())[1]
 for size, overlap in [(1200, 150), (600, 80), (300, 0)]:
     docs = split_manual(body, chunk_size=size, chunk_overlap=overlap)
-    table = [d for d in docs if d.metadata.get("h2") == "4.2 Alarm code table"]
+    table = [d for d in docs if d.metadata.get("h2") == "7.2.8 Auxiliary (Aux) connector pinout"]
     print(size, overlap, len(docs), "chunks;", len(table), "table pieces;", repr(table[1].page_content[:40]))
 ```
 
 ```text
-1200 150 15 chunks; 3 table pieces; '| E-32 | TX_POWER_HIGH | Major | Forward'
-600 80 20 chunks; 6 table pieces; '| E-22 | TEMP_CRITICAL | Critical | PA h'
-300 0 40 chunks; 15 table pieces; '| E-12 | PSU_VOLT_HIGH | Major | DC inpu'
+1200 150 37 chunks; 3 table pieces; '| 8 | GPIO 6 | Digital | Digital levels '
+600 80 53 chunks; 5 table pieces; '| 3 | Rx Audio 2* | Audio | Receiver Aud'
+300 0 92 chunks; 11 table pieces; '| 1 | Tx Audio 1 | Audio | Transmit Audi'
 ```
 
-At the default size you get the same 15 RX-300 chunks as the shipped index, but look at the second table piece: it starts with a data row, not the `| Code | Alarm | Severity | ...` header. Class 2's chunker repeats the header in every table piece; a generic splitter can't. Smaller chunks make it worse. Keep this in mind when you pick a splitter for your own documents.
+At the default size you get 37 chunks (the shipped index has 39 for this manual), and look at the second table piece: it starts with a data row, not the `| Pin | Assignment | Type | ...` header. Day 2's chunker repeats the header in every table piece; a generic splitter can't. Smaller chunks make it worse. Keep this in mind when you pick a splitter for your own documents.
 
 ## Check your work
 
@@ -137,9 +137,9 @@ Also try, in a scratch file: the "See it" code of [Lesson 3.1](../../lessons/01-
 
 ## Stretch goals (if you finish early)
 
-- Chain two chains: build a dict Runnable `{"model": lambda _: "RX-200", "symptoms": build_summary_chain(llm)}` and pipe it into `build_triage_chain(llm)`, so a free-text note becomes a triage hint. Invoke it with `{"text": "Fan 2 was not spinning. Replaced it."}`.
+- Chain two chains: build a dict Runnable `{"model": lambda _: "SLR5500", "symptoms": build_summary_chain(llm)}` and pipe it into `build_triage_chain(llm)`, so a free-text note becomes a triage hint. Invoke it with `{"text": "Fan 2 was not spinning. Replaced it."}`.
 - Call `.batch([...])` on your triage chain with three symptom lists.
-- Add `("###", "h3")` to a copy of `HEADERS_TO_SPLIT_ON` and split the PX-50 manual. Does anything change? (Look for `###` headings first.)
+- Add `("###", "h3")` to a copy of `HEADERS_TO_SPLIT_ON` and split the SLR 5500 data sheet. Does anything change? (Look for `###` headings first.)
 
 ## Stuck?
 
@@ -148,7 +148,7 @@ Also try, in a scratch file: the "See it" code of [Lesson 3.1](../../lessons/01-
 | `AssertionError: End the chain with StrOutputParser() to get a str` and `where False = isinstance(AIMessage(content=...` | The chain stops at the model | Add `\| StrOutputParser()` at the end |
 | `AssertionError: Use the llm argument; don't build a model inside the function` | You created a `FakeDiagnosisLLM()` (or another model) inside the function | Use the `llm` you were given |
 | `ValueError: Invalid input type <class 'dict'>. Must be a PromptValue, str, or list of BaseMessages.` | The model comes before the prompt | `TRIAGE_PROMPT \| llm.with_structured_output(TriageHint)` |
-| `AssertionError: Use llm.with_structured_output(TriageHint)` with `where False = isinstance('Equipment model: RX-200 ...', TriageHint)` | You used `llm \| StrOutputParser()`, so you got text | Use `llm.with_structured_output(TriageHint)` and no parser |
+| `AssertionError: Use llm.with_structured_output(TriageHint)` with `where False = isinstance('Equipment model: SLR5500 ...', TriageHint)` | You used `llm \| StrOutputParser()`, so you got text | Use `llm.with_structured_output(TriageHint)` and no parser |
 | `ValueError: Invalid input type <class 'langchain_core.messages.ai.AIMessage'>. ...` | Both `llm` and the structured model are in the pipe (`TRIAGE_PROMPT \| llm \| llm.with_structured_output(...)`) | The structured model replaces `llm`: `TRIAGE_PROMPT \| llm.with_structured_output(TriageHint)` |
 | `AssertionError: Split with MarkdownHeaderTextSplitter(...) first` with `assert ['', '', ''] == [...]` | You split the plain text (`create_documents` or `split_text`), so the metadata is gone | `sizer.split_documents(sections)` |
 | `AssertionError: Then run RecursiveCharacterTextSplitter(chunk_size=..., chunk_overlap=...)` | Only the header splitter ran, or the sizes are hard-coded | Pass the function's `chunk_size` and `chunk_overlap` |

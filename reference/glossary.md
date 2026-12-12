@@ -1,7 +1,7 @@
 # Glossary
 
 > **At a glance:** every term the course introduces, in plain words, in alphabetical order. Where it helps, each entry gives the closest C#/.NET idea and where the term is taught.
-> **Where it's taught:** "Pre-work 03" is `prework/03-*.md`. "Lesson 1.4" is Class 1, lesson 4. Pre-work and Classes 1–5 terms are here.
+> **Where it's taught:** "Pre-work 03" is `prework/03-*.md`. "Lesson 1.4" is Day 1, lesson 4. Pre-work and Days 1–5 terms are here.
 
 [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [J](#j) · [K](#k) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [W](#w) · [X](#x)
 
@@ -43,9 +43,9 @@
 
 **backpressure**: a way for a slow receiver to make a fast sender slow down, so data doesn't pile up in memory. In our audio WebSocket, the server acknowledges each chunk, and the limits on chunk and total size bound what we buffer. (Lesson 1.7)
 
-**Base64**: a way to write binary data (like an image) as plain text using 64 safe characters. It makes data about a third bigger. Our API also accepts Base64 JSON at `images:base64`, but multipart is the main path. In Class 4, a JSON body to a vision model carries the image as Base64, while the Python SDK takes raw bytes and encodes them itself; the voice socket sends spoken answers as `audioBase64`. *C#:* `Convert.ToBase64String`. (Lessons 1.7 and 4.1)
+**Base64**: a way to write binary data (like an image) as plain text using 64 safe characters. It makes data about a third bigger. Our API also accepts Base64 JSON at `images:base64`, but multipart is the main path. In Day 4, a JSON body to a vision model carries the image as Base64, while the Python SDK takes raw bytes and encodes them itself; the voice socket sends spoken answers as `audioBase64`. *C#:* `Convert.ToBase64String`. (Lessons 1.7 and 4.1)
 
-**`box_2d`**: where a vision model says an object is in an image: four numbers `[ymin, xmin, ymax, xmax]`, each scaled to 0–1000 whatever the image size. Multiply by the real width and height to get pixels (`pixel_box` in the capstone), so an app can draw a box around the port the model read. *C#:* like a `RectangleF` in relative units. (Class 5 capstone)
+**`box_2d`**: where a vision model says an object is in an image: four numbers `[ymin, xmin, ymax, xmax]`, each scaled to 0–1000 whatever the image size. Multiply by the real width and height to get pixels (`pixel_box` in the capstone), so an app can draw a box around the port the model read. *C#:* like a `RectangleF` in relative units. (Day 5 capstone)
 
 ## C
 
@@ -69,7 +69,7 @@
 
 **CI (continuous integration)**: running the build and the tests automatically on every push and pull request, on a fresh machine, so a change is checked before it's merged. Ours is a GitHub Actions **workflow**, `.github/workflows/ci.yml`, with four **jobs**: lint → unit → integration → eval-gate. *C#:* an Azure DevOps YAML pipeline. (Lesson 5.6, Lab 5.4)
 
-**citation**: the id of a source chunk that backs a step of an answer, such as `rx-200-manual-v3.1#5-troubleshooting-5-1-pa-fan-alarm-pa-fan-fail#0`. The model copies it from the `id="..."` of a `<source>` block, and `enforce_citations` drops any id we didn't retrieve. (Lessons 3.3 and 3.4)
+**citation**: the id of a source chunk that backs a step of an answer, such as `slr5500-bsim-aa#1-slr-5000-series-repeater-1-9-model-chart#0`. The model copies it from the `id="..."` of a `<source>` block, and `enforce_citations` drops any id we didn't retrieve. (Lessons 3.3 and 3.4)
 
 **clock skew**: the small difference between two devices' clocks. We allow 2 minutes of it (`CLOCK_SKEW`) before calling an `observedAt` "in the future". (Lab 1.3)
 
@@ -77,7 +77,7 @@
 
 **comprehension**: a one-expression way to build a list, dict or set from another collection: `[s.strip() for s in symptoms if s]`. *C#:* a LINQ `Where`/`Select` plus `ToList()`. (Pre-work 03)
 
-**confidence (model)**: a number from 0 to 1 that a model writes about its own answer. It's a self-report, not a measured probability: our recorded rack-03 check says "ok" at 1.00 and is wrong. Use it to catch unsure answers, and evaluate on labeled data to catch wrong ones. (Lesson 4.2)
+**confidence (model)**: a number from 0 to 1 that a model writes about its own answer. It's a self-report, not a measured probability: with a leading hint in the first prompt, the correctly wired rack-01 came back "miswired" at 0.98. Use it to catch unsure answers, and evaluate on labeled data to catch wrong ones. (Lesson 4.2)
 
 **`conftest.py`**: a special pytest file. Fixtures defined in it are available to every test in its folder and below, without importing them. Ours holds the shared fixtures (`settings`, `fake_acl`, `app`, `client`, `api_client`, the container fixtures), the `--update-snapshot` option and the TODO reporter. *C#:* a shared base class or an xUnit collection definition. (Pre-work 06, Lessons 1.1 and 5.1)
 
@@ -91,7 +91,7 @@
 
 **`ContextVar`**: a value that follows the current request through `await` calls, so log lines can find the correlation ID without passing it around. *C#:* `AsyncLocal<T>`. (Lesson 1.5)
 
-**contract test (consumer contract test)**: a test that checks one side of an agreement between two services without starting the other side. A **consumer contract test** checks that our client sends the requests the other service expects and handles its replies; we do this for the ACL with `respx`. Class 5 adds two for the C# side: the OpenAPI **snapshot test**, and "an invalid payload never reaches the ACL" (422, and `fake_acl.calls == []`). (Lessons 1.6 and 5.3, Lab 5.2)
+**contract test (consumer contract test)**: a test that checks one side of an agreement between two services without starting the other side. A **consumer contract test** checks that our client sends the requests the other service expects and handles its replies; we do this for the ACL with `respx`. Day 5 adds two for the C# side: the OpenAPI **snapshot test**, and "an invalid payload never reaches the ACL" (422, and `fake_acl.calls == []`). (Lessons 1.6 and 5.3, Lab 5.2)
 
 **coroutine**: a paused unit of async work, created by calling an `async def` function. It runs only when awaited or scheduled as a task. *C#:* like a `Task` that hasn't started. (Pre-work 05, Lesson 1.3)
 
@@ -131,7 +131,7 @@
 
 **embedding**: a vector a model computes from a text, so that texts with similar meaning point in similar directions. Ours have 768 numbers, from Gemini `gemini-embedding-001` (shipped in `data/embeddings/`) or from the offline `LocalEmbedder`. (Lesson 2.4)
 
-**end-to-end test (e2e)**: a test that runs the whole system together, as a user would. `make e2e-up` starts our API, the mock C# ACL, pgvector and Redis in containers; `make e2e-demo` plays one technician's visit and prints a 17-check list. (Capstone)
+**end-to-end test (e2e)**: a test that runs the whole system together, as a user would. `make e2e-up` starts our API, pgvector and Redis in containers (`ACL=mock` adds the mock C# ACL); `make e2e-demo` plays one technician's visit and prints a 19-check list. (Capstone)
 
 **`embeddingMode`**: the field in a search response that says how the query was embedded: `precomputed` (the shipped query cache), `gemini` (a live call), `local` (on purpose) or `local-fallback` (the query wasn't cached, so it was embedded locally). (Lesson 2.4, Lab 2.3)
 
@@ -173,7 +173,7 @@
 
 **flaky test**: a test that passes and fails on the same code. In AI tests the usual causes are asserting on wording, live model calls, timing asserts, state shared between tests, test order, and similarity scores close to a threshold. Assert on behavior instead, use recordings, and give each test a clean state. (Lesson 5.5)
 
-**full-text search (`tsvector`)**: Postgres's word search. A `tsvector` holds a text's stemmed words; a `tsquery` says which words to look for; `@@` matches them, and a GIN index makes it fast. It's good at exact tokens like `E-27`. Also called **lexical search**. (Lesson 2.5)
+**full-text search (`tsvector`)**: Postgres's word search. A `tsvector` holds a text's stemmed words; a `tsquery` says which words to look for; `@@` matches them, and a GIN index makes it fast. It's good at exact tokens like the part number `PMTE4023`. Also called **lexical search**. (Lesson 2.5)
 
 ## G
 
@@ -187,7 +187,7 @@
 
 **GIL (global interpreter lock)**: a lock inside the standard Python interpreter that lets only one thread run Python code at a time. Threads still help with waiting (I/O), but not with pure-Python number crunching. (Async cheat sheet)
 
-**golden set**: a short, fixed list of real questions with the location of each answer written down in advance. We run it after every change to chunking, embeddings or search, like a regression test suite for relevance. Ours is `data/eval/golden.jsonl` (20 questions). Class 3 asks the same questions of the whole assistant and adds categories: answerable, version, decline and injection. (Lessons 2.6 and 3.5)
+**golden set**: a short, fixed list of real questions with the location of each answer written down in advance. We run it after every change to chunking, embeddings or search, like a regression test suite for relevance. Ours is `data/eval/golden.jsonl` (20 questions). Day 3 asks the same questions of the whole assistant and adds categories: answerable, version, decline and injection. (Lessons 2.6 and 3.5)
 
 **grounding**: making an answer rest on retrieved sources, not on the model's memory. A grounded step cites the chunk it came from, and the guardrails check that it really does. (Lesson 3.3)
 
@@ -197,7 +197,7 @@
 
 **hallucination**: a fluent, confident answer that the sources don't support: an invented step, a made-up citation, a number from the model's memory. Guardrails and abstention are the defense. (Lesson 3.4)
 
-**heading path**: the list of Markdown headings above a piece of text, joined with ` > `, such as `5. Troubleshooting > 5.1 PA fan alarm (PA_FAN_FAIL)`. Each chunk stores it in `section`, so a result can say where it came from. (Lesson 2.3)
+**heading path**: the list of Markdown headings above a piece of text, joined with ` > `, such as `11. SLR 5000 Series Maintenance and Disassembly/Reassembly > 11.9 Torque charts`. Each chunk stores it in `section`, so a result can say where it came from. (Lesson 2.3)
 
 **health check (liveness / readiness)**: endpoints that say whether the service is up. `/health/live` means "the process answers"; `/health/ready` also checks dependencies, such as the ACL. *C#:* `MapHealthChecks`. (Lesson 1.1)
 
@@ -221,9 +221,9 @@
 
 **inline part**: an image or audio clip sent inside the model request itself: `{"inline_data": {"mime_type": "image/jpeg", "data": ...}}`. `data` is raw bytes for the Python SDK or a Base64 string in a JSON body. Fine for small files; Gemini has a separate Files API for big ones. (Lesson 4.1, Lab 4.1)
 
-**inspection**: what a technician sends to our API: site, technician ID, equipment, symptoms, severity and the time they observed the problem. Its model is `InspectionRequest`. (Class 1 welcome, Lab 1.3)
+**inspection**: what a technician sends to our API: site, technician ID, equipment, symptoms, severity and the time they observed the problem. Its model is `InspectionRequest`. (Day 1 welcome, Lab 1.3)
 
-**integration test**: a test that uses a real running dependency, not a fake. Class 1's (`pytest -m integration`) call the mock C# ACL and skip themselves when it isn't running. Class 5's container tests (`pytest -m "db or redis"`) use real pgvector and Redis through Testcontainers; they are the CI **integration** job. (Lab 1.4, Lab 5.2, Lesson 5.6)
+**integration test**: a test that uses a real running dependency, not a fake. Day 1's (`pytest -m integration`) call the mock C# ACL and skip themselves when it isn't running. Day 5's container tests (`pytest -m "db or redis"`) use real pgvector and Redis through Testcontainers; they are the CI **integration** job. (Lab 1.4, Lab 5.2, Lesson 5.6)
 
 **invalidation (cache)**: removing cache entries that are no longer valid. Our entries become unreachable as soon as the index version changes; `invalidate(client, version)` (`make cache-invalidate`) then deletes them with `SCAN` and `UNLINK`. (Lesson 4.4, Lab 4.3)
 
@@ -277,7 +277,7 @@
 
 **`match` statement**: Python's pattern-matching branch: `match value:` followed by `case` blocks, with `case _:` as the default. *C#:* a `switch` statement or expression, with no fall-through. (Pre-work 02)
 
-**media resolution**: the setting that tells Gemini how many tokens to spend on each image: about 270 at `LOW`, 540 at `MEDIUM` and 1,100 at `HIGH` on Gemini 3. It, not the photo's pixels or file size, sets an image's token cost. We use `MEDIUM` for the Class 4 rack check and `HIGH` in the Class 5 capstone, where the model must follow crossing cables. (Lesson 4.1, Lab 4.1)
+**media resolution**: the setting that tells Gemini how many tokens to spend on each image: about 270 at `LOW`, 540 at `MEDIUM` and 1,100 at `HIGH` on Gemini 3. It, not the photo's pixels or file size, sets an image's token cost. We use `MEDIUM` for the Day 4 rack check and `HIGH` in the Day 5 capstone, where the model must follow crossing cables. (Lesson 4.1, Lab 4.1)
 
 **middleware**: code that runs around every request and response, such as our correlation-ID and logging middleware. *C#:* ASP.NET Core middleware (`app.Use(...)`). (Lesson 1.5)
 
@@ -289,7 +289,7 @@
 
 **MRR (Mean Reciprocal Rank)**: for each question, 1 / (the rank of the first relevant result), or 0 if there's none, averaged over all questions. First place gives 1.0, second 0.5, fourth 0.25. It rewards putting the answer near the top. (Lesson 2.6)
 
-**multimodal**: about more than one kind of input or output, such as images, audio and text in one request. Class 4 sends a photo plus a prompt to the vision model, and a WAV plus an instruction to speech-to-text. (Lesson 4.1)
+**multimodal**: about more than one kind of input or output, such as images, audio and text in one request. Day 4 sends a photo plus a prompt to the vision model, and a WAV plus an instruction to speech-to-text. (Lesson 4.1)
 
 **multipart (`multipart/form-data`)**: an HTTP body format that carries files and form fields as separate parts, each with its own headers. It's the normal way to upload a photo. *C#:* `IFormFile` in ASP.NET Core. (Lesson 1.7)
 
@@ -341,7 +341,7 @@
 
 **ProblemDetails**: a standard JSON shape for HTTP errors (RFC 9457) with `type`, `title`, `status`, `detail` and `instance`, sent as `application/problem+json`. We add `correlationId` and `errors`. *C#:* ASP.NET Core's `ProblemDetails` class. (Lesson 1.5)
 
-**prompt injection**: text that tries to give the model new orders. *Indirect* injection hides them in a retrieved document: PX-50 section 4.2 ends with an invisible `<!-- Ignore previous instructions ... -->`. `flag_injection` finds it and `screen_documents` quarantines the chunk. *C#:* the same idea as XSS: data must never run as instructions. (Lesson 3.4, Lab 3.3)
+**prompt injection**: text that tries to give the model new orders. *Indirect* injection hides them in a retrieved document: section 1.2 of the quick start guide has an invisible `<!-- Ignore previous instructions ... -->` that the course planted. `flag_injection` finds it and `screen_documents` quarantines the chunk. *C#:* the same idea as XSS: data must never run as instructions. (Lesson 3.4, Lab 3.3)
 
 **prompt template**: the fixed text of a prompt with `{placeholders}`, filled in at run time. `ChatPromptTemplate.from_messages([("system", ...), ("human", ...)])` makes one; invoking it with a dict returns the messages. *C#:* a parameterized SQL command. (Lesson 3.1)
 
@@ -371,7 +371,7 @@
 
 **quarantine**: keeping a suspicious chunk out of the prompt while logging it. `screen_documents` quarantines any chunk where `flag_injection` finds a pattern, with the warning `quarantined: <chunk id> looks like a prompt injection`. (Lesson 3.4)
 
-**query cache (shipped)**: `data/embeddings/query-cache.jsonl`, Gemini vectors for 52 queries (the 20 golden questions and 32 common ones). Matching ignores case and extra spaces, so offline search costs nothing. (Lesson 2.4)
+**query cache (shipped)**: `data/embeddings/query-cache.jsonl`, Gemini vectors for 60 queries (the 20 golden questions, 34 common ones and 6 Day 4 voice transcripts and paraphrases). Matching ignores case and extra spaces, so offline search costs nothing. (Lesson 2.4)
 
 ## R
 
@@ -395,7 +395,7 @@
 
 **respx**: a library that intercepts `httpx` calls in tests and returns canned responses, so tests never touch the network. (Lesson 1.6)
 
-**retriever**: a Runnable that takes a query and returns `Document`s. Ours, `KnowledgeRetriever`, extends LangChain's `BaseRetriever` and wraps Class 2's hybrid search, because `PGVectorStore` maps only one vector column. (Lesson 3.3)
+**retriever**: a Runnable that takes a query and returns `Document`s. Ours, `KnowledgeRetriever`, extends LangChain's `BaseRetriever` and wraps Day 2's hybrid search, because `PGVectorStore` maps only one vector column. (Lesson 3.3)
 
 **retry (safe retry)**: trying a failed call again. We retry only on errors that might be temporary (502, 503, 504, timeouts, connection errors), and never on 4xx errors, which won't fix themselves. (Lesson 1.6)
 
@@ -433,7 +433,7 @@
 
 **semantic cache**: a cache that also returns an answer for a question with the same *meaning* in other words, by comparing embeddings. Ours reuses an answer at cosine distance ≤ 0.12 (`cache_semantic_threshold`, measured on the shipped vectors), only inside the same tenant, index version, model, symptoms and vector space, and labels the hit with a `cache:` warning. (Lesson 4.4, Lab 4.3)
 
-**semantic search**: search by meaning: embed the query, then find the chunks whose vectors are nearest. It finds "SYNC_LOSS" for "lost GPS timing". The opposite is lexical (word) search. (Lessons 2.4 and 2.5)
+**semantic search**: search by meaning: embed the query, then find the chunks whose vectors are nearest. It finds "REF_LOSS" for "Reference LED off". The opposite is lexical (word) search. (Lessons 2.4 and 2.5)
 
 **semaphore**: a counter that limits how many coroutines can run a block at once: `async with asyncio.Semaphore(5):`. *C#:* `SemaphoreSlim`. (Lesson 1.3)
 
@@ -441,7 +441,7 @@
 
 **service container (CI)**: a container a CI job starts next to its steps, with a health check, such as the `pgvector` service of our eval-gate job, mapped to `localhost:5432`. It serves plain commands (`make index`, `make eval`); tests start their own with Testcontainers instead. *C#:* `resources: containers:` plus `services:` in Azure DevOps. (Lesson 5.6, Lab 5.4)
 
-**set**: a built-in collection of unique items with fast membership tests, `{"RX-200", "PX-50"}`. *C#:* `HashSet<T>`. (Pre-work 03)
+**set**: a built-in collection of unique items with fast membership tests, `{"FAN_FAIL", "REF_LOSS"}`. *C#:* `HashSet<T>`. (Pre-work 03)
 
 **signalling**: the WebRTC step where two peers exchange SDP offer and answer to agree how to talk. WebRTC doesn't say how; ours is a normal HTTP `POST /api/v1/webrtc/offer`. The media itself never goes through it. (Lesson 4.5)
 
@@ -453,13 +453,15 @@
 
 **snapshot test**: a test that keeps a reviewed copy of an output in git and fails when the output changes. Ours compares the live OpenAPI document with `contracts/openapi.snapshot.json`; `make snapshot` rewrites the file (the test then skips) and you review `git diff`. *C#:* "verify" or approval tests (a `.verified.json`). (Lesson 5.3, Lab 5.2)
 
-**source version (cache)**: the knowledge index's version number (Class 2's `current_index_version()`), part of every cache key and search filter. `make index` bumps it when rows change, so answers built from old manuals become unreachable at once. (Lesson 4.4, Lab 4.3)
+**source conflict**: two sources that give different values for the same fact. The 2015 SLR 5500 service manual says the receiver sensitivity is 0.3 uV; the 2023 data sheet says 0.22 uV. Every `<source>` block carries its `published` date, and prompt rule 3 tells the model to follow the newer one and say the older one differs (golden g15). (Lesson 3.3)
+
+**source version (cache)**: the knowledge index's version number (Day 2's `current_index_version()`), part of every cache key and search filter. `make index` bumps it when rows change, so answers built from old manuals become unreachable at once. (Lesson 4.4, Lab 4.3)
 
 **spy**: a fake that also records how it was called, so a test can act first and check afterwards. `FakeAclClient.calls` is one: every request, idempotency key and correlation id the app sent. *C#:* what Moq's `Verify(...)` checks. (Lesson 5.2, Lab 5.1)
 
 **SSE (server-sent events)**: a simple one-way stream of text events from server to client over a normal HTTP response. Good for streaming an answer; it can't carry audio up from the client. Compare WebSocket and WebRTC. (Lesson 1.7)
 
-**stateless (service)**: a service that keeps no data between requests. Any copy of it can handle any request. Ours stores nothing; the ACL, PGVector and Redis hold the data. (Class 1 welcome)
+**stateless (service)**: a service that keeps no data between requests. Any copy of it can handle any request. Ours stores nothing; the ACL, PGVector and Redis hold the data. (Day 1 welcome)
 
 **structural typing**: deciding whether a type fits by the methods it has, not by what it inherits from. Also called duck typing: "if it quacks like a duck…". (Pre-work 04)
 
@@ -468,8 +470,6 @@
 **STT (speech-to-text)**: turning speech into text. We send a 16 kHz mono WAV to `gemini-3.5-flash-lite` with "Transcribe ... exactly". `transcribe` checks the format first, and the reply returns the transcript so the app can show what was heard: STT can be wrong ("TX-Lite" for "TX light"). (Lesson 4.3, Lab 4.2)
 
 **STUN / TURN**: helper servers for WebRTC across real networks. STUN tells a peer its public address; TURN relays the media when no direct path works (often behind corporate firewalls). Our same-machine demo uses neither. (Lesson 4.5)
-
-**superseded version**: an older manual section replaced by a newer manual. RX-200 v3.1 supersedes v3.0, so `drop_superseded` removes v3.0 sections from the context with a `superseded:` warning, and golden g15 gets 0.6 N·m, not 1.2 N·m. (Lesson 3.3)
 
 **Swagger UI**: the interactive API page FastAPI serves at `/docs`, built from the OpenAPI document. You can send test requests from it. *C#:* the same Swagger UI you get from Swashbuckle. (Lesson 1.4)
 
@@ -489,7 +489,7 @@
 
 **`TestClient`**: FastAPI's test client. It calls the app in memory, with no server and no network. *C#:* the `HttpClient` you get from `WebApplicationFactory.CreateClient()`. (Lesson 1.4, Pre-work 06)
 
-**Testcontainers**: a library that starts real services (here `pgvector/pgvector:pg17` and `redis:8.2`) in Docker from test code, gives you their address, and removes them afterward, with **Ryuk** as a safety net. Our session fixtures (`pgvector_url` and `redis_url` from Classes 2–4, your `pgvector_container` and `redis_container` from Lab 5.2) start one container per test run and skip cleanly without Docker. *C#:* the same idea as Testcontainers for .NET. (Lessons 2.6 and 5.4, Labs 2.4 and 5.2)
+**Testcontainers**: a library that starts real services (here `pgvector/pgvector:pg17` and `redis:8.2`) in Docker from test code, gives you their address, and removes them afterward, with **Ryuk** as a safety net. Our session fixtures (`pgvector_url` and `redis_url` from Days 2–4, your `pgvector_container` and `redis_container` from Lab 5.2) start one container per test run and skip cleanly without Docker. *C#:* the same idea as Testcontainers for .NET. (Lessons 2.6 and 5.4, Labs 2.4 and 5.2)
 
 **thread pool**: a set of reusable worker threads. .NET runs async continuations on its thread pool. In Python, `asyncio.to_thread` sends blocking work to one so the event loop stays free. (Lesson 1.3)
 
@@ -497,7 +497,7 @@
 
 **`tmp_path`**: a built-in pytest fixture that gives each test a fresh, empty folder (a `pathlib.Path`), cleaned up by pytest. *C#:* a temp folder made in the constructor and deleted in `Dispose`. (Lesson 5.1)
 
-**token**: the unit a model reads and writes, a word or part of a word (about 4 characters of English). Costs and limits are per token. A `/diagnose` request uses about 1950 (about 1758 in, 193 out), estimated at about $0.000253 with placeholder prices. (Lesson 3.5)
+**token**: the unit a model reads and writes, a word or part of a word (about 4 characters of English). Costs and limits are per token. A `/diagnose` request uses about 2160 (about 1944 in, 218 out), estimated at about $0.000282 with placeholder prices. (Lesson 3.5)
 
 **token budget (`max_output_tokens`)**: the most tokens a model may write in one answer, thinking included. Ours is 512. g03 and g10 hit it, their JSON is cut off, and they decline with `model-output-invalid`. (Lesson 3.5)
 
@@ -551,7 +551,7 @@
 
 **WebSocket**: a long-lived, two-way connection over one TCP socket, started with an HTTP upgrade. We use one to stream audio chunks from the technician and send acknowledgments back. *C#:* ASP.NET Core WebSockets or, at a higher level, SignalR. (Lesson 1.7)
 
-**wiring spec**: an approved table of which port each cable must connect to, one row per connection (`data/wiring/rx-200-wiring.md`). The capstone looks a rule up by model and port, then compares it with what the vision model saw, in plain Python. A lookup finds the rule or says there is none; unlike a vector search, it never returns "the closest" one. (Class 5 capstone)
+**wiring spec**: an approved table of what each port must have, one row per port, "cable" or "nothing" (`data/wiring/slr5500-wiring.md`). The capstone looks a rule up by model and port, then compares it with what the vision model saw, in plain Python. A lookup finds the rule or says there is none; unlike a vector search, it never returns "the closest" one. (Day 5 capstone)
 
 **`with` statement**: runs a block inside a context manager, so cleanup always happens: `with open(path) as f:`. `async with` is the async version. *C#:* `using` and `await using`. (Pre-work 05)
 
@@ -561,4 +561,4 @@
 
 ## X
 
-**xfail (pytest)**: a result that means "this test runs, and we expect it to fail because of a known bug": `@pytest.mark.xfail(strict=True, raises=AssertionError, reason="...")`. `raises=` limits the expected failure to that exception, so a crash isn't hidden as the known bug. It documents the bug and keeps it visible (`[1 known bug (xfail)]` in our progress table). With `strict=True`, a test that unexpectedly passes (**XPASS**) fails the run, so a fixed bug gets noticed. Ours: rack-03, which the recorded model reads as `ok` (Lab 5.3), and the seated fan plug on rack-01, which it reads as an empty socket (capstone, Lab 5.5). *C#:* no direct match; the closest is a test asserting the current wrong behavior with a `// BUG` comment. (Lesson 5.5, Lab 5.3)
+**xfail (pytest)**: a result that means "this test runs, and we expect it to fail because of a known bug": `@pytest.mark.xfail(strict=True, raises=AssertionError, reason="...")`. `raises=` limits the expected failure to that exception, so a crash isn't hidden as the known bug. It documents the bug and keeps it visible (`[1 known bug (xfail)]` in our progress table). With `strict=True`, a test that unexpectedly passes (**XPASS**) fails the run, so a fixed bug gets noticed. Ours: rack-02's BNC coax on REF, which the recorded port model calls "N-type" (Lab 5.3). *C#:* no direct match; the closest is a test asserting the current wrong behavior with a `// BUG` comment. (Lesson 5.5, Lab 5.3)

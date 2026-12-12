@@ -2,16 +2,16 @@
 marp: true
 theme: fielddx
 paginate: true
-footer: "Class 4 · Multimodal AI & API Integration"
+footer: "Day 4 · Add Photos, Voice, and Caching"
 ---
 
 <!-- _class: title -->
 <!-- _paginate: false -->
 
-# Multimodal AI & API Integration
+# Add Photos, Voice, and Caching
 
 Vision, voice and a Redis semantic cache, for C# engineers
-Class 4 of 5 · AI-Enabled Python Microservices
+Day 4 of 5 · AI-Enabled Python Microservices
 
 ---
 
@@ -19,15 +19,15 @@ Class 4 of 5 · AI-Enabled Python Microservices
 
 # Welcome
 
-09:00–09:15 · the story so far, today's flow
+15 min · the story so far, today's flow
 
 ---
 
 ## The story so far
 
-- Class 1: validated intake, uploads, audio WebSocket
-- Class 2: 477 chunks in pgvector
-- Class 3: cited RAG answers, guardrails, evals
+- Day 1: validated intake, uploads, audio WebSocket
+- Day 2: 471 chunks in pgvector
+- Day 3: cited RAG answers, guardrails, evals
 - …but technicians send **photos** and **voice**
 - All three classes: finished in today's starter
 
@@ -47,7 +47,7 @@ question ─▶ exact key? ─▶ KNN in Redis? ─┴▶ RAG chain ─▶ store
 
 ---
 
-## By 17:00 you can…
+## By the end of the day you can…
 
 - Send images the cost-aware way
 - Get a checked verdict, or "cannot tell"
@@ -104,7 +104,7 @@ One switch for all four · `provider` says who **really** answered
 
 # Vision
 
-09:15–10:30 · Lessons 4.1 and 4.2 · Lab 4.1
+75 min · Lessons 4.1 and 4.2 · Lab 4.1
 
 ---
 
@@ -147,7 +147,7 @@ One switch for all four · `provider` says who **really** answered
 - `LOW` ≈ 270 · `HIGH` ≈ 1,100
 - Still shrink: smaller, faster upload
 - `image.thumbnail((1024, 1024))`
-- Our checks: about 818 input tokens each
+- Our checks: 755 input tokens each
 
 ---
 
@@ -198,10 +198,10 @@ Pillow ≈ ImageSharp · `thumbnail` ≈ `ResizeMode.Max` · but in place
 
 ## A checklist in the prompt
 
-1. RX-200: TX OUT → duplexer TX IN
-2. PX-50: RF OUT → duplexer TX IN
-3. Fan lead plugged into J7
-4. Every GND stud strapped to the ground bar
+1. Tx (N-type) has the transmit coax
+2. Rx (BNC) has the receive coax: empty is a fault
+3. REF (BNC) stays empty: a coax there is a fault
+4. Ethernet 1 and the AC inlet are cabled
 
 "Never guess: when unsure, say cannot_tell."
 
@@ -216,7 +216,7 @@ RackCheckAnswer
   confidence  0..1
 ```
 
-- Structured output, as in Class 3
+- Structured output, as in Day 3
 - Here: plain google-genai, `response_json_schema`
 
 ---
@@ -239,22 +239,22 @@ Like validating an untrusted request body · shape, not truth
 
 ---
 
-## What Gemini said: 5 of 6
+## What Gemini said: 4 of 4
 
-| Photo | Label | Gemini | Conf. |
+| Photo (SLR 5500 rear panel) | Label | Gemini | Conf. |
 | --- | --- | --- | --- |
-| rack-01, rack-02 | ok | ok | 1.00 |
-| **rack-03 swapped** | **miswired** | **ok** | **1.00** |
-| rack-04 fan out | miswired | miswired | 0.99 |
-| rack-05 no ground | miswired | miswired | 0.95 |
-| rack-06 blurry | cannot_tell | cannot_tell | 0.95 |
+| rack-01, correct | ok | ok | 0.95 |
+| rack-02, coax on REF | miswired | miswired | 0.98 |
+| rack-03, Rx empty | miswired | miswired | 0.95 |
+| rack-04, blurry | cannot_tell | cannot_tell | 0.95 |
 
 ---
 
-## Confidently wrong: rack-03
+## Confidently wrong: one leading hint
 
-- Jumpers crossed; the model says "ok"
-- Confidence 1.00: a self-report, not a probability
+- First prompt, rule 3: "a coax on REF is usually the receive coax on the wrong jack"
+- rack-01 (correct) came back "miswired", confidence 0.98
+- Confidence: a self-report, not a probability
 - The threshold catches unsure, not sure-and-wrong
 - **Evaluate** on labeled photos
 - **Show** findings and confidence
@@ -262,26 +262,25 @@ Like validating an untrusted request body · shape, not truth
 
 ---
 
-## rack-05 thinks out loud
+## The hint became the answer
 
 ```text
-[high] TX/RX jumpers: The TX jumper ... connects to TX OUT ... Wait,
-       looking closer, ... However, the GND stud ... is ungrounded ...
-[high] GND stud: The chassis GND stud ... has no ground strap ...
+[high] REF jack: The receive coax is plugged into the REF jack
+       instead of the Rx jack.            ← nothing was on REF
 ```
 
-- 271 characters of self-correction
-- Second finding: right
-- Why `issue` allows 400 characters
+- Hint removed, recorded again: rack-01 is "ok"
+- Describe what to check, not what you expect to find
+- Re-run the labeled photos after every prompt change
 
 ---
 
 <!-- _class: lab -->
 
-# Lab 4.1: `rack-check`
+# Lab 4.1: `POST /api/v1/inspections/{id}/rack-check`
 
 **Goal:** prepare the photo, inline part, `check_rack`, the endpoint
-**Check:** `make lab N=1` → `✔ Lab 4.1   14/14 passing`, then `make demo-vision` → `5/6`
+**Check:** `make lab N=1` → `✔ Lab 4.1   14/14 passing`, then `make demo-vision` → `4/4`
 **Time:** 40 min
 
 ---
@@ -290,7 +289,7 @@ Like validating an untrusted request body · shape, not truth
 
 # Break
 
-10:30–10:45
+15 min
 
 ---
 
@@ -298,7 +297,7 @@ Like validating an untrusted request body · shape, not truth
 
 # Voice
 
-10:45–12:30 · Lesson 4.3 · Lab 4.2
+105 min · Lesson 4.3 · Lab 4.2
 
 ---
 
@@ -315,10 +314,10 @@ Like validating an untrusted request body · shape, not truth
 ## The WAV header
 
 ```text
-163116 bytes of PCM = 5.097375 s
-163160 bytes of WAV: b'RIFF' b'WAVE'
-WavInfo(sample_rate=16000, channels=1, sample_width=2, frames=81558)
-same PCM, header says 8000 Hz -> 10.19 s
+150536 bytes of PCM = 4.70425 s
+150580 bytes of WAV: b'RIFF' b'WAVE'
+WavInfo(sample_rate=16000, channels=1, sample_width=2, frames=75268)
+same PCM, header says 8000 Hz -> 9.41 s
 ```
 
 - Raw PCM has no header
@@ -342,8 +341,8 @@ client: {"type":"end"}                 -> server: {"type":"complete",...}
                                        -> server: {"type":"answer",...}, close 1000
 ```
 
-- Class 1's protocol, then one more message
-- `?model=RX-200&tts=true`
+- Day 1's protocol, then one more message
+- `?model=SLR5500&tts=true`
 
 ---
 
@@ -360,12 +359,12 @@ client: {"type":"end"}                 -> server: {"type":"complete",...}
 ## STT makes mistakes
 
 ```text
-spoken:     ... and the TX light is amber. What could cause it?
-transcript: ... and the TX-Lite is amber. What could cause it?
+spoken:     ... the Reference light is off. What fixed it at other sites?
+transcript: ... the reference light is off. What's fixed it at other site?
 ```
 
 - The answer was still right
-- Other words found RX-200 §5.2
+- Other words found the surge-arrestor work orders
 - Send the transcript back: show what we heard
 
 ---
@@ -376,7 +375,7 @@ transcript: ... and the TX-Lite is amber. What could cause it?
 - Speak `answer.summary` only
 - At most 40 words (cost rule 5)
 - Cache by hash of model + text
-- q04's answer: 12.4 s, 605 KB of WAV
+- q04's answer: 20.3 s, 984 KB of WAV
 
 ---
 
@@ -394,10 +393,10 @@ transcript: ... and the TX-Lite is amber. What could cause it?
 
 | Clip | You get |
 | --- | --- |
-| q01, q02, q04 | real answer, real speech |
-| q04 | 0.6 N·m (v3.1), `superseded:` warnings |
-| q03, q05 | real answer, fake tone (no recording) |
-| q06 warranty | declines, recorded decline speech |
+| q01–q05 | real answer, real speech |
+| q04 | 0.22 uV (2023 data sheet), mentions 0.3 (2015) |
+| q05 noisy | misheard, still the right answer |
+| q06 part price | declines, recorded decline speech |
 
 ---
 
@@ -415,7 +414,7 @@ transcript: ... and the TX-Lite is amber. What could cause it?
 
 # Lunch
 
-12:30–13:30
+60 min
 
 ---
 
@@ -423,14 +422,14 @@ transcript: ... and the TX-Lite is amber. What could cause it?
 
 # Redis semantic cache
 
-13:30–15:00 · Lesson 4.4 · Lab 4.3
+90 min · Lesson 4.4 · Lab 4.3
 
 ---
 
 ## Why cache answers
 
-- Same fan alarm, every RX-200 technician
-- Each answer: about 1,800 tokens
+- Same fan question, every SLR 5500 technician
+- Each answer: about 2,200 tokens
 - Live Gemini: about 1 s
 - A cache hit: under 1 ms, 0 tokens
 - …but only when it's **safe**
@@ -445,7 +444,7 @@ request -> exact key?     normalized question, same tenant/version/model  hit-ex
         -> miss           run the chain, store with a TTL                 miss
 ```
 
-- Exact: "Fan  STOPPED" = "fan stopped"
+- Exact: "Fan module  STOPPED" = "fan module stopped"
 - Semantic: same meaning, other words
 
 <div class="bridge">
@@ -460,8 +459,8 @@ request -> exact key?     normalized question, same tenant/version/model  hit-ex
 
 ```text
 fielddx:cache:v{version}:{tenant}:{sha256(model + question + symptoms)}
-fielddx:cache:v1:default:569cd0a5d222e97b...
-fielddx:cache:v1:default:569cd0a5d222e97b...:vec    (hash: tags, vector, answer)
+fielddx:cache:v1:default:f8f7c9a2c0e741d9...
+fielddx:cache:v1:default:f8f7c9a2c0e741d9...:vec    (hash: tags, vector, answer)
 ```
 
 - Two keys per entry, same prefix
@@ -482,8 +481,8 @@ fielddx:cache:v1:default:569cd0a5d222e97b...:vec    (hash: tags, vector, answer)
 ## KNN inside a TAG filter
 
 ```text
-(@tenant:{default} @version:{1} @model:{RX\-200}
- @symptoms:{81b7c13fd3d71a8d} @space:{gemini})
+(@tenant:{default} @version:{1} @model:{SLR5500}
+ @symptoms:{cf24205b66fd61a4} @space:{gemini})
   =>[KNN 1 @embedding $vec AS distance]
 ```
 
@@ -496,10 +495,11 @@ fielddx:cache:v1:default:569cd0a5d222e97b...:vec    (hash: tags, vector, answer)
 
 | Pair | Cosine distance |
 | --- | --- |
-| Typed paraphrases | 0.009–0.019 |
-| Voice vs typed | ≤ 0.076 |
-| Torque clip vs its typed twin | 0.117 (same intent) |
-| Different golden questions | ≥ 0.206 |
+| Typed paraphrases | 0.016–0.018 |
+| Clean voice vs typed | ≤ 0.012 |
+| Spoken rewording of g12 | 0.108 (same intent) |
+| Misheard noisy clip | 0.140 (a miss: safe) |
+| Different golden questions | ≥ 0.283 |
 
 **0.12** sits in the gap
 
@@ -519,8 +519,8 @@ fielddx:cache:v1:default:569cd0a5d222e97b...:vec    (hash: tags, vector, answer)
 
 ```text
 X-Cache: hit-semantic          hit-exact | hit-semantic | miss | bypass
-X-Cache-Distance: 0.0188
-X-Cache-Saved-Tokens: 1832
+X-Cache-Distance: 0.0156
+X-Cache-Saved-Tokens: 2169
 Server-Timing: app;dur=0.9
 "usage": {"inputTokens": 0, "outputTokens": 0, "cached": true}
 ```
@@ -534,8 +534,8 @@ Server-Timing: app;dur=0.9
 
 | | Server time | Tokens | Est. cost |
 | --- | --- | --- | --- |
-| Miss (recorded) | about 12 ms | 1832 | $0.00027 |
-| Miss (live Gemini) | about 1 s (not measured) | 1832 | $0.00027 |
+| Miss (recorded) | about 12 ms | 2169 | $0.0003 |
+| Miss (live Gemini) | about 1 s (not measured) | 2169 | $0.0003 |
 | Hit (exact / semantic) | 0.4 / 0.9 ms | 0 | $0 |
 
 Placeholder prices: say "estimated"
@@ -556,7 +556,7 @@ Placeholder prices: say "estimated"
 
 # Break
 
-15:00–15:15
+15 min
 
 ---
 
@@ -564,7 +564,7 @@ Placeholder prices: say "estimated"
 
 # Streaming: WebSocket vs WebRTC
 
-15:15–16:15 · Lesson 4.5 · trainer demos · optional Lab 4.4
+60 min · Lesson 4.5 · trainer demos · optional Lab 4.4
 
 ---
 
@@ -602,7 +602,7 @@ Placeholder prices: say "estimated"
 
 ```text
 browser mic -> Opus/RTP -> aiortc track.recv() -> AudioFrame 48 kHz stereo
-            -> AudioResampler(s16, mono, 16 kHz) -> AudioBuffer (Class 1)
+            -> AudioResampler(s16, mono, 16 kHz) -> AudioBuffer (Day 1)
 "stop" on the data channel -> STT -> {"type": "transcript", ...}
 ```
 
@@ -659,7 +659,7 @@ aiortc ≈ SIPSorcery · but no hub: peer to peer over UDP
 
 # Final demo and wrap-up
 
-16:15–17:00 · photo, voice, cache · quiz
+45 min · photo, voice, cache · quiz
 
 ---
 
@@ -669,11 +669,11 @@ aiortc ≈ SIPSorcery · but no hub: peer to peer over UDP
 make db-up && make index && make redis-up
 make run              # terminal 1: keeps running
 # terminal 2:
-curl -s -F file=@../../../data/images/rack-04-px50-fan-unplugged.png \
+curl -s -F file=@../../../data/images/rack-02-slr5500-rx-on-ref.jpg \
   localhost:8000/api/v1/inspections/3fa85f64-5717-4562-b3fc-2c963f66afa6/rack-check
-make demo-vision      # 5/6 (rack-03: ok at 1.00, wrong)
-make demo-voice CLIPS="q04-fan-torque q04-fan-torque"  # miss, then hit-exact
-make demo-cache       # miss -> hit-semantic 0.0188 -> hit-exact
+make demo-vision      # 4/4
+make demo-voice CLIPS="q04-sensitivity q04-sensitivity"  # miss, then hit-exact
+make demo-cache       # miss -> hit-semantic 0.0156 -> hit-exact
 make check            # 203 passed, 6 skipped
 # after Lab 4.4: 203 passed, 5 skipped, 6 deselected
 ```
@@ -695,5 +695,5 @@ make check            # 203 passed, 6 skipped
 
 - Take the [quiz](../quiz.md)
 - `git pull` tonight for `solution/`
-- Class 5: unit, contract and container tests in CI
+- Day 5: unit, contract and container tests in CI
 - Questions: ask now, or in the class chat

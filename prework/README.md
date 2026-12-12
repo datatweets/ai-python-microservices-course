@@ -8,7 +8,7 @@
 
 ## Why this pre-work exists
 
-Each class is one day. We'd rather spend that day building the Field Diagnosis Assistant than learning `for` loops or fixing installs. This pack covers the Python basics a C#/.NET engineer is missing. Every example already uses the course domain: sites like `SITE-0042`, technicians like `TECH-0007`, and Northwind RX-200 radios.
+Each class is one day. We'd rather spend that day building the Field Diagnosis Assistant than learning `for` loops or fixing installs. This pack covers the Python basics a C#/.NET engineer is missing. Every example already uses the course domain: sites like `SITE-0042`, technicians like `TECH-0007`, and the Motorola SLR 5500 repeaters at Northwind's radio sites.
 
 You don't need to memorize anything. Aim to *recognize* the syntax, so that the labs feel familiar.
 
@@ -40,7 +40,7 @@ Keep the [reference sheets](../reference/) open while you work. They're short si
 > uv run --no-project --python 3.12 python --version     # Python 3.12.x
 > ```
 >
-> Wherever a lesson says `python file.py`, write `uv run --no-project --python 3.12 python file.py` instead. You'll still want the Dev Container for class day, because later labs use Docker for the mock C# ACL, Postgres and Redis.
+> Wherever a lesson says `python file.py`, write `uv run --no-project --python 3.12 python file.py` instead. You'll still want the Dev Container for class day, because later labs use Docker for Postgres, Redis and the container tests.
 
 ## Checklist
 
@@ -72,7 +72,7 @@ You'll see one line per exercise and a score:
 
 ```text
 ✔ 1  is_valid_site_id
-✘ 2  mask_serial: mask_serial('NW-7Q2K9P4M') returned 'NW-7Q2K9P4M', expected 'NW-*****P4M'
+✘ 2  mask_serial: mask_serial('524TQK0042') returned '524TQK0042', expected '524****042'
 ✘ 3  parse_version: not done yet (Exercise 3: write parse_version)
 ...
 Score: 1/12

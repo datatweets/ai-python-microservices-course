@@ -161,7 +161,7 @@ class AclClient:
             stop=stop_after_attempt(self._max_attempts),
             # Exponential backoff with jitter: about 0.2 s, 0.4 s, 0.8 s ... plus a random bit,
             # so many clients don't all retry at the same moment.
-            # (Class 2 pins tenacity 9.1.x, which google-genai needs; there it's `initial=`.)
+            # (Day 2 pins tenacity 9.1.x, which google-genai needs; there it's `initial=`.)
             wait=wait_exponential_jitter(
                 initial=self._backoff_seconds, jitter=self._backoff_seconds
             ),

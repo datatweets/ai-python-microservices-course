@@ -4,28 +4,29 @@
 
 ## What you'll build
 
-`WS /ws/v1/inspections/{inspectionId}/voice?model=RX-200&tts=true`. The phone streams PCM16 exactly as in Class 1, sends `{"type":"end"}`, and gets one more message: what we heard, the `/diagnose` answer, and the answer as a spoken WAV. In `recorded` mode the six shipped clips get real Gemini transcripts, answers and speech, for free:
+`WS /ws/v1/inspections/{inspectionId}/voice?model=SLR5500&tts=true`. The phone streams PCM16 exactly as in Day 1, sends `{"type":"end"}`, and gets one more message: what we heard, the `/diagnose` answer, and the answer as a spoken WAV. In `recorded` mode the six shipped clips get real Gemini transcripts, answers and speech, for free:
 
 ```text
-▶ q04-fan-torque (RX-200, 5.1 s, answerable)
-  spoken:     What torque should I use on the fan mounting screws when I replace the PA fan?
-  complete:   163116 bytes, 5.1 s
-  transcript: What torque should I use on the fan mounting screws when I replace the PA fan?  [recorded]
+▶ q04-sensitivity (SLR5500, 4.7 s, answerable)
+  spoken:     What is the receiver sensitivity of the SLR 5500?
+  complete:   150536 bytes, 4.7 s
+  transcript: What is the receiver sensitivity of the SLR 5500?  [recorded]
   answer:     answered [recorded, cache bypass]
-              When replacing the PA fan assembly, the four fan mounting screws should be tightened to 0.6 N·m
-              using a calibrated torque driver, according to version 3.1 of the manual.
-  audio:      /tmp/fielddx-voice/q04-fan-torque-answer.wav (605308 bytes, 12.4 s)
+              According to the newest source (slr5500-datasheet-2023 published in 2023), the receiver
+              sensitivity is 0.22 uV for both 12 dB SINAD and 5% BER. The older source from 2015 gives a
+              different value of 0.3 uV.
+  audio:      /tmp/fielddx-voice/q04-sensitivity-answer.wav (983600 bytes, 20.3 s)
 ```
 
 The final message, shortened. `cache` says `bypass` until Lab 4.3 puts Redis in front of `/diagnose`:
 
 ```json
 {"type": "answer",
- "transcript": {"text": "What torque should I use ...?", "durationSeconds": 5.1, "sha256": "7d30f894...",
+ "transcript": {"text": "What is the receiver sensitivity of the SLR 5500?", "durationSeconds": 4.7, "sha256": "f034f1fe...",
                 "model": "gemini-3.5-flash-lite", "provider": "recorded", "warnings": []},
- "answer": {"status": "answered", "summary": "... 0.6 N·m ...", "steps": [...], "citations": [...],
-            "warnings": ["superseded: rx-200-manual-v3.0#6-procedures-6-1-replacing-the-pa-fan-assembly#0 (v3.0) ..."],
-            "usage": {"inputTokens": 1375, "outputTokens": 183, "estCostUsd": 0.0002107, "cached": false},
+ "answer": {"status": "answered", "summary": "... 0.22 uV ... 0.3 uV.", "steps": [...], "citations": [...],
+            "warnings": [],
+            "usage": {"inputTokens": 2055, "outputTokens": 209, "estCostUsd": 0.0002891, "cached": false},
             "provider": "recorded"},
  "cache": "bypass",
  "audioBase64": "UklGRiQsAQBXQVZF..."}
@@ -36,7 +37,7 @@ The final message, shortened. `cache` says `bypass` until Lab 4.3 puts Redis in 
 - [ ] You've read [Lesson 4.3](../../lessons/03-audio-stt-tts.md).
 - [ ] You're in `classes/4-multimodal/start`. Search for `TODO(lab4.2)`: there are four markers in two files.
 - [ ] Already given, so read them: `Transcript`, `VoiceAnswer` and `VoiceError` in `app/models/multimodal.py`; `wav_info` and `wav_pcm` in `app/services/audio.py`; `SpeechCache` and `speech_text` in `app/services/voice.py`; `speech_key` in `app/services/multimodal.py`; `VoiceServices`, `receive_audio`, `question_from` and `error_for` in `app/api/voice.py`.
-- [ ] For Step 5: `make db-up` and `make index` (as in Class 3). Redis isn't needed: without Lab 4.3, the answers say `cache: bypass`.
+- [ ] For Step 5: `make db-up` and `make index` (as in Day 3). Redis isn't needed: without Lab 4.3, the answers say `cache: bypass`.
 - [ ] Lab 4.1 isn't needed. This lab stands alone.
 
 Run `make lab N=2` now: `✘ Lab 4.2   0/12 passing   (12 to go)`, with all four TODOs listed.
@@ -110,7 +111,7 @@ Find `# TODO(lab4.2): Shorten, look in the cache, synthesize, remember.`
 `text.split()[:max_words]` keeps the first words. Test `if cache is None`, not `cache or SPEECH_CACHE`: an empty dict is falsy, so a caller's fresh `{}` would be swapped for the global cache. `tts.synthesize(text)` returns a `SpeechAudio`; its `.wav` holds the bytes.
 </details>
 
-**If your class is behind,** the trainer may skip text-to-speech. Paste the answer below and move on, and use `TTS=0` in Step 5.
+**If your class is behind,** the trainer may skip text-to-speech. The trainer shares the answer: paste it and move on, and use `TTS=0` in Step 5.
 
 Check:
 
@@ -122,7 +123,7 @@ uv run pytest -m lab4_2 -k test_speak
 2 passed, 1 skipped, 206 deselected
 ```
 
-**Predict, then run.** With an empty cache `c`, you call `speak("Reseat the fan connector J7 now.", tts, max_words=3, cache=c)`, then `speak("Reseat   the fan", tts, cache=c)`. How many times does `tts.synthesize` run? Guess, then try it in `uv run python` with `tts = RecordingTextToSpeech()` (`from tests.fakes import RecordingTextToSpeech`) and look at `tts.texts`.
+**Predict, then run.** With an empty cache `c`, you call `speak("Refit the fan module now.", tts, max_words=3, cache=c)`, then `speak("Refit   the fan", tts, cache=c)`. How many times does `tts.synthesize` run? Guess, then try it in `uv run python` with `tts = RecordingTextToSpeech()` (`from tests.fakes import RecordingTextToSpeech`) and look at `tts.texts`.
 
 Use `-k test_speak`, not `-k speak`: `-k speak` also selects `test_voice_socket_can_speak_the_answer` (3 tests). And `-k voice` selects all 12, because `-k` also matches the module name, `test_lab4_2_voice.py`.
 
@@ -131,7 +132,7 @@ Use `-k test_speak`, not `-k speak`: `-k speak` also selects `test_voice_socket_
 In `app/api/voice.py`, find `# TODO(lab4.2): Run the voice pipeline: audio -> STT -> diagnose -> (TTS) -> answer.` The comment has five steps. The flow:
 
 ```text
-accept -> receive_audio (given: Class 1's protocol) -> None? return
+accept -> receive_audio (given: Day 1's protocol) -> None? return
        -> transcribe(pcm_to_wav(buffer.audio()))      in a thread
        -> question_from(transcript)  -> a question? voice.diagnose(DiagnosisRequest)   in a thread
        -> tts? speak(speech_text(answer)) -> Base64    in a thread
@@ -143,7 +144,7 @@ Four rules:
 
 - **No question, no tokens.** If `question_from` returns `None` (nothing usable heard), don't call `voice.diagnose`. Send the answer with `answer=None` and `cache="bypass"`. With `tts=true`, `speech_text(None)` still says "Sorry, I could not hear a question."
 - **Blocking work goes to a thread.** STT, `/diagnose` (psycopg, the chain) and TTS all block, so each goes through `asyncio.to_thread`.
-- **`voice.diagnose` returns a `CacheOutcome`**: the response is `outcome.response` and the cache status `outcome.status`. It's Class 3's `/diagnose` behind Lab 4.3's cache.
+- **`voice.diagnose` returns a `CacheOutcome`**: the response is `outcome.response` and the cache status `outcome.status`. It's Day 3's `/diagnose` behind Lab 4.3's cache.
 - **Errors become one message, then a close.** Catch `AppError` around the work and call `close_with(websocket, *error_for(exc))`: a STT or Gemini failure sends `{"type":"error","code":"upstream_unavailable",...}` and closes with 1011.
 
 <details><summary>Hint</summary>
@@ -161,7 +162,7 @@ uv run pytest -m lab4_2 -k voice_socket
 5 passed, 1 skipped, 203 deselected
 ```
 
-The tests replace `get_voice_services` with fakes (`ScriptedSpeechToText`, a recording TTS and a fake diagnoser), so they need no database. The last one, `test_voice_socket_with_a_shipped_clip_in_recorded_mode`, streams `q01-fan-alarm.wav` and checks that recorded STT found its transcript by the PCM's sha256.
+The tests replace `get_voice_services` with fakes (`ScriptedSpeechToText`, a recording TTS and a fake diagnoser), so they need no database. The last one, `test_voice_socket_with_a_shipped_clip_in_recorded_mode`, streams `q01-fan-seated.wav` and checks that recorded STT found its transcript by the PCM's sha256.
 
 ### Step 5: Ask by voice
 
@@ -180,35 +181,36 @@ You get the q04 output from the top of this page, and q01. The first line is the
 ```text
 Tenant demo-08e77087
 
-▶ q01-fan-alarm (RX-200, 6.0 s, answerable)
-  spoken:     The cooling fan on the amplifier stopped, and the fan light is blinking red. What should I check first?
-  complete:   190604 bytes, 5.96 s
-  transcript: The cooling fan on the amplifier stopped and the fan light is blinking red. What should I check first?  [recorded]
+▶ q01-fan-seated (SLR5500, 4.6 s, answerable)
+  spoken:     I'm fitting a new fan module in the repeater. How do I know it's seated properly?
+  complete:   147370 bytes, 4.61 s
+  transcript: I'm fitting a new fan module in the repeater. How do I know it's seated properly?  [recorded]
   answer:     answered [recorded, cache bypass]
-              The cooling fan stopped and the FAN LED is blinking red due to a loose fan connector J7 or J8.
-     1. Put the transmitter in standby, reseat J7 and J8, check the alarm clears within 30 s  ['rx-200-manual-v3.1#5-troubleshooting-5-1-pa-fan-alarm-pa-fan-fail#0']
-  audio:      /tmp/fielddx-voice/q01-fan-alarm-answer.wav (376828 bytes, 7.7 s; play: afplay /tmp/fielddx-voice/q01-fan-alarm-answer.wav)
-  round trip: 107 ms
+              You will know the fan module is seated properly when you hear two audible snaps and verify inside the fan shroud that both the top and bottom mounting bracket tabs are fully engaged with the teeth of the base frame.
+     1. Push the fan assembly towards the main frame until both tabs are fully snapped and engaged, listening for two audible snaps.  ['slr5500-bsim-aa#11-...-11-6-1-6-fan-installation#0', 'wo-sr-001083#...', ...]
+     2. Look inside the fan shroud for each fan to make sure both the top and bottom mounting bracket tabs are fully engaged with the teeth of the base frame.  ['slr5500-bsim-aa#11-...-11-6-1-6-fan-installation#0']
+  audio:      /tmp/fielddx-voice/q01-fan-seated-answer.wav (610640 bytes, 12.6 s; play: afplay /tmp/fielddx-voice/q01-fan-seated-answer.wav)
+  round trip: 98 ms
 ```
 
 `cache bypass` until Lab 4.3 is done; `cache miss` after. The spoken answers are saved in your system's temp folder, under `fielddx-voice/`: `/tmp/fielddx-voice/` in the Dev Container, `$TMPDIR/fielddx-voice/` on a Mac. On a Mac, `afplay` plays them. In the Dev Container there's no speaker, so write them into your project with `--out` and open them from VS Code's Explorer (it can play WAV files):
 
 ```bash
-uv run python -m scripts.demo_voice q04-fan-torque --server ws://localhost:8000 --out answers
+uv run python -m scripts.demo_voice q04-sensitivity --server ws://localhost:8000 --out answers
 ```
 
-q04's answer is the RX-200 v3.1 torque, 0.6 N·m. Its `answer.warnings` (in the JSON, not in the demo's printout) include two `superseded:` lines: the v3.0 sections with the old 1.2 N·m value were dropped before the model saw them, as in Class 3.
+q04's answer is Day 3's version trap, asked out loud: 0.22 uV from the 2023 data sheet, with a note that the 2015 manual says 0.3 uV. Listen to it: the spoken summary even reads out the document id. Speech shows that a summary written for the screen isn't always one to read aloud.
 
 Now the other clips:
 
 ```bash
-make demo-voice CLIPS="q05-storm-noisy q06-warranty-out-of-scope"
+make demo-voice CLIPS="q05-storm-noisy q06-price-out-of-scope"
 ```
 
-- **q05** (noisy): the transcript says "the **TX-Lite** is amber" for "the TX light is amber". The answer is still right (surge arrestor, water in the jumper). This clip has no recorded speech, so you hear the fake voice: a 2.6 s tone.
+- **q05** (noisy): the clip says "What fixed it at other sites?" and the transcript says "**What's fixed it at other site?**". The answer is still right: replace the GPS surge arrestor, cited to five work orders, because "lightning storm" and "reference light" carried the meaning.
 - **q06** (out of scope): `insufficient_evidence`, and the spoken answer is the recorded decline: "I don't have enough evidence in the manuals or the service history to answer this safely. Please escalate to second-line support."
 
-q03 has no recorded speech either (a 3.0 s tone). Text only: `make demo-voice TTS=0`.
+Every clip has recorded speech. Text only: `make demo-voice TTS=0`.
 
 ## Check your work
 
@@ -224,13 +226,13 @@ make lab N=2
 
 Also try, with `make run` going:
 
-- Leave out `?model=` (or use `model=RX-500`): the connection is refused with HTTP 403 before it opens. Every question must name the equipment model, and FastAPI rejects a WebSocket with a bad query parameter that way.
+- Leave out `?model=` (or use `model=SLR8000`): the connection is refused with HTTP 403 before it opens. Every question must name the equipment model, and FastAPI rejects a WebSocket with a bad query parameter that way.
 - Send one second of silence (`bytes(32_000)`) with `tts=true`, for example by adapting `scripts/demo_voice.py`. You get `"text": "[unrecognized audio]"`, `"provider": "fake"`, `recording-miss: answered by fake model`, `"answer": null`, and the recorded "Sorry, I could not hear a question" speech.
 - In the `make run` terminal, find the `voice-answer` log line.
 
 ## Stretch goals (if you finish early)
 
-- Run `make demo-voice CLIPS="q01-fan-alarm q01-fan-alarm"`. Both answers say `cache bypass`, and both cost the same tokens. After Lab 4.3, the second one says `cache hit-exact` and costs none.
+- Run `make demo-voice CLIPS="q01-fan-seated q01-fan-seated"`. Both answers say `cache bypass`, and both cost the same tokens. After Lab 4.3, the second one says `cache hit-exact` and costs none.
 - Make a 48 kHz WAV (`pcm_to_wav(pcm, rate=48_000)`) and pass it to `transcribe`. Read the `BadAudioError` text. Would a technician's app developer know what to fix?
 - `speech_text` speaks only the summary. Change it locally to add step 1, and count the words. When does the 40-word cap cut it?
 

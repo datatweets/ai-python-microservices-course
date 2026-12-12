@@ -1,6 +1,6 @@
-# Class 5: Python QA and integration testing (PyTest, Testcontainers, CI, end to end)
+# Day 5: Python QA and integration testing (PyTest, Testcontainers, CI, end to end)
 
-The whole **Field Diagnosis Assistant** from Classes 1–4 (intake, knowledge index, cited
+The whole **Field Diagnosis Assistant** from Days 1–4 (intake, knowledge index, cited
 RAG answers, vision, voice and the Redis cache), complete and working. Today you don't
 write app code: you write the **tests** that keep it stable before the C# ACL bridge
 depends on it, a **CI pipeline** that runs them, and you run the whole assistant end to end.

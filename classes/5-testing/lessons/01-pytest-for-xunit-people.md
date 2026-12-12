@@ -1,11 +1,11 @@
 # Lesson 5.1: pytest for xUnit people: fixtures, scopes, parametrize, markers
 
 > **In this lesson** you'll map what you know from xUnit and NUnit onto pytest: fixtures and their scopes, `parametrize`, markers, `conftest.py`, and the built-in `tmp_path` and `monkeypatch`.
-> **Time:** 10 min read + 5 min try-it · **You need:** the Class 5 starter set up (`make setup`), and the [pytest cheat sheet](../../../reference/pytest-vs-xunit.md) open in a tab
+> **Time:** 10 min read + 5 min try-it · **You need:** the Day 5 starter set up (`make setup`), and the [pytest cheat sheet](../../../reference/pytest-vs-xunit.md) open in a tab
 
 ## Why this matters
 
-The Field Diagnosis Assistant already has about 250 tests from Classes 1–4. Some need nothing, some need Docker, and some replay recorded Gemini answers. Before the C# team builds on our API, those tests must be easy to read, quick to select, and honest about what they need. pytest does all of that with a few ideas you already know from xUnit under different names.
+The Field Diagnosis Assistant already has about 250 tests from Days 1–4. Some need nothing, some need Docker, and some replay recorded Gemini answers. Before the C# team builds on our API, those tests must be easy to read, quick to select, and honest about what they need. pytest does all of that with a few ideas you already know from xUnit under different names.
 
 ## The idea
 
@@ -14,8 +14,8 @@ The Field Diagnosis Assistant already has about 250 tests from Classes 1–4. So
 A **test** is any function whose name starts with `test_`, in a file whose name starts with `test_`. There is no `[Fact]` and no test class. You check things with plain `assert`. pytest rewrites the statement, so a failure shows both sides:
 
 ```text
-E   AssertionError: RX-500 is not a Northwind model
-E   assert 'RX-500' in ['RX-200', 'RX-300', 'PX-50']
+E   AssertionError: SYNC_LOSS is not a Northwind alarm code
+E   assert 'SYNC_LOSS' in ['FAN_FAIL', 'REF_LOSS', 'VSWR_HIGH']
 ```
 
 The text after the comma (`assert x, "message"`) is the message. Our tests always write one that says what went wrong.
@@ -65,8 +65,8 @@ Fixtures in `tests/conftest.py` are available to every test in `tests/`, with no
 
 ```python
 @pytest.mark.parametrize(("severity", "symptoms", "expected"), [
-    pytest.param("high", ["PA fan alarm"], "P2", id="high-is-p2"),
-    pytest.param("medium", ["Smoke from the PA shelf"], "P2", id="smoke-moves-up"),
+    pytest.param("high", ["Fan alarm"], "P2", id="high-is-p2"),
+    pytest.param("medium", ["Smoke from the PA module"], "P2", id="smoke-moves-up"),
 ])
 def test_compute_priority_table(severity: str, symptoms: list[str], expected: str) -> None:
 ```
@@ -105,15 +105,15 @@ import pytest
 
 
 @pytest.fixture(scope="module")
-def shelf():
-    print("\nopen the shelf")  # runs once for the whole file
-    yield ["RX-200", "RX-300", "PX-50"]
-    print("\nclose the shelf")  # teardown: after the last test
+def codes():
+    print("\nopen the code list")  # runs once for the whole file
+    yield ["FAN_FAIL", "REF_LOSS", "VSWR_HIGH"]
+    print("\nclose the code list")  # teardown: after the last test
 
 
-@pytest.mark.parametrize("model", ["RX-200", "PX-50", "RX-500"])
-def test_model_is_on_the_shelf(shelf: list[str], model: str) -> None:
-    assert model in shelf, f"{model} is not a Northwind model"
+@pytest.mark.parametrize("code", ["FAN_FAIL", "VSWR_HIGH", "SYNC_LOSS"])
+def test_alarm_code_is_known(codes: list[str], code: str) -> None:
+    assert code in codes, f"{code} is not a Northwind alarm code"
 ```
 
 ```bash
@@ -121,24 +121,24 @@ uv run pytest tests/test_scratch.py -v -s
 ```
 
 ```text
-tests/test_scratch.py::test_model_is_on_the_shelf[RX-200]
-open the shelf
+tests/test_scratch.py::test_alarm_code_is_known[FAN_FAIL]
+open the code list
 PASSED
-tests/test_scratch.py::test_model_is_on_the_shelf[PX-50] PASSED
-tests/test_scratch.py::test_model_is_on_the_shelf[RX-500] FAILED
-close the shelf
+tests/test_scratch.py::test_alarm_code_is_known[VSWR_HIGH] PASSED
+tests/test_scratch.py::test_alarm_code_is_known[SYNC_LOSS] FAILED
+close the code list
 ...
-E   AssertionError: RX-500 is not a Northwind model
-E   assert 'RX-500' in ['RX-200', 'RX-300', 'PX-50']
-========================= 1 failed, 2 passed in 0.11s ==========================
+E   AssertionError: SYNC_LOSS is not a Northwind alarm code
+E   assert 'SYNC_LOSS' in ['FAN_FAIL', 'REF_LOSS', 'VSWR_HIGH']
+========================= 1 failed, 2 passed in 0.10s ==========================
 ```
 
 Three rows, three tests. The module-scoped fixture opened once and closed after the last test. `-s` shows `print()` output, which pytest normally captures.
 
 ## Try it
 
-1. Change `scope="module"` to the default (delete the argument) and run again. How many times does "open the shelf" print now? (Three: once per test.)
-2. Run `uv run pytest tests/test_scratch.py -k "PX"`. Which rows run? (Only `PX-50`: `-k` matches the id in brackets.)
+1. Change `scope="module"` to the default (delete the argument) and run again. How many times does "open the code list" print now? (Three: once per test.)
+2. Run `uv run pytest tests/test_scratch.py -k "VSWR"`. Which rows run? (Only `VSWR_HIGH`: `-k` matches the id in brackets.)
 3. In `start/`, run `uv run pytest -m "lab5_1" --collect-only -q` to list the Lab 5.1 tests without running them. The starter's priority table has one placeholder row; you'll add the real ones in Lab 5.1.
 
 ## Watch out

@@ -21,28 +21,28 @@ from app.services.fake_llm import FakeDiagnosisLLM
 
 pytestmark = pytest.mark.lab3_1
 
-NOTE = "Fan 2 was not spinning at 08:40. Replaced the PA fan assembly and checked 3100 rpm."
+NOTE = "Fan 2 was not spinning at 08:40. Replaced fan module 2 and the alarm cleared."
 
-SMALL_MANUAL = """# 5. Troubleshooting
+SMALL_MANUAL = """# 1. SLR 5000 Series Repeater
 
-Use this section when an alarm is active.
+Use this section when the Status LED is not green.
 
-## 5.1 PA fan alarm (PA_FAN_FAIL)
+## 1.7 RDAC and LEDs
 
-Fan stopped. Reseat J7 and J8.
+Status LED solid red. Read the alarm log with RDAC.
 
-## 5.2 Low transmit power (TX_POWER_LOW)
+## 1.9 Model chart
 
-Check the surge arrestor.
+The UHF PA kit is PMTE4023.
 """
 
 
 @pytest.fixture
-def rx300_manual(course_data_dir: Path) -> str:
-    """The RX-300 manual body (it has the long 16-row alarm table)."""
+def slr_manual(course_data_dir: Path) -> str:
+    """The SLR 5500 service manual body (it has the long 25-row Aux pinout table)."""
     from app.ingest.manuals import parse_front_matter
 
-    text = (course_data_dir / "manuals" / "rx-300-v2.0.md").read_text(encoding="utf-8")
+    text = (course_data_dir / "manuals" / "slr5500-bsim-aa.md").read_text(encoding="utf-8")
     return parse_front_matter(text)[1]
 
 
@@ -59,34 +59,34 @@ def test_summary_chain_is_prompt_then_model_then_parser() -> None:
 
 
 def test_summary_chain_works_with_any_chat_model() -> None:
-    other = FakeListChatModel(responses=["Fan replaced; 3100 rpm after the fix."])
+    other = FakeListChatModel(responses=["Fan replaced; the alarm cleared."])
     summary = build_summary_chain(other).invoke({"text": NOTE})
-    assert summary == "Fan replaced; 3100 rpm after the fix.", (
+    assert summary == "Fan replaced; the alarm cleared.", (
         "Use the llm argument; don't build a model inside the function"
     )
 
 
 def test_triage_chain_returns_a_triage_hint() -> None:
     hint = build_triage_chain(FakeDiagnosisLLM()).invoke(
-        triage_inputs("RX-200", ["PA fan alarm", "Tx power low"])
+        triage_inputs("SLR5500", ["Fan alarm", "Tx power low"])
     )
     assert isinstance(hint, TriageHint), "Use llm.with_structured_output(TriageHint)"
-    assert hint.likely_alarm == "PA_FAN_FAIL"
-    assert hint.component == "PA fan assembly"
+    assert hint.likely_alarm == "FAN_FAIL"
+    assert hint.component == "front fan modules"
 
 
 @pytest.mark.parametrize(
     ("symptoms", "alarm"),
-    [(["Lost GPS timing"], "SYNC_LOSS"), (["Strange smell"], "UNKNOWN")],
+    [(["Reference LED off"], "REF_LOSS"), (["Strange smell"], "UNKNOWN")],
 )
 def test_triage_chain_uses_the_symptoms(symptoms: list[str], alarm: str) -> None:
-    hint = build_triage_chain(FakeDiagnosisLLM()).invoke(triage_inputs("RX-300", symptoms))
+    hint = build_triage_chain(FakeDiagnosisLLM()).invoke(triage_inputs("SLR5500", symptoms))
     assert hint.likely_alarm == alarm, "Pipe TRIAGE_PROMPT into the structured model"
 
 
 def test_triage_chain_calls_the_model_once() -> None:
     llm = FakeDiagnosisLLM()
-    build_triage_chain(llm).invoke(triage_inputs("PX-50", ["Shelf too hot"]))
+    build_triage_chain(llm).invoke(triage_inputs("SLR5500", ["Repeater too hot"]))
     assert llm.calls == 1, "One chain run = one model call"
 
 
@@ -94,20 +94,22 @@ def test_split_manual_keeps_the_headings_as_metadata() -> None:
     docs = split_manual(SMALL_MANUAL)
     sections = [section_path(doc.metadata) for doc in docs]
     assert sections == [
-        "5. Troubleshooting",
-        "5. Troubleshooting > 5.1 PA fan alarm (PA_FAN_FAIL)",
-        "5. Troubleshooting > 5.2 Low transmit power (TX_POWER_LOW)",
+        "1. SLR 5000 Series Repeater",
+        "1. SLR 5000 Series Repeater > 1.7 RDAC and LEDs",
+        "1. SLR 5000 Series Repeater > 1.9 Model chart",
     ], "Split with MarkdownHeaderTextSplitter(headers_to_split_on=HEADERS_TO_SPLIT_ON) first"
-    assert docs[1].page_content == "Fan stopped. Reseat J7 and J8."
+    assert docs[1].page_content == "Status LED solid red. Read the alarm log with RDAC."
 
 
-def test_split_manual_cuts_long_sections_to_size(rx300_manual: str) -> None:
-    docs = split_manual(rx300_manual, chunk_size=600, chunk_overlap=80)
+def test_split_manual_cuts_long_sections_to_size(slr_manual: str) -> None:
+    docs = split_manual(slr_manual, chunk_size=600, chunk_overlap=80)
     assert max(len(doc.page_content) for doc in docs) <= 600, (
         "Then run RecursiveCharacterTextSplitter(chunk_size=..., chunk_overlap=...)"
     )
-    table = [doc for doc in docs if doc.metadata.get("h2") == "4.2 Alarm code table"]
-    assert len(table) >= 2, "The 16-row alarm table is longer than one chunk"
+    table = [
+        doc for doc in docs if doc.metadata.get("h2") == "7.2.8 Auxiliary (Aux) connector pinout"
+    ]
+    assert len(table) >= 2, "The 25-row Aux pinout table is longer than one chunk"
     assert all(doc.metadata.get("h1") for doc in docs), (
         "Use sizer.split_documents(sections) so every piece keeps its heading metadata"
     )
@@ -123,14 +125,14 @@ def test_split_manual_overlaps_neighbouring_pieces() -> None:
     )
 
 
-def test_split_manual_uses_the_default_sizes(rx300_manual: str) -> None:
-    docs = split_manual(rx300_manual)
+def test_split_manual_uses_the_default_sizes(slr_manual: str) -> None:
+    docs = split_manual(slr_manual)
     assert max(len(doc.page_content) for doc in docs) <= 1200, "Default chunk_size is 1200"
-    assert len(docs) < 25
+    assert len(docs) < 45
 
 
 def test_local_langchain_embeddings_give_768_numbers() -> None:
     embeddings = LocalLangChainEmbeddings()
-    vectors = embeddings.embed_documents(["PA fan alarm", "VSWR high"])
+    vectors = embeddings.embed_documents(["Fan alarm", "VSWR high"])
     assert len(vectors) == 2 and len(vectors[0]) == 768
-    assert embeddings.embed_query("PA fan alarm") == pytest.approx(vectors[0])
+    assert embeddings.embed_query("Fan alarm") == pytest.approx(vectors[0])

@@ -1,0 +1,15 @@
+{
+  "key": "feaba72e02062363ba62b153",
+  "model": "gemini-3.5-flash-lite",
+  "file": "rack-03-slr5500-rx-empty.jpg",
+  "sha256": "1f5a4e914bc9ad02d2e3122a510602d7b2d06a8f6eff427c7203c6f3284a5964",
+  "prompt": "You are reading a photo of the rear panel of a Motorola SLR 5500 repeater in a radio-site rack.\nReport only what you see. Don't judge whether the wiring is correct.\n- cables: every cable plugged into a port from the list below. Look at the connector\n  itself, where the plug meets the jack, not where the cable runs. Give the printed label\n  of that port at one end (for example \"Rx\" or \"Ethernet 1\"), and the label at the other\n  end if you can see it. Use null for an end that leaves the photo or can't be read.\n- emptyPorts: the ports from the list below with nothing plugged in. A port is empty only\n  if you can see the open socket; a plug seated in it is a cable end.\n- portBoxes: each port from the list below that you can see, with its box_2d as\n  [ymin, xmin, ymax, xmax] normalized to 0-1000.\nphotoReadable is false if the photo is too blurry, dark or partial to read the labels.\nPorts: Tx, Rx, REF, AUX, Ethernet 1, Ethernet 2, AC",
+  "recordedAt": "2026-12-11T22:54:49+00:00",
+  "response": {
+    "content": "{\n  \"photoReadable\": true,\n  \"cables\": [\n    {\n      \"cable\": \"AC power cord with black plug\",\n      \"endA\": \"AC\",\n      \"endB\": null\n    },\n    {\n      \"cable\": \"blue Ethernet patch cable\",\n      \"endA\": \"Ethernet 1\",\n      \"endB\": null\n    },\n    {\n      \"cable\": \"thick black coaxial cable\",\n      \"endA\": \"Tx\",\n      \"endB\": null\n    }\n  ],\n  \"emptyPorts\": [\n    \"Ethernet 2\",\n    \"AUX\",\n    \"Rx\",\n    \"REF\"\n  ],\n  \"portBoxes\": [\n    {\n      \"port\": \"Ethernet 2\",\n      \"box_2d\": [460, 360, 513, 396]\n    },\n    {\n      \"port\": \"Ethernet 1\",\n      \"box_2d\": [460, 412, 513, 447]\n    },\n    {\n      \"port\": \"AUX\",\n      \"box_2d\": [460, 464, 516, 567]\n    },\n    {\n      \"port\": \"Rx\",\n      \"box_2d\": [461, 577, 515, 608]\n    },\n    {\n      \"port\": \"REF\",\n      \"box_2d\": [460, 616, 515, 646]\n    },\n    {\n      \"port\": \"Tx\",\n      \"box_2d\": [460, 786, 519, 828]\n    },\n    {\n      \"port\": \"AC\",\n      \"box_2d\": [461, 99, 520, 172]\n    }\n  ]\n}",
+    "usage": {
+      "input_tokens": 1365,
+      "output_tokens": 467
+    }
+  }
+}

@@ -1,7 +1,7 @@
 [project]
 name = "field-diagnosis-class2"
 version = "1.0.0"
-description = "Class 2: Vector databases & semantic search. Knowledge index for the Field Diagnosis Assistant."
+description = "Day 2: Vector databases & semantic search. Knowledge index for the Field Diagnosis Assistant."
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "fastapi[standard]==0.165.0",
@@ -14,7 +14,7 @@ dependencies = [
     "uvicorn[standard]==0.54.0",
     # Used by scripts/send_audio.py (a small WebSocket client).
     "websockets==17.4",
-    # Class 2: Postgres + pgvector, embeddings, corporate TLS.
+    # Day 2: Postgres + pgvector, embeddings, corporate TLS.
     "psycopg[binary]==3.3.9",
     "pgvector==0.5.1",
     "numpy==2.5.5",
@@ -50,6 +50,7 @@ markers = [
     "lab1_3: Lab 1.3 Inspection intake API",
     "lab1_4: Lab 1.4 Contracts and the C# ACL",
     "lab1_5: Lab 1.5 Image upload and audio streaming",
+    "lab2_0: Lab 2.0 Search by meaning, from scratch",
     "lab2_1: Lab 2.1 Flatten and sanitize legacy data",
     "lab2_2: Lab 2.2 Chunk and embed with provenance",
     "lab2_3: Lab 2.3 Knowledge index and search API",

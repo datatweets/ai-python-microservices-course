@@ -121,7 +121,7 @@ SITE-0017: severity=high
    ```python
    1 + 1
    "SITE-" + "0042"
-   len(["PA fan alarm", "Tx power low"])
+   len(["Fan alarm", "Tx power low"])
    ```
 
    You'll see `2`, `'SITE-0042'` and `2`.

@@ -30,7 +30,7 @@ pytestmark = pytest.mark.lab4_1
 
 RACK_URL = f"/api/v1/inspections/{uuid.uuid4()}/rack-check"
 OK = {"verdict": "ok", "findings": [], "confidence": 0.9}
-FAULT = {"component": "fan J7", "issue": "plug is out of its socket", "severity": "high"}
+FAULT = {"component": "Rx jack", "issue": "nothing is plugged into Rx", "severity": "high"}
 
 
 # ---- prepare_image ----
@@ -116,7 +116,7 @@ def test_check_rack_sends_the_image_and_the_prompt_and_reads_the_verdict() -> No
     assert call["contents"][0] == to_inline_part(img), "Send the image first (to_inline_part)"
     assert RACK_CHECK_PROMPT in call["contents"], "Send RACK_CHECK_PROMPT with the image"
     assert call["schema"] is RackCheckAnswer and call["sha256"] == img.sha256
-    assert result.verdict == "miswired" and result.findings[0].component == "fan J7"
+    assert result.verdict == "miswired" and result.findings[0].component == "Rx jack"
     assert (result.model, result.provider, result.confidence) == ("scripted-vision", "fake", 0.93)
 
 

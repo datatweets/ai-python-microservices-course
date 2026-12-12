@@ -1,6 +1,6 @@
 # Lesson 1.1: The Dev Container and your tools
 
-> **In this lesson** you'll find your way around the Class 1 project and the four commands you'll use all day.
+> **In this lesson** you'll find your way around the Day 1 project and the four commands you'll use all day.
 > **Time:** 10 min read + 5 min try-it · **You need:** the Dev Container open and `bash scripts/check-setup.sh` all ✔
 
 ## Why this matters
@@ -77,7 +77,7 @@ tests/test_smoke.py ....                                                 [100%]
 ============================== 4 passed in 0.02s ===============================
 ```
 
-Then run Lab 1.1's tests. Each failure is one line that names the TODO:
+Then run one lab's tests, for example the optional Lab 1.1. Each failure is one line that names the TODO:
 
 ```bash
 make lab N=1
@@ -85,20 +85,20 @@ make lab N=1
 
 ```text
 ____________________ test_parse_firmware_returns_three_ints ____________________
-NOT DONE YET → TODO(lab1.1): Split on '.' and return three ints.
+NOT DONE YET → TODO(lab1.1): Drop the leading 'R', split on '.' and return three ints.
   (search the code for 'TODO(lab1.1)')
 ...
 FAILED tests/test_lab1_1_python_drills.py::test_top_n_sorts_by_count_then_name
-================= 12 failed, 1 passed, 57 deselected in 0.07s ==================
+================= 12 failed, 1 passed, 73 deselected in 0.10s ==================
 ================================= Lab progress =================================
-  ✘ Lab 1.1   1/13 passing   (12 to go)
+  · Lab 1.1   1/13 passing   (optional practice)
 
-  Not done yet (that's expected while you work through the labs):
+  Optional practice still open:
     • TODO(lab1.1): Count each 'severity' value; return a plain dict.
     • TODO(lab1.1): Read the JSON file; wrap failures in SiteConfigError.
-    • TODO(lab1.1): Return True if the firmware major is below 4.
+    • TODO(lab1.1): Return True if the firmware major is below 2.
     • TODO(lab1.1): Sort by count (high to low), then name; keep n.
-    • TODO(lab1.1): Split on '.' and return three ints.
+    • TODO(lab1.1): Drop the leading 'R', split on '.' and return three ints.
     • TODO(lab1.1): Trim, lowercase and dedupe the symptoms.
 ```
 

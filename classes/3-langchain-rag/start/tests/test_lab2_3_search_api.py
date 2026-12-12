@@ -36,7 +36,9 @@ SEARCH = "/api/v1/knowledge/search"
 
 def hit(chunk_id: str, score: float = 0.0) -> SearchHit:
     """A minimal search hit."""
-    return SearchHit(chunk_id, "doc", "manual", "RX-200", "3.1", "section", "text", score)
+    return SearchHit(
+        chunk_id, "doc", "manual", "SLR5500", "MN001437A01-AA", "section", "text", score
+    )
 
 
 @pytest.fixture
@@ -81,27 +83,27 @@ def test_search_endpoint_hybrid_is_the_default(
 
     def fake_hybrid(conn, query_text, query_vec, *, k, filters, column):  # noqa: ANN001, ANN202
         calls.append({"query": query_text, "k": k, "filters": filters, "column": column})
-        return [hit("rx-200-manual-v3.1#5-1#0", 0.0328)]
+        return [hit("slr5500-bsim-aa#11-6#0", 0.0328)]
 
     monkeypatch.setattr(retrieval, "hybrid_search", fake_hybrid)
-    response = client.post(SEARCH, json={"query": "  PA fan alarm  "})
+    response = client.post(SEARCH, json={"query": "  Fan alarm  "})
     assert response.status_code == 200, response.text
     body = response.json()
-    assert body["query"] == "PA fan alarm" and body["embeddingMode"] == "precomputed"
+    assert body["query"] == "Fan alarm" and body["embeddingMode"] == "precomputed"
     assert body["results"][0] == {
-        "chunkId": "rx-200-manual-v3.1#5-1#0",
+        "chunkId": "slr5500-bsim-aa#11-6#0",
         "docId": "doc",
         "source": "manual",
-        "model": "RX-200",
-        "version": "3.1",
+        "model": "SLR5500",
+        "version": "MN001437A01-AA",
         "section": "section",
         "score": 0.0328,
         "text": "text",
     }, "Return camelCase KnowledgeHit objects"
     assert calls == [
-        {"query": "PA fan alarm", "k": 5, "filters": SearchFilters(), "column": "embedding"}
+        {"query": "Fan alarm", "k": 5, "filters": SearchFilters(), "column": "embedding"}
     ]
-    assert embedder.queries == ["PA fan alarm"]
+    assert embedder.queries == ["Fan alarm"]
 
 
 def test_search_endpoint_semantic_mode_passes_filters_and_column(
@@ -121,7 +123,7 @@ def test_search_endpoint_semantic_mode_passes_filters_and_column(
         "query": "fan noise",
         "k": 3,
         "mode": "semantic",
-        "filters": {"model": "RX-300", "source": "manual"},
+        "filters": {"model": "SLR5500", "source": "manual"},
     }
     with TestClient(app) as client:
         response = client.post(SEARCH, json=body)
@@ -133,7 +135,7 @@ def test_search_endpoint_semantic_mode_passes_filters_and_column(
     }
     assert seen == {
         "k": 3,
-        "filters": SearchFilters(model="RX-300", source="manual"),
+        "filters": SearchFilters(model="SLR5500", source="manual"),
         "column": "embedding_local",
     }
 
@@ -198,16 +200,17 @@ def test_semantic_search_ranks_by_cosine_similarity(indexed: psycopg.Connection)
     query = TopicEmbedder().embed_query("fan fan")
     hits = semantic_search(indexed, query, k=3)
     assert len(hits) == 3, "LIMIT k"
-    assert hits[0].doc_id == "rx-200-manual-v3.1" and hits[0].section == "5.1 PA fan alarm"
+    assert hits[0].doc_id == "slr5500-bsim-aa" and hits[0].section == "11.6.1.6 Fan installation"
     assert hits[0].score == pytest.approx(1.0, abs=0.01), "score = 1 - (embedding <=> query)"
     assert [h.score for h in hits] == sorted((h.score for h in hits), reverse=True), "Best first"
 
 
 @pytest.mark.db
 def test_semantic_search_applies_filters_and_column(indexed: psycopg.Connection) -> None:
-    query = TopicEmbedder().embed_query("sync")
-    rx300 = semantic_search(indexed, query, k=5, filters=SearchFilters(model="RX-300"))
-    assert {h.model for h in rx300} == {"RX-300"} and len(rx300) == 2
+    query = TopicEmbedder().embed_query("reference")
+    datasheet = semantic_search(indexed, query, k=5, filters=SearchFilters(version="06-23"))
+    assert [h.doc_id for h in datasheet] == ["slr5500-datasheet-2023"], "version= filters too"
+    assert semantic_search(indexed, query, k=5, filters=SearchFilters(model="SLR8000")) == []
     orders = semantic_search(indexed, query, k=5, filters=SearchFilters(source="work_order"))
     assert [h.doc_id for h in orders] == ["wo-sr-001037"]
     local = semantic_search(indexed, query, k=1, column="embedding_local")
@@ -216,9 +219,9 @@ def test_semantic_search_applies_filters_and_column(indexed: psycopg.Connection)
 
 @pytest.mark.db
 def test_hybrid_search_finds_exact_codes_and_meaning(indexed: psycopg.Connection) -> None:
-    query_text = "What does E-35 mean?"
+    query_text = "Which kit is PMTE4023?"
     hits = hybrid_search(indexed, query_text, TopicEmbedder().embed_query(query_text), k=3)
-    assert hits[0].doc_id == "rx-300-manual-v2.0", "Full-text search finds the exact code E-35"
+    assert hits[0].section == "1.9 Model chart", "Full-text search finds the exact part PMTE4023"
     assert hits[0].score == pytest.approx(1 / 61 + 1 / 61, rel=0.3), "Hybrid scores are RRF scores"
     assert len(hits) == 3
 
@@ -238,13 +241,13 @@ def test_search_endpoint_against_a_real_database(
             json={
                 "query": "power low after storm",
                 "mode": "semantic",
-                "filters": {"model": "RX-200"},
+                "filters": {"source": "manual"},
             },
         )
     assert response.status_code == 200, response.text
     results = response.json()["results"]
-    assert results[0]["section"] == "5.2 Low power"
-    assert {r["model"] for r in results} == {"RX-200"}
+    assert results[0]["section"] == "1.7 Basic troubleshooting"
+    assert {r["source"] for r in results} == {"manual"}
 
 
 @pytest.mark.db

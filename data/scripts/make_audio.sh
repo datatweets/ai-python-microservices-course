@@ -25,12 +25,12 @@ while IFS='|' read -r id voice text; do
   afconvert -f WAVE -d LEI16@16000 -c 1 "$TMP/$id.aiff" "$TMP/$id.wav"
   echo "spoke $id ($voice)"
 done <<'CLIPS'
-q01-fan-alarm|Samantha|The cooling fan on the amplifier stopped, and the fan light is blinking red. What should I check first?
-q02-gps-holdover|Daniel|The RX-300 lost its GPS reference. How long will it keep transmitting on its own?
-q03-hot-module|Karen|The amplifier shelf is running hot, and only one module is affected. What should I do?
-q04-fan-torque|Reed (English (US))|What torque should I use on the fan mounting screws when I replace the PA fan?
-q05-storm-noisy|Samantha|Coverage dropped after a lightning storm, and the TX light is amber. What could cause it?
-q06-warranty-out-of-scope|Rishi|What is the warranty period on an RX-300?
+q01-fan-seated|Samantha|I'm fitting a new fan module in the repeater. How do I know it's seated properly?
+q02-ref-signal|Daniel|What kind of reference signal can I feed into the REF jack, and at what level?
+q03-hot-cabinet|Karen|Three repeaters share one cabinet, and the middle one runs hot. How should they be spaced?
+q04-sensitivity|Reed (English (US))|What is the receiver sensitivity of the SLR 5500?
+q05-storm-noisy|Samantha|After a lightning storm, the Reference light is off. What fixed it at other sites?
+q06-price-out-of-scope|Rishi|How much does a replacement power supply module cost?
 CLIPS
 
 python3 "$HERE/audio_clips.py" "$TMP" "$OUT"

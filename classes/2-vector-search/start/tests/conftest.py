@@ -146,7 +146,7 @@ def client(app: FastAPI) -> Iterator[TestClient]:
         yield test_client
 
 
-# ---- Class 2: a real pgvector database in a throwaway container (Testcontainers) ----
+# ---- Day 2: a real pgvector database in a throwaway container (Testcontainers) ----
 
 
 def docker_is_reachable() -> bool:

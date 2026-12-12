@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Field Diagnosis Assistant",
-    "description": "\nIntake service for the **Field Diagnosis Assistant**. A field technician sends an\ninspection (site, equipment, symptoms), optionally a rack photo or a voice question.\nThe service validates it, computes a priority and registers a work order with the\nC# Anti-Corruption Layer (ACL). Errors use ProblemDetails (RFC 9457).\n\nClass 2 adds the **knowledge index**: manuals, flattened work orders and device logs in\nPostgres + pgvector, searched by meaning (and by words) at `POST /api/v1/knowledge/search`.\n",
+    "description": "\nIntake service for the **Field Diagnosis Assistant**. A field technician sends an\ninspection (site, equipment, symptoms), optionally a rack photo or a voice question.\nThe service validates it, computes a priority and registers a work order with the\nC# Anti-Corruption Layer (ACL). Errors use ProblemDetails (RFC 9457).\n\nDay 2 adds the **knowledge index**: manuals, flattened work orders and device logs in\nPostgres + pgvector, searched by meaning (and by words) at `POST /api/v1/knowledge/search`.\n",
     "version": "1.0.0"
   },
   "paths": {
@@ -359,12 +359,12 @@
           },
           "serialNumber": {
             "type": "string",
-            "pattern": "^NW-[A-Z0-9]{8}$",
+            "pattern": "^\\d{3}[A-Z]{3}\\d{4}$",
             "title": "Serialnumber"
           },
           "firmwareVersion": {
             "type": "string",
-            "pattern": "^\\d+\\.\\d+\\.\\d+$",
+            "pattern": "^R\\d{2}\\.\\d{2}\\.\\d{2}$",
             "title": "Firmwareversion"
           }
         },
@@ -381,12 +381,10 @@
       "EquipmentModel": {
         "type": "string",
         "enum": [
-          "RX-200",
-          "RX-300",
-          "PX-50"
+          "SLR5500"
         ],
         "title": "EquipmentModel",
-        "description": "Northwind Radio Systems models we support."
+        "description": "Repeater models we support: Northwind's sites run the Motorola SLR 5500.\n\nOne member is enough to reject anything else (\"SLR8000\" -> 422), and a second model\nlater is one new line."
       },
       "FieldError": {
         "properties": {

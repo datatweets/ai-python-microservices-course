@@ -1,4 +1,4 @@
-# Class 1: FastAPI & Pydantic (intake service)
+# Day 1: FastAPI & Pydantic (intake service)
 
 The first slice of the **Field Diagnosis Assistant**: a FastAPI service that validates a
 technician's inspection, computes a priority, registers a work order with the C# ACL,

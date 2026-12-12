@@ -1,6 +1,6 @@
-# Class 4: Multimodal AI and API integration (vision, voice, Redis cache)
+# Day 4: Multimodal AI and API integration (vision, voice, Redis cache)
 
-The fourth slice of the **Field Diagnosis Assistant**: Classes 1–3 (intake, knowledge
+The fourth slice of the **Field Diagnosis Assistant**: Days 1–3 (intake, knowledge
 index, cited RAG answers), plus a rack-photo check with a vision model, a voice pipeline
 (speech-to-text, diagnose, text-to-speech) over a WebSocket, a Redis semantic cache in
 front of `/diagnose`, and an optional WebRTC receiver.
@@ -22,10 +22,10 @@ make help                     # every other command
 Check a rack photo, then ask the same question twice in different words:
 
 ```bash
-curl -s -F file=@../../../data/images/rack-04-px50-fan-unplugged.png \
+curl -s -F file=@../../../data/images/rack-02-slr5500-rx-on-ref.jpg \
   localhost:8000/api/v1/inspections/3fa85f64-5717-4562-b3fc-2c963f66afa6/rack-check
-curl -si localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' -d '{"model": "RX-200",
-  "question": "The cooling fan on the amplifier stopped and the front panel shows a blinking red fan light. What should I check first?"}' | grep -i x-cache
+curl -si localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' -d '{"model": "SLR5500",
+  "question": "I'\''m fitting a new fan module in the repeater. How do I know it is seated properly?"}' | grep -i x-cache
 ```
 
 - `app/services/vision.py`, `app/api/vision.py`: prepare the photo, inline part, `check_rack` (Lab 4.1)
@@ -36,7 +36,7 @@ curl -si localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' -d '
   in fake, recorded and gemini modes), `app/services/audio.py`, the Redis client and index
   (`ensure_index`), the cache's FastAPI wiring, `static/webrtc.html` and the demo scripts
 
-Search the code for `TODO(lab4.` to find your work. Classes 1–3 are complete here.
+Search the code for `TODO(lab4.` to find your work. Days 1–3 are complete here.
 
 **Nothing costs money by default.** `FIELDASSIST_LLM_PROVIDER=recorded` replays real
 Gemini answers: rack checks from `data/recordings/vision/` (by the photo's sha256), speech

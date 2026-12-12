@@ -1,8 +1,8 @@
 """Models for the capstone: verify one visible rack connection. Given code.
 
-Two kinds of models, as in Classes 3 and 4:
+Two kinds of models, as in Days 3 and 4:
 - `PortObservations` is what we ask the vision model to fill in: only what it SEES (each
-  cable and the labels at its two ends, the empty ports, where the ports are). There is
+  cable and the port labels at its ends, the empty ports, where the ports are). There is
   no "is it correct?" field on purpose: Python decides that, not the model.
 - `ConnectionCheck` is our API contract (camelCase JSON).
 """
@@ -28,14 +28,14 @@ Box2d = Annotated[list[Annotated[int, Field(ge=0, le=1000)]], Field(min_length=4
 
 
 class CableObservation(CamelModel):
-    """One cable, lead or strap in the photo, and the printed label at each of its ends."""
+    """One cable in the photo, and the printed port label at each of its ends."""
 
-    cable: Annotated[str, Field(max_length=60, description="e.g. 'red coax jumper, tag TX'.")]
+    cable: Annotated[str, Field(max_length=60, description="e.g. 'thin black coax, BNC plug'.")]
     end_a: Annotated[
         str | None,
         Field(
             max_length=40,
-            description="The printed label of the port or part at one end, e.g. 'TX OUT'. "
+            description="The printed label of the port at one end, e.g. 'Rx'. "
             "null if this end hangs loose, leaves the photo or can't be read.",
         ),
     ]
@@ -63,8 +63,7 @@ class PortObservations(CamelModel):
         list[str],
         Field(
             max_length=MAX_PORTS,
-            description="Labels of the listed ports with nothing plugged in (open socket, "
-            "bare pins).",
+            description="Labels of the listed ports with nothing plugged in (an open socket).",
         ),
     ]
     port_boxes: Annotated[list[PortBox], Field(max_length=MAX_PORTS)]
@@ -76,7 +75,7 @@ class PortObservations(CamelModel):
 class SpecCitation(CamelModel):
     """Where the expected wiring comes from: an approved wiring-spec excerpt in data/wiring."""
 
-    id: str  # e.g. "rx-200-wiring-v3.1#tx-out"
+    id: str  # e.g. "slr5500-wiring-v1.0#rx"
     source: str
     version: str
     section: str
@@ -97,8 +96,8 @@ class ConnectionCheck(CamelModel):
     verdict: ConnectionVerdict
     model: EquipmentModel
     port: str
-    expected: str  # the label the spec says this port's cable ends at
-    observed: str | None  # what the photo shows there (None: empty or unreadable)
+    expected: str  # what the spec says belongs in this port: a cable, or "nothing"
+    observed: str | None  # what the photo shows there: "cable" or "nothing" (None: can't tell)
     reason: str  # one sentence a technician can act on
     citation: SpecCitation
     box: PixelBox | None = None

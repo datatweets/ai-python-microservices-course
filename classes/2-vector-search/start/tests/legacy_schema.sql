@@ -1,4 +1,5 @@
--- Legacy service-history database (Northwind field service, fictional).
+-- Legacy service-history database (Northwind Radio Systems field service, fictional).
+-- Northwind runs MOTOTRBO SLR 5500 repeaters at its radio sites.
 -- Normalized, wide and full of columns nobody needs for search: that's the point.
 
 CREATE TABLE sites (
@@ -18,8 +19,10 @@ CREATE TABLE sites (
 
 CREATE TABLE equipment (
     equipment_id     INTEGER PRIMARY KEY,
-    serial_number    TEXT NOT NULL UNIQUE,      -- NW-7Q2K9P4M
-    model            TEXT NOT NULL,             -- RX-200 | RX-300 | PX-50
+    serial_number    TEXT NOT NULL UNIQUE,      -- 524TQK0042 (made up)
+    model            TEXT NOT NULL,             -- SLR5500
+    model_number     TEXT NOT NULL,             -- MDR10QCGANQ1AN (UHF) | MDR10JCGANQ1AN (VHF)
+    band             TEXT NOT NULL,             -- UHF | VHF
     firmware_version TEXT NOT NULL,
     site_id          TEXT NOT NULL REFERENCES sites(site_id),
     rack_position    TEXT,
@@ -49,7 +52,7 @@ CREATE TABLE work_orders (
     closed_at        TEXT,
     status           TEXT NOT NULL,             -- open | closed | cancelled
     priority         TEXT NOT NULL,             -- P1..P4
-    symptom_code     TEXT NOT NULL,             -- PA_FAN_FAIL, TX_POWER_LOW, ...
+    symptom_code     TEXT NOT NULL,             -- FAN_FAIL, TX_POWER_LOW, ...
     symptom_text     TEXT NOT NULL,
     root_cause       TEXT,
     resolution_code  TEXT,

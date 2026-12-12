@@ -47,7 +47,7 @@ def make_inspection_id(idempotency_key: str | None) -> uuid.UUID:
 
 
 def build_summary(request: InspectionRequest) -> str:
-    """One short line for the work order, e.g. "RX-200 NW-7Q2K9P4M: PA fan alarm; Tx power low"."""
+    """One short line for the work order, e.g. "SLR5500 524TQK0042: Fan alarm; Tx power low"."""
     text = f"{request.equipment.model} {request.equipment.serial_number}: " + "; ".join(
         request.symptoms
     )

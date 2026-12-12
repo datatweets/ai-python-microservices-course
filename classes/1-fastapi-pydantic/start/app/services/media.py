@@ -119,7 +119,7 @@ class AudioBuffer:
         return round(self.total_bytes / (SAMPLE_RATE_HZ * BYTES_PER_SAMPLE), 2)
 
     def audio(self) -> bytes:
-        """All the audio as one bytes object (Class 4 sends this to speech-to-text)."""
+        """All the audio as one bytes object (Day 4 sends this to speech-to-text)."""
         return b"".join(self.chunks)
 
     def complete_message(self) -> AudioComplete:

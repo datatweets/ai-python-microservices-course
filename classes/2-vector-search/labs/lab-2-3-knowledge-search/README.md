@@ -1,24 +1,24 @@
 # Lab 2.3: Knowledge index and search API
 
-**Goal:** write chunks to pgvector, search them by meaning and by words, and serve `POST /api/v1/knowledge/search` · **Time:** 60 min · **Files you'll edit:** `app/services/retrieval.py`, `app/api/knowledge.py`
+**Goal:** write chunks to pgvector, search them by meaning and by words, and serve `POST /api/v1/knowledge/search` · **Time:** 55 min · **Files you'll edit:** `app/services/retrieval.py`, `app/api/knowledge.py`
 
 ## What you'll build
 
-The knowledge index and its API. `make index` writes the 477 chunks into Postgres, with an upsert, so a second run changes nothing. A semantic search finds the nearest vectors with `<=>`, and a hybrid search fuses them with full-text results using RRF. The endpoint ties it together and says which vectors it used.
+The knowledge index and its API. `make index` writes the 471 chunks into Postgres, with an upsert, so a second run changes nothing. A semantic search finds the nearest vectors with `<=>`, and a hybrid search fuses them with full-text results using RRF. The endpoint ties it together and says which vectors it used.
 
 ```bash
 curl -s localhost:8000/api/v1/knowledge/search -H 'Content-Type: application/json' \
-  -d '{"query": "lost GPS timing", "k": 3, "filters": {"model": "RX-300", "source": "work_order"}}'
+  -d '{"query": "Reference LED off", "k": 3, "filters": {"source": "work_order"}}'
 ```
 
 ```text
-{"query":"lost GPS timing","embeddingMode":"precomputed","results":[
-  {"chunkId":"wo-sr-001037#work-order-sr-001037#0","docId":"wo-sr-001037","source":"work_order","model":"RX-300","version":null,"section":"Work order SR-001037","score":0.032522,"text":"# Work order SR-001037\n..."},
-  {"chunkId":"wo-sr-001158#work-order-sr-001158#0", ... "score":0.031778, ...},
-  {"chunkId":"wo-sr-001094#work-order-sr-001094#0", ... "score":0.031746, ...}]}
+{"query":"Reference LED off","embeddingMode":"precomputed","results":[
+  {"chunkId":"wo-sr-001007#work-order-sr-001007#0","docId":"wo-sr-001007","source":"work_order","model":"SLR5500","version":null,"section":"Work order SR-001007","score":0.030769,"text":"# Work order SR-001007\n..."},
+  {"chunkId":"wo-sr-001101#work-order-sr-001101#0", ... "score":0.02971, ...},
+  {"chunkId":"wo-sr-001211#work-order-sr-001211#0", ... "score":0.029551, ...}]}
 ```
 
-Three of the five SYNC_LOSS repairs fixed by a new GNSS surge arrestor, found from words a technician would type. (Equal scores are ordered by version, newest first, then by `chunk_id`, so you get exactly these numbers.)
+Three `REF_LOSS` repairs ("BNC on the REF jack was not locked; reseated it"), found from words a technician would type. (Equal scores are ordered by `chunk_id`, so you get exactly these numbers.)
 
 ## Before you start
 
@@ -62,16 +62,16 @@ make index
 ```text
 uv run python -m app.ingest.build --embedder precomputed
 Data: /workspaces/ai-python-microservices-course/data
-Loaded 4 manuals, 300 work orders, 100 device-log weeks
-Redacted: 46 ADDRESS, 165 EMAIL, 157 IP, 546 NAME, 153 PHONE, 27 SECRET
-Chunked into 477 chunks (max_chars=1200, overlap=150)
-Plan: 477 to insert, 0 to update, 0 to delete, 0 unchanged
-Embedder precomputed: 477/477 found in data/embeddings (gemini-embedding-001)
-Index now holds 109 log, 68 manual, 300 work_order. Index version 1.
-Done in 1.9 s.
+Loaded 3 manuals, 300 work orders, 100 device-log weeks
+Redacted: 48 ADDRESS, 150 EMAIL, 142 IP, 517 NAME, 139 PHONE, 22 SECRET
+Chunked into 471 chunks (max_chars=1200, overlap=150)
+Plan: 471 to insert, 0 to update, 0 to delete, 0 unchanged
+Embedder precomputed: 471/471 found in data/embeddings (gemini-embedding-001)
+Index now holds 116 log, 55 manual, 300 work_order. Index version 1.
+Done in 2.0 s.
 ```
 
-`477/477 found` means every chunk got its shipped Gemini vector. Run `make index` again: `Plan: 0 to insert, 0 to update, 0 to delete, 477 unchanged` and `nothing changed, nothing to embed`.
+`471/471 found` means every chunk got its shipped Gemini vector. Run `make index` again: `Plan: 0 to insert, 0 to update, 0 to delete, 471 unchanged` and `nothing changed, nothing to embed`.
 
 If some chunks don't match the shipped ones, you see this instead (here, 4):
 
@@ -126,14 +126,14 @@ Then try it for real. Start `make run` in a second terminal and, from `start/`, 
 
 ```bash
 curl -s localhost:8000/api/v1/knowledge/search -H 'Content-Type: application/json' \
-  -d '{"query": "PA fan alarm", "k": 1, "mode": "semantic", "filters": {"model": "RX-200"}}'
+  -d '{"query": "fan alarm", "k": 1, "mode": "semantic", "filters": {"source": "manual"}}'
 ```
 
 ```json
-{"query":"PA fan alarm","embeddingMode":"precomputed","results":[{"chunkId":"rx-200-manual-v3.1#5-troubleshooting-5-1-pa-fan-alarm-pa-fan-fail#0","docId":"rx-200-manual-v3.1","source":"manual","model":"RX-200","version":"3.1","section":"5. Troubleshooting > 5.1 PA fan alarm (PA_FAN_FAIL)","score":0.711989,"text":"The controller measures the speed (tachometer) of both PA fans every second. When either\nfan runs below 2400 rpm for 10 seconds, it raises `PA_FAN_FAIL`, ..."}]}
+{"query":"fan alarm","embeddingMode":"precomputed","results":[{"chunkId":"slr5500-bsim-aa#11-slr-5000-series-maintenance-and-disassembly-reassembly-11-6-1-6-fan-installation#0","docId":"slr5500-bsim-aa","source":"manual","model":"SLR5500","version":"MN001437A01-AA","section":"11. SLR 5000 Series Maintenance and Disassembly/Reassembly > 11.6.1.6 Fan installation","score":0.615884,"text":"1. Orient the fan module so that the cables are out at the lower left.\n2. Rest the bottom tab ..."}]}
 ```
 
-A semantic score of 0.71 is a good Gemini match. Without the `model` filter, a PX-50 chunk (`px-50-manual-v1.4#5-alarms#0`, 0.718) comes first: the PX-50 has a fan alarm too. Filters matter. Without `"mode": "semantic"`, you get a 500 for now, and the log ends with `NotImplementedError: TODO(lab2.3): Fuse semantic and full-text results.`
+A semantic score of 0.62 is a fair Gemini match. Without the `source` filter, a work order (`wo-sr-001140`, 0.694) comes first: technicians write "fan alarm" far more often than the manual does. Filters matter. Without `"mode": "semantic"`, you get a 500 for now, and the log ends with `NotImplementedError: TODO(lab2.3): Fuse semantic and full-text results.`
 
 ### Step 4: Fuse ranked lists with RRF
 
@@ -172,21 +172,21 @@ uv run pytest -m lab2_3 -k hybrid_search
 
 ```bash
 curl -s localhost:8000/api/v1/knowledge/search -H 'Content-Type: application/json' \
-  -d '{"query": "fan screw torque", "k": 3, "filters": {"model": "RX-200"}}'
+  -d '{"query": "receiver sensitivity", "k": 3, "filters": {"source": "manual"}}'
 ```
 
 The three results, shortened:
 
 ```text
-0.032266  rx-200-manual-v3.1#6-procedures-6-1-replacing-the-pa-fan-assembly#0   version 3.1
-0.031754  rx-200-manual-v3.0#6-procedures-6-1-replacing-the-pa-fan-assembly#0   version 3.0
-0.030798  wo-sr-001073#work-order-sr-001073#0                                   version null
+0.032522  slr5500-bsim-aa#1-slr-5000-series-repeater-1-5-specifications#1   version MN001437A01-AA
+0.031778  slr5500-datasheet-2023#3-receiver-specifications#0             version 06-23
+0.031498  slr5500-bsim-aa#7-slr-5000-series-back-panel-7-2-10-receiver-rf#0 version MN001437A01-AA
 ```
 
 Two things to notice:
 
 - **Hybrid scores are RRF values,** about 0.016–0.033, not cosine similarities. Only the order matters.
-- **The two RX-200 manual versions are near-twins.** v3.1 says to tighten the fan screws to **0.6 N·m**; v3.0 says **1.2 N·m** (golden question `g15`). They sit side by side, and for other queries the older one comes first. Search can't decide which one is right: choosing the newer version is a job for Class 3.
+- **The two sources disagree, and the older one comes first.** The 2015 service manual says the receiver sensitivity is **0.3 uV**; the 2023 data sheet says **0.22 uV** (golden question `g15`). Search can't decide which one is right: choosing the newer source is a job for Day 3.
 
 Also try a query that isn't in the shipped cache, such as `"my fan makes a grinding noise"`. The response says `"embeddingMode":"local-fallback"`: it was embedded locally and compared with `embedding_local`.
 
@@ -203,9 +203,9 @@ make index
 The `Plan:` lines of the three runs:
 
 ```text
-Plan: 0 to insert, 477 to update, 0 to delete, 0 unchanged
-Plan: 0 to insert, 477 to update, 0 to delete, 0 unchanged
-Plan: 0 to insert, 0 to update, 0 to delete, 477 unchanged
+Plan: 0 to insert, 471 to update, 0 to delete, 0 unchanged
+Plan: 0 to insert, 471 to update, 0 to delete, 0 unchanged
+Plan: 0 to insert, 0 to update, 0 to delete, 471 unchanged
 ```
 
 The text didn't change, but the embedding model did, so every row counts as changed (`existing_hashes` in `build.py`). The third run has nothing to do. Two more options: `uv run python -m app.ingest.build --dry-run` shows the plan and writes nothing, and `--full` re-embeds every chunk. Each run also prints the `Redacted:` counts, so you'd notice if redaction suddenly found nothing. The index version goes up only when a run changes something; yours depends on how many runs you've done.
@@ -231,8 +231,8 @@ Also try, with `make run` going:
 
 ## Stretch goals (if you finish early)
 
-- `"what does E-27 mean"` is a cached query. Compare `"mode": "semantic"` with the default hybrid, `k=5`. The RX-300 alarm table chunk (`...4-2-alarm-code-table#0`) isn't in the semantic top 5 at all, and comes 4th in hybrid. Why do exact codes like this favor full-text search?
-- Add `version` to the API's `KnowledgeFilters` and pass it through (`SearchFilters` already has it). Then ask for `"fan screw torque"` with version `3.1` only.
+- `"what is PMTE4023"` is a cached query. Ask it with `"filters": {"source": "manual"}`, once with `"mode": "semantic"` and once with the default hybrid, `k=5`. The model chart chunk (`...1-9-model-chart#0`), where PMTE4023 is listed, comes 3rd in semantic and 1st in hybrid. Why do exact part numbers like this favor full-text search?
+- Add `version` to the API's `KnowledgeFilters` and pass it through (`SearchFilters` already has it). Then ask for `"receiver sensitivity"` with version `06-23` only.
 - Open `make db-psql` and run `EXPLAIN` on your semantic query (Lesson 2.5, "Try it").
 
 ## Stuck?
@@ -243,8 +243,8 @@ Also try, with `make run` going:
 | 6 tests `SKIPPED` with `Docker is not running, so the database tests are skipped.` | Docker Desktop is closed | Start Docker, run again |
 | `AssertionError: Same chunk_id again must UPDATE the row (ON CONFLICT ... DO UPDATE), not add one` | A plain `INSERT`, or `DO NOTHING` | `ON CONFLICT (chunk_id) DO UPDATE SET ... = EXCLUDED....` |
 | `AssertionError: score = 1 - (embedding <=> query)` with `assert 3.47e-05 == 1.0 ± 0.01` | You returned the distance as the score | `1 - ({col} <=> %(query_vec)s) AS score` |
-| The top hit is `5.2 Low power` when it should be `5.1 PA fan alarm` | `ORDER BY ... DESC` on a distance | Ascending: nearest first |
-| `AssertionError` with `KnowledgeFilters(model=<EquipmentModel.RX_300: 'RX-300'>, ...) != SearchFilters(...)` | You passed `body.filters` straight through | Build a `SearchFilters(model=..., source=...)` |
+| The top hit is `1.7 Basic troubleshooting` when it should be `11.6.1.6 Fan installation` | `ORDER BY ... DESC` on a distance | Ascending: nearest first |
+| `AssertionError` with `KnowledgeFilters(model=<EquipmentModel.SLR_5500: 'SLR5500'>, ...) != SearchFilters(...)` | You passed `body.filters` straight through | Build a `SearchFilters(model=..., source=...)` |
 | `AttributeError: 'object' object has no attribute 'execute'` in an endpoint test | You imported `semantic_search` directly, so the test's fake isn't used | Call `retrieval.semantic_search(...)` and `retrieval.hybrid_search(...)` |
 | `AssertionError: score = sum of 1 / (k + rank), rank from 1` | `enumerate(ranked)` starts at 0 | `enumerate(ranked, start=1)` |
 | `AssertionError: c is in both lists, so it should win` | Sorted lowest score first | `key=lambda chunk_id: (-totals[chunk_id], chunk_id)` |

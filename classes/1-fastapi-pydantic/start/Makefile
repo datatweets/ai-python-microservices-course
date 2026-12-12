@@ -1,4 +1,4 @@
-# Class 1: FastAPI & Pydantic. Type `make help` to see every command.
+# Day 1: FastAPI & Pydantic. Type `make help` to see every command.
 CLASS := 1
 COMPOSE := docker compose -f ../../../docker-compose.yml
 # Host ports of the compose services. Port busy? Put e.g. ACL_PORT=8081 in .env. The
@@ -12,6 +12,7 @@ export $(PORT_VARS)
 endif
 # Port for `make run` and `make docker-run`. Port busy? Try: make run PORT=8001
 PORT ?= 8000
+BIND_HOST ?= 127.0.0.1
 
 .PHONY: help setup run check lab lint format openapi docker-build docker-run acl-up acl-down acl-logs
 
@@ -19,10 +20,10 @@ help: ## Show this list of commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  make %-13s %s\n", $$1, $$2}'
 
 setup: ## Install Python packages into .venv (run once)
-	uv sync
+	uv sync --locked
 
 run: ## Start the API with auto-reload on http://localhost:8000 (docs at /docs; PORT=8001 to change)
-	uv run fastapi dev app/main.py --host 0.0.0.0 --port $(PORT)
+	uv run fastapi dev app/main.py --host $(BIND_HOST) --port $(PORT)
 
 check: ## Run every test and show lab progress
 	uv run pytest
@@ -43,7 +44,7 @@ docker-build: ## Build this service as a Docker image
 	docker build -t fielddx-class$(CLASS) .
 
 docker-run: ## Run the Docker image on port 8000 (PORT=8001 to change)
-	docker run --rm -p $(PORT):8000 fielddx-class$(CLASS)
+	docker run --rm -p $(BIND_HOST):$(PORT):8000 fielddx-class$(CLASS)
 
 acl-up: ## Start the mock C# ACL on http://localhost:8080
 	$(COMPOSE) up -d --build mock-acl

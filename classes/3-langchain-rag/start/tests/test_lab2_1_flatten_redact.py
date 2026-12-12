@@ -34,7 +34,7 @@ LEAK_PATTERNS = {
     "email": re.compile(r"[\w.]+@[\w-]+\.\w+"),
     "phone": re.compile(r"\d{3}[ .-]\d{4}\b"),
     "ip": re.compile(r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b"),
-    "secret": re.compile(r"(?i)(password|community|api_key)\s*[:=]\s*(?!\[SECRET\])\S+|nwk_live_"),
+    "secret": re.compile(r"(?i)(password|community|api_key)\s*[:=]\s*(?!\[SECRET\])\S+|fdx_live_"),
 }
 
 
@@ -88,7 +88,7 @@ def test_flatten_sets_ids_source_and_model() -> None:
     doc = first_document(make_legacy_db())
     assert doc.doc_id == "wo-sr-001001", "doc_id is 'wo-' + ticket_ref in lower case"
     assert doc.source == "work_order"
-    assert doc.model == "RX-200" and doc.version is None
+    assert doc.model == "SLR5500" and doc.version is None
     assert doc.title == "Work order SR-001001"
 
 
@@ -105,17 +105,17 @@ def test_flatten_text_matches_the_documented_format() -> None:
     doc = first_document(make_legacy_db())
     expected = (
         "# Work order SR-001001\n"
-        "Equipment: RX-200 serial NW-7Q2K9P4M, firmware 4.2.1\n"
+        "Equipment: SLR5500 serial 524TQK0042, firmware R02.07.00\n"
         "Site: SITE-0042\n"
         "Opened: 2026-03-10, closed: 2026-03-11, status: closed\n"
-        "Symptom: PA_FAN_FAIL: Fan 2 not spinning\n"
+        "Symptom: FAN_FAIL: Fan 2 not spinning\n"
         "Root cause: Worn bearings\n"
-        "Resolution: Replaced PA fan assembly\n"
-        "Parts used: NW-FAN-200 PA fan assembly (2 fans + harness) x1\n"
+        "Resolution: Replaced fan module 2\n"
+        "Parts used: NW-FAN-5K SLR 5000 front fan module (stock) x1\n"
         "\n"
         "Notes:\n"
         "- 2026-03-10: Arrived on site. Called Dana Whitfield on (212) 555-0142.\n"
-        "- 2026-03-10: Fan tach readings 3100 rpm and 3200 rpm after the fix."
+        "- 2026-03-10: RDAC alarm log clear after the fix; Status LED solid green."
     )
     assert doc.text == expected, (
         "Match the format in flatten_work_order's docstring exactly (the shipped vectors use it)"
@@ -155,18 +155,18 @@ def test_redact_phone_numbers_in_three_formats() -> None:
 
 
 def test_redact_ip_addresses_but_not_firmware_versions() -> None:
-    result = redact("Login from 10.44.12.7 on firmware 4.2.1, serial NW-7Q2K9P4M, SR-001042.")
-    assert result.text == "Login from [IP] on firmware 4.2.1, serial NW-7Q2K9P4M, SR-001042."
+    result = redact("Login from 10.44.12.7 on firmware R02.07.00, serial 524TQK0042, SR-001042.")
+    assert result.text == "Login from [IP] on firmware R02.07.00, serial 524TQK0042, SR-001042."
 
 
 def test_redact_secrets_keep_their_label() -> None:
     text = (
         "password: Nw!site2024. SNMP community: nwpublic was default. "
-        "Used api_key=nwk_live_0123456789abcdef0123 and nwk_test_ABCDEF1234567890XY."
+        "Used api_key=fdx_live_0123456789abcdef0123 and fdx_test_ABCDEF1234567890XY."
     )
     result = redact(text)
     assert "Nw!site2024" not in result.text and "nwpublic" not in result.text
-    assert "nwk_live_" not in result.text and "nwk_test_" not in result.text, (
+    assert "fdx_live_" not in result.text and "fdx_test_" not in result.text, (
         "Redact bare API keys too"
     )
     assert result.text.startswith("password: [SECRET] SNMP community: [SECRET] was default.")
@@ -195,7 +195,7 @@ def test_redact_writes_the_exact_replacement_texts() -> None:
         "SNMP community: nwpublic": "SNMP community: [SECRET]",
         "token: abc": "token=[SECRET]",
         "api-key = k123": "api-key=[SECRET]",
-        "nwk_live_0123456789abcdef": "[SECRET]",
+        "fdx_live_0123456789abcdef": "[SECRET]",
         "ops@northwind-fs.example": "[EMAIL]",
         "10.44.12.7": "[IP]",
         "+1 415 555 0117": "[PHONE]",

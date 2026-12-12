@@ -15,7 +15,7 @@ A **contract** is what two services agree on: paths, field names, types, require
 | --- | --- | --- | --- |
 | OpenAPI snapshot | our API's shape | the C# client generated from it | Lab 5.2 |
 | "invalid payload never reaches the ACL" | what we send on | the C# ACL (system of record) | Lab 5.2 |
-| consumer contract (respx) | how we call the ACL | us, as the ACL's consumer | Class 1, Lab 5.1 |
+| consumer contract (respx) | how we call the ACL | us, as the ACL's consumer | Day 1, Lab 5.1 |
 
 ### 1. The OpenAPI snapshot
 
@@ -44,7 +44,7 @@ Two files hold the same document for different jobs:
 
 | File | Written by | Purpose |
 | --- | --- | --- |
-| `openapi.json` (project root) | `make openapi` (since Class 1) | the export you hand to the C# team for NSwag |
+| `openapi.json` (project root) | `make openapi` (since Day 1) | the export you hand to the C# team for NSwag |
 | `contracts/openapi.snapshot.json` | `make snapshot` | the reviewed baseline the test compares against |
 
 ### What a generated C# client relies on
@@ -53,7 +53,7 @@ A full snapshot says "something changed". A second, smaller test names the thing
 
 - `operationId` is `createInspection`, so NSwag generates `CreateInspectionAsync`.
 - `InspectionRequest` still requires `siteId`, `technicianId`, `equipment`, `symptoms`, `severity` and `observedAt`.
-- No schema has a `{"type": "null"}` option. OpenAPI 3.1 writes an optional field as `anyOf: [T, null]`, and NSwag turns that into a wrapper class. Our `drop_null_options` rewrites it as a plain, not-required `T` (Class 1).
+- No schema has a `{"type": "null"}` option. OpenAPI 3.1 writes an optional field as `anyOf: [T, null]`, and NSwag turns that into a wrapper class. Our `drop_null_options` rewrites it as a plain, not-required `T` (Day 1).
 
 ### 2. Invalid payloads never reach the ACL
 
@@ -61,7 +61,7 @@ The ACL is the system of record. A bad inspection must be stopped at our door wi
 
 ### 3. Consumer contracts and consumer-driven contracts
 
-A **consumer contract test** checks that our client sends what the provider expects and handles what it replies. Class 1's respx tests did this for the ACL, and Lab 5.1 adds the timeout-then-retry case. We are the consumer; the C# ACL is the provider.
+A **consumer contract test** checks that our client sends what the provider expects and handles what it replies. Day 1's respx tests did this for the ACL, and Lab 5.1 adds the timeout-then-retry case. We are the consumer; the C# ACL is the provider.
 
 A **consumer-driven contract** turns it around: the consumer writes down what it relies on, and the provider runs those expectations in its own CI. Tools like Pact automate the exchange. We don't use Pact in this course. The "what the C# client relies on" test is the lightweight version: the C# team's expectations, written as a test in our repo.
 

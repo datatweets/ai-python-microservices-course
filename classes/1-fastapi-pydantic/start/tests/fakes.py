@@ -17,8 +17,8 @@ __all__ = ["FakeAclClient", "UnavailableAclClient", "make_jpeg", "make_png", "va
 VALID_INSPECTION: dict[str, Any] = {
     "siteId": "SITE-0042",
     "technicianId": "TECH-0007",
-    "equipment": {"model": "RX-200", "serialNumber": "NW-7Q2K9P4M", "firmwareVersion": "4.2.1"},
-    "symptoms": ["PA fan alarm", "Tx power low"],
+    "equipment": {"model": "SLR5500", "serialNumber": "524TQK0042", "firmwareVersion": "R02.07.00"},
+    "symptoms": ["Fan alarm", "Tx power low"],
     "severity": "high",
     "observedAt": "2026-11-20T08:15:00Z",
     "notes": "Alarm started after storm.",

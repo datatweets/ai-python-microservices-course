@@ -8,7 +8,7 @@ directly over UDP (RTP, Opus at 48 kHz), with jitter buffers and packet-loss han
 built in: what you want for a technician on a weak mobile link.
 
     browser mic -> Opus/RTP -> aiortc track.recv() -> AudioFrame (48 kHz, stereo)
-                -> AudioResampler(s16, mono, 16 kHz) -> PCM16 -> AudioBuffer (Class 1)
+                -> AudioResampler(s16, mono, 16 kHz) -> PCM16 -> AudioBuffer (Day 1)
     browser sends "stop" on the data channel -> STT -> {"type":"transcript",...} back
 
 aiortc is optional (`uv sync --group webrtc`), so it is imported inside the functions:

@@ -24,7 +24,7 @@ ruff     no Docker  Testcontainers   real pgvector service,
 | `integration` | `uv run pytest -m "db or redis"` with `FIELDASSIST_REQUIRE_DOCKER: "1"` | yes | a container test fails, **or can't run** |
 | `eval-gate` | `make index`, then `make eval` against a pgvector service | yes | a golden-set score drops below its threshold |
 
-A **job** is a set of steps that runs on one fresh machine, a **runner**. **`needs: lint`** makes `unit` wait for `lint` and skip if it failed. That's the order, and it saves runner minutes: no container starts for a commit that doesn't even lint. A **quality gate** is a check that blocks the merge. Here every job is one, and `eval-gate` adds one for answer quality (Class 3's thresholds).
+A **job** is a set of steps that runs on one fresh machine, a **runner**. **`needs: lint`** makes `unit` wait for `lint` and skip if it failed. That's the order, and it saves runner minutes: no container starts for a commit that doesn't even lint. A **quality gate** is a check that blocks the merge. Here every job is one, and `eval-gate` adds one for answer quality (Day 3's thresholds).
 
 ### What every job starts with
 

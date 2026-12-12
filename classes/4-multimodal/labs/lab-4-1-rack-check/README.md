@@ -4,18 +4,18 @@
 
 ## What you'll build
 
-An endpoint that takes a rack photo (multipart, like Class 1's upload), shrinks it and strips its EXIF, asks the vision model to check the wiring, and returns a checked `RackCheck`. In the default `recorded` mode, the six shipped photos get real Gemini answers, replayed for free:
+An endpoint that takes a rack photo (multipart, like Day 1's upload), shrinks it and strips its EXIF, asks the vision model to check the wiring, and returns a checked `RackCheck`. In the default `recorded` mode, the four shipped photos of an SLR 5500's rear panel get real Gemini answers, replayed for free:
 
 ```bash
-curl -s -F file=@../../../data/images/rack-04-px50-fan-unplugged.png \
+curl -s -F file=@../../../data/images/rack-02-slr5500-rx-on-ref.jpg \
   localhost:8000/api/v1/inspections/3fa85f64-5717-4562-b3fc-2c963f66afa6/rack-check
 ```
 
 ```json
 {"verdict": "miswired",
- "findings": [{"component": "J7 FAN", "severity": "high",
-               "issue": "The fan tray lead plug is lying outside the J7 FAN socket, leaving the socket pins exposed."}],
- "confidence": 0.99, "model": "gemini-3.5-flash-lite", "provider": "recorded", "warnings": []}
+ "findings": [{"component": "Rx jack", "severity": "high",
+               "issue": "The receive coax is incorrectly plugged into the REF jack instead of the Rx jack, leaving the Rx jack empty."}],
+ "confidence": 0.98, "model": "gemini-3.5-flash-lite", "provider": "recorded", "warnings": []}
 ```
 
 ## Before you start
@@ -111,7 +111,7 @@ Then run the "See it" code of [Lesson 4.2](../../lessons/02-structured-rack-chec
 
 ### Step 4: The endpoint
 
-In `app/api/vision.py`, find `# TODO(lab4.1): Read the upload, prepare it, check it, return the RackCheck.` The endpoint is an `async def`, like Class 1's upload:
+In `app/api/vision.py`, find `# TODO(lab4.1): Read the upload, prepare it, check it, return the RackCheck.` The endpoint is an `async def`, like Day 1's upload:
 
 1. Lab 1.5's checks: read at most `settings.max_image_bytes` with `read_limited` (413 if too big), and raise `UnsupportedMediaTypeError("Only PNG and JPEG images are accepted.")` if `sniff_image_type` finds no image (415).
 2. `prepare_image` (with `settings.image_max_side`) in a worker thread: Pillow is blocking CPU work.
@@ -120,7 +120,7 @@ In `app/api/vision.py`, find `# TODO(lab4.1): Read the upload, prepare it, check
 
 <details><summary>Hint</summary>
 
-`asyncio.to_thread(func, *args, **kwargs)` runs `func(*args, **kwargs)` in a worker thread and gives you an awaitable, like `await Task.Run(() => func(args))`. Pass the function and its arguments separately: `to_thread(prepare_image, data, ...)`, not `to_thread(prepare_image(data))`. For the log line, `logger.info("rack-check", extra={"fields": {...}})` as in Class 3; useful fields are the verdict, the provider, `img.original_bytes`, `len(img.data)` and `f"{img.width}x{img.height}"`.
+`asyncio.to_thread(func, *args, **kwargs)` runs `func(*args, **kwargs)` in a worker thread and gives you an awaitable, like `await Task.Run(() => func(args))`. Pass the function and its arguments separately: `to_thread(prepare_image, data, ...)`, not `to_thread(prepare_image(data))`. For the log line, `logger.info("rack-check", extra={"fields": {...}})` as in Day 3; useful fields are the verdict, the provider, `img.original_bytes`, `len(img.data)` and `f"{img.width}x{img.height}"`.
 </details>
 
 Check (these tests run in `fake` mode, so the verdicts come from `labels.json`):
@@ -133,7 +133,7 @@ uv run pytest -m lab4_1 -k endpoint
 2 passed, 1 skipped, 206 deselected
 ```
 
-### Step 5: Score the model on the six photos
+### Step 5: Score the model on the four photos
 
 No new code. Start the API, then run the demo in a second terminal:
 
@@ -143,29 +143,26 @@ make demo-vision
 ```
 
 ```text
-✔ rack-01-rx200-ok.png               ok           (expected ok         ) confidence 1.00  recorded  23 ms
-✔ rack-02-px50-ok.png                ok           (expected ok         ) confidence 1.00  recorded  9 ms
-✘ rack-03-rx200-txrx-swapped.png     ok           (expected miswired   ) confidence 1.00  recorded  9 ms
-✔ rack-04-px50-fan-unplugged.png     miswired     (expected miswired   ) confidence 0.99  recorded  9 ms
-     - [high] J7 FAN: The fan tray lead plug is lying outside the J7 FAN socket, leaving the socket pins exposed.
-✔ rack-05-rx200-no-ground.png        miswired     (expected miswired   ) confidence 0.95  recorded  11 ms
-     - [high] TX/RX jumpers: The TX jumper from the duplexer TX IN connects to TX OUT, but ... Wait, looking closer, ...
-     - [high] GND stud: The chassis GND stud on the Northwind RX-2 has no ground strap connected to the GND bar.
-✔ rack-06-px50-blurry.png            cannot_tell  (expected cannot_tell) confidence 0.95  recorded  11 ms
+✔ rack-01-slr5500-ok.jpg             ok           (expected ok         ) confidence 0.95  recorded  54 ms
+✔ rack-02-slr5500-rx-on-ref.jpg      miswired     (expected miswired   ) confidence 0.98  recorded  30 ms
+     - [high] Rx jack: The receive coax is incorrectly plugged into the REF jack instead of the Rx jack, leaving the Rx jack empty.
+✔ rack-03-slr5500-rx-empty.jpg       miswired     (expected miswired   ) confidence 0.95  recorded  31 ms
+     - [high] Rx jack: The receive coax is not plugged into the Rx jack, leaving it empty.
+✔ rack-04-slr5500-blurry.jpg         cannot_tell  (expected cannot_tell) confidence 0.95  recorded  29 ms
 
-5/6 verdicts match labels.json
+4/4 verdicts match labels.json
 ```
 
-(rack-05's first finding is shortened here.) **The ✘ is the point of this step.** rack-03's jumpers are crossed, and Gemini said "ok" at confidence 1.00. Your code did everything right: the threshold catches *unsure* answers, not *sure, wrong* ones. Discuss with your neighbor: what would you show the technician, and what must never happen automatically because of this verdict? (Lesson 4.2 has three habits.)
+All four match, with today's prompt. Lesson 4.2 tells what happened with the first prompt: one leading hint, and the correctly wired rack-01 came back "miswired" at confidence 0.98. Your code would have passed that wrong answer on: the threshold catches *unsure* answers, not *sure, wrong* ones. Discuss with your neighbor: what would you show the technician, and what must never happen automatically because of a verdict like this? (Lesson 4.2 has three habits.)
 
 Then look at your log line in the `make run` terminal:
 
 ```text
-"msg": "rack-check", ..., "verdict": "miswired", "confidence": 0.99, "provider": "recorded",
-"originalBytes": 26303, "sentBytes": 64920, "sentSize": "1024x768"
+"msg": "rack-check", ..., "verdict": "miswired", "confidence": 0.98, "provider": "recorded",
+"originalBytes": 292636, "sentBytes": 83328, "sentSize": "1024x576"
 ```
 
-Our shipped PNGs are small drawings, so the JPEG we send is bigger than the original. Real phone photos are the opposite: megabytes in, tens of kilobytes out. Either way the token bill is the same, because Gemini 3 bills an image by the media resolution we ask for (`MEDIUM`, about 540 tokens), not by its pixels or bytes. `sentSize` proves the upload stayed small.
+Our shipped photos are 1920 × 1080 JPEGs, so the JPEG we send is about a quarter of the original. Real phone photos shrink even more: megabytes in, tens of kilobytes out. Either way the token bill is the same, because Gemini 3 bills an image by the media resolution we ask for (`MEDIUM`, about 540 tokens), not by its pixels or bytes. `sentSize` proves the upload stayed small.
 
 ## Check your work
 
@@ -189,7 +186,7 @@ Also try, with `make run` going:
 ## Stretch goals (if you finish early)
 
 - Make a photo of your own with `tests.fakes.make_photo(4000, 3000, gps=True)`, save it to a file and send it with curl. In `recorded` mode you get `cannot_tell` at confidence 0.0 from `"provider": "fake"`. Which warning tells you why?
-- `to_inline_part(img, "base64")` makes a string 33% longer. Compute both sizes for `rack-06-px50-blurry.png`.
+- `to_inline_part(img, "base64")` makes a string 33% longer. Compute both sizes for `rack-04-slr5500-blurry.jpg`.
 - In `app/services/multimodal.py`, read `GeminiVisionModel.generate`. Find the four cost controls (token cap, thinking level, media resolution, timeout).
 
 ## Stuck?

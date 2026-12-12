@@ -5,7 +5,7 @@
 
 ## Why this matters
 
-The Field Diagnosis Assistant calls the C# ACL over the network. Sites can be unknown, and the ACL can time out. In Class 1, each failure becomes a custom exception, and a handler turns it into a ProblemDetails response. Files and HTTP clients must be closed even when something fails. That's the job of `with`.
+The Field Diagnosis Assistant calls the C# ACL over the network. Sites can be unknown, and the ACL can time out. In Day 1, each failure becomes a custom exception, and a handler turns it into a ProblemDetails response. Files and HTTP clients must be closed even when something fails. That's the job of `with`.
 
 ## The idea
 
@@ -97,7 +97,7 @@ UnknownSiteError 422 site SITE-9999 is not known to the ACL
 cause: KeyError('SITE-9999')
 ```
 
-If nobody catches it, the traceback shows both errors joined by *"The above exception was the direct cause of the following exception"*. Class 1's `AppError` hierarchy in `app/errors.py` works exactly this way.
+If nobody catches it, the traceback shows both errors joined by *"The above exception was the direct cause of the following exception"*. Day 1's `AppError` hierarchy in `app/errors.py` works exactly this way.
 
 > **Coming from C#:** `raise` on its own inside `except` re-throws the current exception and keeps its traceback, like `throw;`. `except Exception:` is `catch (Exception)`.
 > **Where it breaks:** Python has no exception filters (`catch … when`). Put an `if` inside the `except` and `raise` again if it doesn't match.
@@ -111,7 +111,7 @@ from pathlib import Path
 
 path = Path("site-notes.txt")
 with path.open("w", encoding="utf-8") as f:     # like `using var f = File.CreateText(...)`
-    f.write("SITE-0042: PA fan replaced\n")
+    f.write("SITE-0042: fan module replaced\n")
 print("closed after with:", f.closed)
 
 print(path.read_text(encoding="utf-8").strip())
@@ -120,7 +120,7 @@ path.unlink()                                    # delete the scratch file
 
 ```text
 closed after with: True
-SITE-0042: PA fan replaced
+SITE-0042: fan module replaced
 ```
 
 You can write your own with `@contextmanager`. Code before `yield` is the setup. Code in `finally` is the cleanup, which is your `Dispose()`.
@@ -189,7 +189,7 @@ asyncio.run(main())                   # starts the event loop; like an async Mai
 Both calls wait at the same time, so the program takes about 0.5 seconds, not 1.
 
 > **Coming from C#:** The keywords match. `asyncio.gather` is `Task.WhenAll`, and `asyncio.run(main())` is an `async Task Main`.
-> **Where it breaks:** A C# `Task` starts running as soon as you call the method. A Python coroutine does nothing until it's awaited or scheduled. Also, everything runs on one thread, so a blocking call like `time.sleep(2)` freezes *every* request. Class 1 (lesson 1.3) goes deeper. See [the async cheat sheet](../reference/async-python-vs-csharp.md).
+> **Where it breaks:** A C# `Task` starts running as soon as you call the method. A Python coroutine does nothing until it's awaited or scheduled. Also, everything runs on one thread, so a blocking call like `time.sleep(2)` freezes *every* request. Day 1 (lesson 1.3) goes deeper. See [the async cheat sheet](../reference/async-python-vs-csharp.md).
 
 ## Try it
 

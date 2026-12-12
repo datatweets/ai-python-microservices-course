@@ -1,57 +1,59 @@
 # AI-Enabled Python Microservices
 
-> **Start here.** Five standalone one-day classes for C#/.NET engineers who are new to Python.
-> In each class you add one slice to the same app: the **Field Diagnosis Assistant**.
-> **Before your first class:** do the [pre-work](prework/README.md) (3–4 hours) and run the [setup check](SETUP.md).
+> **Start here.** Five days, one app, for C#/.NET engineers who are new to Python.
+> Each day you add one slice to the same app: the **Field Diagnosis Assistant**.
+> **Before Day 1:** set up your laptop with the [lab setup guide for Windows and Mac](LAB-SETUP.md) (about 45 minutes), then do the [pre-work](prework/README.md) (3–4 hours).
 
 ## What you'll build
 
-A field technician stands at a radio-site rack. The Northwind RX-200 transceiver shows a fan alarm, and Tx power is low. The technician sends an **inspection** from a phone: the site, the equipment, the symptoms and how bad it looks. A rack photo or a voice question can come with it.
+A field technician stands at a radio-site rack. The repeater there is a Motorola MOTOTRBO SLR 5500, and it shows a fan alarm, with Tx power low. The technician sends an **inspection** from a phone: the site, the equipment, the symptoms and how bad it looks. A rack photo or a voice question can come with it.
 
-Your Python service checks the inspection, gives it a priority, and opens a work order in the company's C# system of record. Over the five classes it learns more. It finds the right manual pages and asks an AI model for step-by-step guidance with sources. It understands photos and speech, and tests prove all of it.
+Your Python service checks the inspection, gives it a priority, and opens a work order in the company's C# system of record. Over the five days it learns more. It finds the right manual pages and asks an AI model for step-by-step guidance with sources. It understands photos and speech, and tests prove all of it.
 
 ```mermaid
 flowchart LR
     tech["Technician app<br/>(phone)"] -->|"JSON, photo, voice"| api["Field Diagnosis Assistant<br/>Python + FastAPI"]
-    api -->|"work orders<br/>(Class 1)"| acl["C# ACL<br/>ASP.NET Core"]
-    api -->|"manual search<br/>(Class 2)"| pg[("PGVector<br/>Postgres")]
-    api -->|"guidance<br/>(Class 3)"| llm["Gemini<br/>via LangChain"]
-    api -->|"answer cache<br/>(Class 4)"| redis[("Redis")]
+    api -->|"work orders<br/>(Day 1)"| acl["C# ACL<br/>ASP.NET Core"]
+    api -->|"manual search<br/>(Day 2)"| pg[("PGVector<br/>Postgres")]
+    api -->|"guidance<br/>(Day 3)"| llm["Gemini<br/>via LangChain"]
+    api -->|"answer cache<br/>(Day 4)"| redis[("Redis")]
 ```
 
-The Python service is **stateless**: it keeps nothing between requests. The C# **ACL** (Anti-Corruption Layer) owns the work orders. PGVector holds the manuals, and Redis is only a cache. In class, a small mock of the C# ACL runs in Docker. Every AI call has an offline **fake** mode, so nothing costs money unless you turn it on.
+The Python service is **stateless**: it keeps nothing between requests. The C# **ACL** (Anti-Corruption Layer) owns the work orders. PGVector holds the manuals, and Redis is only a cache. In the labs, our API talks to a built-in fake of the C# ACL; the trainer shows the real mock (a small ASP.NET Core app in Docker) on the projector. Every AI call runs on **recorded** answers or a deterministic **fake**, so nothing costs money unless the trainer turns on a live call.
 
-## The classes
+## The five days
 
-Each class stands alone. Its starter project already contains the earlier classes' work, so you can join at any class. If you take them all, this is the recommended order.
+Each day adds one slice. Its starter project already contains the earlier days' work, finished. So you start every morning level with everyone else, even if you didn't finish yesterday.
 
-| # | Class | What you add | Folder |
+| Day | Title | What you add | Start here |
 | --- | --- | --- | --- |
-| 1 | Modern Python Backend (FastAPI & Pydantic) | validated intake API, ProblemDetails errors, calls to the C# ACL, image upload, audio streaming | [`classes/1-fastapi-pydantic/`](classes/1-fastapi-pydantic/README.md) |
-| 2 | Vector Databases & Semantic Search | cleaning and flattening legacy data, embeddings, PGVector search (plus a Pinecone lab) | [`classes/2-vector-search/`](classes/2-vector-search/README.md) |
-| 3 | LLM Orchestration (LangChain & Gemini) | chunking and embeddings, retrieval-augmented answers with citations, declining when unsure | [`classes/3-langchain-rag/`](classes/3-langchain-rag/README.md) |
-| 4 | Multimodal AI & API Integration | photo understanding, speech in and out, a WebRTC demo, Redis semantic cache | [`classes/4-multimodal/`](classes/4-multimodal/README.md) |
-| 5 | Python QA & Integration Testing | unit, contract and container tests in CI, plus an end-to-end run of the whole assistant | [`classes/5-testing/`](classes/5-testing/README.md) |
+| 1 | [Build the Inspection API](classes/1-fastapi-pydantic/README.md) · FastAPI & Pydantic | validated intake API, ProblemDetails errors, safe calls to the C# ACL, image upload, audio streaming | [build path](classes/1-fastapi-pydantic/BUILD-PATH.md) |
+| 2 | [Make the Manuals Searchable](classes/2-vector-search/README.md) · PGVector, plus Pinecone | cleaning and flattening legacy data, embeddings, PGVector search | [build path](classes/2-vector-search/BUILD-PATH.md) |
+| 3 | [Answer Questions With Sources](classes/3-langchain-rag/README.md) · LangChain & Gemini | retrieval-augmented answers with citations, declining when unsure | [build path](classes/3-langchain-rag/BUILD-PATH.md) |
+| 4 | [Add Photos, Voice, and Caching](classes/4-multimodal/README.md) · multimodal AI & Redis | photo understanding, speech in and out, a Redis semantic cache | [build path](classes/4-multimodal/BUILD-PATH.md) |
+| 5 | [Test the Assistant End to End](classes/5-testing/README.md) · PyTest, Testcontainers & CI | unit, contract and container tests in CI, plus an end-to-end run of the whole assistant | [build path](classes/5-testing/BUILD-PATH.md) |
 
-A class folder appears in this repo shortly before that class runs. Run `git pull` to get it.
+A day's folder appears in this repo shortly before that day runs. Run `git pull` to get it.
 
 ## Quick start
 
 ```bash
-# 1. Open this repo in the Dev Container (see SETUP.md), then check your setup
-#    (for a later class, add its number: bash scripts/check-setup.sh 4):
+# 1. Open this repo in the Dev Container (see LAB-SETUP.md), then check your setup
+#    (for a later day, add its number: bash scripts/check-setup.sh 4):
 bash scripts/check-setup.sh
 
-# 2. Go to the class's starter project and install it:
+# 2. Go to the day's starter project and install it:
 cd classes/1-fastapi-pydantic/start
 make setup
 
-# 3. See your progress: the smoke tests pass, the lab tests wait for you.
-make check
+# 3. Get your first green check. The full suite reports unfinished labs.
+uv run pytest tests/test_smoke.py
 
 # 4. Run the API and open http://localhost:8000/docs
 make run
 ```
+
+Then open the class's `BUILD-PATH.md`. It takes you through the day one small step at a time. You can use Claude Code in VS Code as a tutor: see [using Claude Code in class](reference/claude-code-in-class.md).
 
 `make help` lists every command. The [tooling cheat sheet](reference/tooling-cheatsheet.md) maps each one to its `dotnet` equivalent.
 
@@ -59,7 +61,9 @@ make run
 
 ```text
 README.md                  this page
-SETUP.md                   Dev Container or local setup, proxies, troubleshooting
+CLAUDE.md                  puts Claude Code in tutor mode for this course
+LAB-SETUP.md               step-by-step laptop setup for Windows and Mac
+SETUP.md                   setup details: Dev Container or local, proxies, ports, troubleshooting
 prework/                   Python for C# engineers: 6 short lessons, exercises, self-check
 reference/                 cheat sheets: Python vs C#, async, tooling, pytest vs xUnit, glossary
 classes/
@@ -67,14 +71,15 @@ classes/
     README.md              the day at a glance, schedule, how to start, how to catch up
     lessons/               read before or during each lab block
     labs/                  step-by-step lab instructions
-    slides/                the day's deck (deck.md and deck.pdf)
+    slides/                the day's deck (deck.pdf; Days 3-5 also have deck.md)
+    BUILD-PATH.md          the day's labs as small steps, each with a check
     quiz.md                end-of-day quiz
     start/                 your project: code with TODO(labN.M) markers and tests
     solution/              the finished project (appears at the end of the day)
 mock-acl/                  the mock C# ACL (ASP.NET Core, .NET 10)
 data/samples/              sample inspections, a rack photo, a voice clip
 docker-compose.yml         mock ACL, Postgres + pgvector, Redis
-scripts/check-setup.sh     checks your machine is ready (bash scripts/check-setup.sh N for Class N)
+scripts/check-setup.sh     checks your machine is ready (bash scripts/check-setup.sh N for Day N)
 slides-theme/              shared slide theme
 ```
 
@@ -94,7 +99,7 @@ git stash && git pull && git stash pop
 
 Then compare your code with `solution/` at your own pace.
 
-During the day, every lab can be skipped. Each class README has a "Catch up" section that explains how.
+During the day, every lab can be skipped. Each day's README has a "Catch up" section that explains how.
 
 ## Getting help
 

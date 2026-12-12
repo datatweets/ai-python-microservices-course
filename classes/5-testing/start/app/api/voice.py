@@ -1,13 +1,13 @@
 """WS /ws/v1/inspections/{inspectionId}/voice: ask a question by voice, get the answer back.
 
-The protocol starts exactly like Class 1's audio WebSocket (binary PCM16 frames, an ack
+The protocol starts exactly like Day 1's audio WebSocket (binary PCM16 frames, an ack
 for each, then {"type":"end"} and {"type":"complete",...}). Then the server keeps the
 socket open while it works, sends ONE more message, and closes with 1000:
 
     {"type": "answer", "transcript": {...}, "answer": {DiagnosisResponse} | null,
      "cache": "miss", "audioBase64": "UklGR..."}      (audioBase64 only with ?tts=true)
 
-Query parameters: model=RX-200|RX-300|PX-50 (required), tts=true|false (default false).
+Query parameters: model=SLR5500 (required), tts=true|false (default false).
 Errors: {"type":"error","code":"bad_audio"|"upstream_unavailable",...}, then close.
 """
 
@@ -108,7 +108,7 @@ async def close_with(websocket: WebSocket, message: CamelModel, close_code: int)
 
 
 async def receive_audio(websocket: WebSocket, settings: Settings) -> AudioBuffer | None:
-    """Given: Class 1's protocol. Returns the clip, or None if the socket was closed."""
+    """Given: Day 1's protocol. Returns the clip, or None if the socket was closed."""
     buffer = AudioBuffer()
     while True:
         message = await websocket.receive()
@@ -155,7 +155,7 @@ async def voice_question(
     inspection_id: UUID,
     settings: Annotated[Settings, Depends(get_settings)],
     voice: Annotated[VoiceServices, Depends(get_voice_services)],
-    model: Annotated[EquipmentModel, Query(description="RX-200, RX-300 or PX-50")],
+    model: Annotated[EquipmentModel, Query(description="SLR5500")],
     tts: Annotated[bool, Query(description="also send the answer as speech")] = False,
 ) -> None:
     """Receive a spoken question, then reply with transcript, answer and (optional) audio."""

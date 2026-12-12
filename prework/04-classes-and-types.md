@@ -5,7 +5,7 @@
 
 ## Why this matters
 
-The Field Diagnosis Assistant passes typed objects around: an `Equipment` record, a `Severity` enum, an ACL client behind an interface. In Class 1, Pydantic models read your type hints to validate JSON. So the hints you learn here become real checks there.
+The Field Diagnosis Assistant passes typed objects around: an `Equipment` record, a `Severity` enum, an ACL client behind an interface. In Day 1, Pydantic models read your type hints to validate JSON. So the hints you learn here become real checks there.
 
 ## The idea
 
@@ -62,23 +62,23 @@ class Equipment:
     firmware_version: str = "1.0.0"
 
 
-a = Equipment("RX-200", "NW-7Q2K9P4M", "4.2.1")
-b = Equipment(model="RX-200", serial_number="NW-7Q2K9P4M", firmware_version="4.2.1")
+a = Equipment("SLR5500", "524TQK0042", "R02.07.00")
+b = Equipment(model="SLR5500", serial_number="524TQK0042", firmware_version="R02.07.00")
 print(a)
 print(a == b, a is b)
-print(replace(a, firmware_version="4.3.0"))   # like `a with { ... }`
+print(replace(a, firmware_version="R02.08.00"))   # like `a with { ... }`
 ```
 
 ```text
-Equipment(model='RX-200', serial_number='NW-7Q2K9P4M', firmware_version='4.2.1')
+Equipment(model='SLR5500', serial_number='524TQK0042', firmware_version='R02.07.00')
 True False
-Equipment(model='RX-200', serial_number='NW-7Q2K9P4M', firmware_version='4.3.0')
+Equipment(model='SLR5500', serial_number='524TQK0042', firmware_version='R02.08.00')
 ```
 
-`frozen=True` makes it immutable. Setting `a.model = "PX-50"` raises `FrozenInstanceError: cannot assign to field 'model'`.
+`frozen=True` makes it immutable. Setting `a.model = "SLR8000"` raises `FrozenInstanceError: cannot assign to field 'model'`.
 
 > **Coming from C#:** `@dataclass(frozen=True)` is close to `public record Equipment(string Model, string SerialNumber, string FirmwareVersion = "1.0.0")`. You get value equality, a readable string form and a copy-with-changes helper.
-> **Where it breaks:** "Frozen" is shallow, like `init`-only properties. A `list` field can still be changed in place. Also, a dataclass doesn't validate. `Equipment(model=42, …)` works. Pydantic models (Class 1) do validate.
+> **Where it breaks:** "Frozen" is shallow, like `init`-only properties. A `list` field can still be changed in place. Also, a dataclass doesn't validate. `Equipment(model=42, …)` works. Pydantic models (Day 1) do validate.
 
 ### `Enum`
 
@@ -183,7 +183,7 @@ WO-000001 for SITE-0042
 
 The `...` (an **ellipsis**) is a placeholder body, like an interface member with no code.
 
-> **Coming from C#:** Use a `Protocol` where you'd use an `IAclClient` interface. In Class 1, `AclClient` and `FakeAclClient` both fit one, and tests swap them freely.
+> **Coming from C#:** Use a `Protocol` where you'd use an `IAclClient` interface. In Day 1, `AclClient` and `FakeAclClient` both fit one, and tests swap them freely.
 > **Where it breaks:** Nothing checks the match at run time. Only the type checker does. A class missing a method fails when the call happens.
 
 ### Modules, packages and imports
@@ -214,7 +214,7 @@ import app.services.triage as t                      # an alias, like `using T =
 ## Try it
 
 1. Make a frozen dataclass `Technician` with `technician_id: str` and `active: bool = True`. Create `Technician("TECH-0007")`, print it, and try to change `active`.
-2. Add a method `label(self) -> str` to `Equipment` that returns `"RX-200 (NW-7Q2K9P4M)"`. Call it on `a`, then on `replace(a, model="PX-50")`.
+2. Add a method `label(self) -> str` to `Equipment` that returns `"SLR5500 (524TQK0042)"`. Call it on `a`, then on `replace(a, serial_number="731HXM0817")`.
 3. Paste this into a terminal to build a tiny package and import from it:
 
    ```bash

@@ -1,4 +1,4 @@
-# Class 5 quiz
+# Day 5 quiz: Test the Assistant End to End
 
 > **Time:** 10 min · Eight questions on today's ideas. Answer each one first, then open the answer.
 
@@ -20,11 +20,11 @@ You add `eta_minutes: int | None = None` to `InspectionResponse`. `test_openapi_
 
 ## 5. Skipped, failed or xfailed?
 
-Classify each one and say why: (a) a Redis test on a laptop where Docker is off, under `make check`; (b) the same test in the CI integration job; (c) rack-03, which the recorded model reads as `ok`; (d) rack-03 after a new recording says `miswired`.
+Classify each one and say why: (a) a Redis test on a laptop where Docker is off, under `make check`; (b) the same test in the CI integration job; (c) rack-02's REF cable, which the recorded model describes as "N-type" (it's a BNC plug); (d) the same test after a new recording says "BNC".
 
 ## 6. Behavior, not wording
 
-A colleague writes `assert "check the PA fan" in response.steps[0].action.lower()` for golden g01. It passes today. Why is it a poor test, and what would you assert instead?
+A colleague writes `assert "two audible snaps" in response.steps[0].action.lower()` for golden g01. It passes today. Why is it a poor test, and what would you assert instead?
 
 ## 7. Proving the cache saved a model call
 
@@ -33,3 +33,4 @@ How does `test_a_paraphrase_is_served_from_the_cache_without_the_llm` prove that
 ## 8. Reading the pipeline
 
 The CI workflow has four jobs: `lint` → `unit` → `integration` → `eval-gate`. Why this order? Why does `integration` use Testcontainers while `eval-gate` uses a `services:` container? And what is `needs:` in Azure DevOps?
+

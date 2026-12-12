@@ -1,7 +1,7 @@
 """Ask the voice WebSocket a question from data/audio and print what comes back.
 
 Usage (with the API running via `make run`):
-    uv run python -m scripts.demo_voice q01-fan-alarm q04-fan-torque
+    uv run python -m scripts.demo_voice q01-fan-seated q04-sensitivity
     uv run python -m scripts.demo_voice q05-storm-noisy --tts 0
 
 Each clip is streamed as 1 s binary frames of PCM16 (what a phone app would send), then
@@ -75,7 +75,7 @@ def ask(server: str, clip: dict, audio_dir: Path, tts: bool, out_dir: Path, tena
 def main() -> int:
     """CLI entry point."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("clips", nargs="*", default=["q01-fan-alarm"])
+    parser.add_argument("clips", nargs="*", default=["q01-fan-seated"])
     parser.add_argument("--server", default="ws://localhost:8000")
     parser.add_argument("--tts", type=int, default=1, help="1 = ask for a spoken answer")
     parser.add_argument("--out", type=Path, default=Path(tempfile.gettempdir()) / "fielddx-voice")

@@ -5,7 +5,7 @@
 
 ## Why this matters
 
-The Field Diagnosis Assistant spends most of its time waiting: on the C# ACL, on PGVector, on Gemini. Async code lets one process serve many technicians while it waits. Python and C# share the keywords, but the machinery underneath is different. Class 1, lesson 1.3 teaches this live; this page is the reference.
+The Field Diagnosis Assistant spends most of its time waiting: on the C# ACL, on PGVector, on Gemini. Async code lets one process serve many technicians while it waits. Python and C# share the keywords, but the machinery underneath is different. Day 1, lesson 1.3 teaches this live; this page is the reference.
 
 ## The big difference: one thread, one loop
 
@@ -40,7 +40,7 @@ The **event loop** is a scheduler. It runs one coroutine until that coroutine hi
 | `SemaphoreSlim(5)` + `WaitAsync`/`Release` | `sem = asyncio.Semaphore(5)` + `async with sem:` | |
 | `lock` / `SemaphoreSlim(1)` | `asyncio.Lock()` + `async with lock:` | Rarely needed on one thread |
 | `await using` | `async with` | `httpx.AsyncClient`, DB connections |
-| `await foreach` / `IAsyncEnumerable<T>` | `async for` / async generator (`async def` with `yield`) | Used for streaming in Class 3 |
+| `await foreach` / `IAsyncEnumerable<T>` | `async for` / async generator (`async def` with `yield`) | Used for streaming in Day 3 |
 | `static async Task Main()` | `asyncio.run(main())` | FastAPI and uvicorn run the loop for you |
 | `ConfigureAwait(false)` | (none) not needed | No synchronization context |
 | `Task.Result` / `.Wait()` | (avoid) never call `asyncio.run` inside a running loop | |
@@ -138,7 +138,7 @@ gave up after 0.5s
 
 > **Where the analogy breaks:** In .NET you pass a token down, and each method checks it or hands it on. In Python nothing is passed. When the timeout fires, the loop throws `CancelledError` into whatever `await` is running at that moment. Your code only needs `try`/`finally` (or `except CancelledError: … raise`) for cleanup. Swallowing `CancelledError` breaks timeouts, so always re-raise it.
 
-In Class 1, the ACL client uses `httpx` timeouts plus retries. `asyncio.timeout` is the general tool for any group of awaits.
+In Day 1, the ACL client uses `httpx` timeouts plus retries. `asyncio.timeout` is the general tool for any group of awaits.
 
 ## `to_thread` is `Task.Run`
 
@@ -279,7 +279,7 @@ With the bad handler, nothing else ran for 1.5 seconds. In a real service, every
 | a sync SDK call (some AI SDKs) | its async version, or `asyncio.to_thread` |
 | big CPU work (hashing a huge file, resizing images) | `asyncio.to_thread`, or a process pool |
 
-> **FastAPI note:** a handler written as plain `def` (not `async def`) runs in a thread pool automatically, so blocking calls there are safe. Inside `async def`, you're on the loop and must not block. Class 1 covers when to pick which.
+> **FastAPI note:** a handler written as plain `def` (not `async def`) runs in a thread pool automatically, so blocking calls there are safe. Inside `async def`, you're on the loop and must not block. Day 1 covers when to pick which.
 
 ## Quick rules
 

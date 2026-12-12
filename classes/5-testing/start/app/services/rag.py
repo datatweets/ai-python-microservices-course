@@ -6,7 +6,7 @@ Given code. The endpoint (Lab 3.2) calls three functions in order:
     checked = apply_guardrails(result, pipeline)     Lab 3.3's checks, in a fixed order
     return    build_response(checked)                the camelCase DiagnosisResponse
 
-Class 4 puts a Redis cache in front of this (app/services/cache.py), and its voice
+Day 4 puts a Redis cache in front of this (app/services/cache.py), and its voice
 pipeline calls the same `answer_question()` function, so keep these free of HTTP details.
 """
 
@@ -62,7 +62,7 @@ class DiagnosisPipeline:
     chain: Runnable[Any, dict[str, Any]]
     llm: BaseChatModel
     settings: Settings
-    # Class 4: the cache embeds the question with the same embedder as the retriever,
+    # Day 4: the cache embeds the question with the same embedder as the retriever,
     # and keys its entries by the index version (it changes when `make index` changes rows).
     embedder: QueryEmbedder | None = None
     source_version: Callable[[], int] | None = None
@@ -223,7 +223,7 @@ def build_response(checked: CheckedAnswer) -> DiagnosisResponse:
     )
 
 
-# ---- Outside HTTP: the eval, `make record` and Class 4's voice pipeline ----
+# ---- Outside HTTP: the eval, `make record` and Day 4's voice pipeline ----
 
 
 def build_pipeline(

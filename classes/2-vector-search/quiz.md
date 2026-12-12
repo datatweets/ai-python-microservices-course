@@ -1,4 +1,4 @@
-# Class 2 quiz
+# Day 2 quiz: Make the Manuals Searchable
 
 > **Time:** 10 min · Eight questions on today's ideas. Answer each one first, then open the answer.
 
@@ -12,7 +12,7 @@ Why do we read only a fixed list of columns from `work_orders` (an allowlist) *a
 
 ## 3. Chunks and the hard table
 
-The RX-300 alarm code table (section 4.2) is longer than one chunk. How does our chunker split it, and why does each piece repeat the header row? Why does it get no overlap?
+The 25-row Aux connector pinout table (service manual section 7.2.8) is longer than one chunk. How does our chunker split it, and why does each piece repeat the header row? Why does it get no overlap?
 
 ## 4. Why didn't my chunk get a vector?
 
@@ -20,7 +20,7 @@ The RX-300 alarm code table (section 4.2) is longer than one chunk. How does our
 
 ## 5. Offline queries
 
-With the default settings, what happens to each of these queries, and what does `embeddingMode` say? (a) `"  PA FAN   alarm "` (b) `"my fan makes a grinding noise"`
+With the default settings, what happens to each of these queries, and what does `embeddingMode` say? (a) `"  FAN   alarm "` (b) `"my fan makes a grinding noise"`
 
 ## 6. Reading scores
 
@@ -33,3 +33,4 @@ Three questions. The first relevant result is at rank 1 for the first question, 
 ## 8. A real database in a test
 
 Your Lab 2.4 test uses `db_conn`. Where does that database come from, what happens on a laptop without Docker, and why shouldn't you set `FIELDASSIST_TEST_DATABASE_URL` to your class database?
+

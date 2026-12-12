@@ -37,7 +37,7 @@ from tests.fakes import (  # noqa: F401 (used in a TODO)
 pytestmark = pytest.mark.lab5_2
 
 FAN_QUESTION = DiagnosisRequest.model_validate(
-    {"model": "RX-200", "question": "The PA fan stopped. What should I check first?"}
+    {"model": "SLR5500", "question": "The fan module stopped. What should I check first?"}
 )
 
 
@@ -61,7 +61,7 @@ def test_seeded_chunks_are_searchable_and_the_top_hit_is_right(
     # TODO(lab5.2): Seed 5 chunks and check the top hit.
     # 1. Seed: upsert_chunks(knowledge_db, index_rows(sample_chunks())) returns 5.
     # 2. Search: semantic_search(knowledge_db, TopicEmbedder().embed_query("fan stopped"), k=3).
-    # 3. Assert 3 hits, the top one is "rx-200-manual-v3.1" with the "5.1 PA fan alarm"
+    # 3. Assert 3 hits, the top one is "slr5500-bsim-aa" with the "11.6.1.6 Fan installation"
     #    section, and the scores go down (hits sorted by similarity).
     raise NotImplementedError("TODO(lab5.2): Seed 5 chunks and check the top hit.")
 
@@ -71,12 +71,12 @@ def test_filters_run_in_sql_and_hybrid_finds_exact_codes(
     knowledge_db: psycopg.Connection,
 ) -> None:
     # TODO(lab5.2): Check the filters and a hybrid search.
-    # The model and source filters, then a hybrid search for an exact alarm code.
+    # The version and source filters, then a hybrid search for an exact part number.
     # Seed the 5 chunks again (this test starts from an empty table: that is isolation).
-    # - filters=SearchFilters(model="RX-300"): every hit has model "RX-300" (there are 2).
+    # - filters=SearchFilters(version="06-23"): only the data sheet chunk.
     # - filters=SearchFilters(source="work_order"): only "wo-sr-001037".
-    # - hybrid_search(knowledge_db, "E-35", vector, k=1): the RX-300 VSWR chunk is first,
-    #   because the full-text half matches the exact code.
+    # - hybrid_search(knowledge_db, "PMTE4023", vector, k=1): the model chart chunk is first,
+    #   because the full-text half matches the exact part number.
     raise NotImplementedError("TODO(lab5.2): Check the filters and a hybrid search.")
 
 

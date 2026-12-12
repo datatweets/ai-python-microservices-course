@@ -1,0 +1,14 @@
+{
+  "key": "903fae2ce20be81ca1cfc4b2",
+  "model": "gemini-3.5-flash-lite",
+  "file": "rack-01-slr5500-ok.jpg",
+  "sha256": "903fae2ce20be81ca1cfc4b23863462244170a8a11eb3156839879d9141dc4a6",
+  "recordedAt": "2026-12-11T22:53:47+00:00",
+  "response": {
+    "content": "{\n  \"verdict\": \"ok\",\n  \"findings\": [],\n  \"confidence\": 0.95\n}",
+    "usage": {
+      "input_tokens": 755,
+      "output_tokens": 28
+    }
+  }
+}

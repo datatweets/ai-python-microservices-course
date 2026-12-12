@@ -128,7 +128,7 @@ def _print_lab_progress(terminalreporter: pytest.TerminalReporter) -> None:
             tr.write_line(f"    • {todo}")
 
 
-# ---- Class 5: command-line options ----
+# ---- Day 5: command-line options ----
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
@@ -206,7 +206,7 @@ def api_client(settings: Settings) -> Iterator[ApiClientFactory]:
     raise NotImplementedError("TODO(lab5.1): Write the api_client factory fixture.")
 
 
-# ---- Class 2: a real pgvector database in a throwaway container (Testcontainers) ----
+# ---- Day 2: a real pgvector database in a throwaway container (Testcontainers) ----
 
 
 @pytest.fixture(scope="session")
@@ -249,7 +249,7 @@ def db_conn(pgvector_url: str) -> Iterator[psycopg.Connection]:
     conn.close()
 
 
-# ---- Class 3: the shipped index in its own database, loaded once per test run ----
+# ---- Day 3: the shipped index in its own database, loaded once per test run ----
 
 RAG_DB_NAME = "knowledge_rag_test"  # ends in _test: these tests may rebuild it
 
@@ -267,9 +267,9 @@ def course_data_dir() -> Path:
 
 @pytest.fixture(scope="session")
 def rag_db_url(pgvector_url: str, course_data_dir: Path) -> str:
-    """A separate database with all 477 shipped chunks and vectors (like `make index`).
+    """A separate database with all 471 shipped chunks and vectors (like `make index`).
 
-    It lives next to the Class 2 test database, so their TRUNCATEs never touch it.
+    It lives next to the Day 2 test database, so their TRUNCATEs never touch it.
     """
     from app.services.retrieval import upsert_chunks
     from tests.fakes import shipped_index_rows
@@ -296,7 +296,7 @@ def rag_conn(rag_db_url: str) -> Iterator[psycopg.Connection]:
     conn.close()
 
 
-# ---- Class 4: a real Redis 8 (with the Query Engine) in a throwaway container ----
+# ---- Day 4: a real Redis 8 (with the Query Engine) in a throwaway container ----
 
 REDIS_IMAGE = "redis:8.2"
 
@@ -326,9 +326,9 @@ def redis_client(redis_url: str) -> Iterator[Any]:
     client.close()
 
 
-# ---- Class 5: your own container fixtures (Lab 5.2, in tests/containers.py) ----
+# ---- Day 5: your own container fixtures (Lab 5.2, in tests/containers.py) ----
 # Importing them here makes them visible to every test file, like fixtures written here.
-# They are separate from the given pgvector_url and redis_url above, so the Class 2-4
+# They are separate from the given pgvector_url and redis_url above, so the Day 2-4
 # tests keep working while your Lab 5.2 fixtures are still TODOs.
 from tests.containers import (  # noqa: E402, F401
     cache_redis,

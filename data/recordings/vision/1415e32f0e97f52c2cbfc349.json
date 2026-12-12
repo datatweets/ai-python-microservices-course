@@ -1,0 +1,14 @@
+{
+  "key": "1415e32f0e97f52c2cbfc349",
+  "model": "gemini-3.5-flash-lite",
+  "file": "rack-02-slr5500-rx-on-ref.jpg",
+  "sha256": "1415e32f0e97f52c2cbfc349cd85e5821a835044e533bfb17d1990e69965a19c",
+  "recordedAt": "2026-12-11T22:53:56+00:00",
+  "response": {
+    "content": "{\n  \"verdict\": \"miswired\",\n  \"findings\": [\n    {\n      \"component\": \"Rx jack\",\n      \"issue\": \"The receive coax is incorrectly plugged into the REF jack instead of the Rx jack, leaving the Rx jack empty.\",\n      \"severity\": \"high\"\n    }\n  ],\n  \"confidence\": 0.98\n}",
+    "usage": {
+      "input_tokens": 755,
+      "output_tokens": 83
+    }
+  }
+}

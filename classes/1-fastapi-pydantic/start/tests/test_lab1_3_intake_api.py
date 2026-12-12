@@ -39,7 +39,7 @@ def test_compute_priority_maps_each_severity() -> None:
         Severity.LOW: Priority.P4,
     }
     for severity, priority in expected.items():
-        got = compute_priority(severity, ["PA fan alarm"])
+        got = compute_priority(severity, ["Fan alarm"])
         assert got == priority, f"{severity} should map to {priority}, got {got}"
 
 
@@ -69,8 +69,8 @@ def test_make_inspection_id_is_stable_with_a_key_and_random_without() -> None:
 
 
 def test_clean_symptoms_trims_squeezes_and_drops_repeats() -> None:
-    raw = ["  PA fan alarm ", "pa  FAN alarm", "Tx   power low"]
-    assert clean_symptoms(raw) == ["PA fan alarm", "Tx power low"], (
+    raw = ["  Fan alarm ", "fan  ALARM", "Tx   power low"]
+    assert clean_symptoms(raw) == ["Fan alarm", "Tx power low"], (
         "Expected trimmed text, single spaces, and the first of each repeat (ignoring case)"
     )
 
@@ -84,7 +84,7 @@ def test_ensure_not_in_future_accepts_past_and_rejects_future() -> None:
 
 
 def test_request_model_cleans_symptoms() -> None:
-    raw = ["  PA fan alarm ", "pa fan alarm", "Tx power low"]
+    raw = ["  Fan alarm ", "fan alarm", "Tx power low"]
     expected = clean_symptoms(raw)  # your helper runs first
     request = InspectionRequest.model_validate(valid_inspection(symptoms=raw))
     assert request.symptoms == expected, (
@@ -133,7 +133,7 @@ def test_post_sends_the_right_work_order_to_the_acl(
     assert response.status_code == 201, response.text
     call = fake_acl.calls[0]
     assert call.request.site_id == "SITE-0042"
-    assert call.request.equipment_serial == "NW-7Q2K9P4M"
+    assert call.request.equipment_serial == "524TQK0042"
     assert call.request.priority == Priority.P2, "medium + 'burning' should be bumped to P2"
     assert call.idempotency_key == "abc-123", "Pass the client's Idempotency-Key to the ACL"
     assert str(call.request.inspection_id) == response.json()["inspectionId"]
@@ -158,7 +158,7 @@ def test_invalid_inspection_never_reaches_the_acl(
 ) -> None:
     # The same mistakes as data/samples/inspection-invalid.json.
     body = valid_inspection(siteId="site-42", severity="urgent", symptoms=[], technicianName="x")
-    body["equipment"] = {"model": "RX-999", "serialNumber": "7Q2K9P4M", "firmwareVersion": "4.2"}
+    body["equipment"] = {"model": "SLR8000", "serialNumber": "TQK0042", "firmwareVersion": "R2.7"}
     body["observedAt"] = "2026-11-20T08:15:00"  # no time zone
     response = client.post(URL, json=body)
     assert response.status_code == 422

@@ -83,7 +83,7 @@ async def describe_image(
 
     Why a thread? Pillow and SHA-256 are plain, blocking CPU work. Inside an `async def`,
     blocking work freezes the ONE event-loop thread, so every other upload, health check
-    and WebSocket waits (Class 1 showed this with a blocking demo). asyncio.to_thread runs it on a
+    and WebSocket waits (Day 1 showed this with a blocking demo). asyncio.to_thread runs it on a
     worker thread instead, like `await Task.Run(...)` in C#. Try scripts/upload_burst.py.
     """
     return await asyncio.to_thread(make_image_receipt, inspection_id, data, content_type)
@@ -120,7 +120,7 @@ class AudioBuffer:
         return round(self.total_bytes / (SAMPLE_RATE_HZ * BYTES_PER_SAMPLE), 2)
 
     def audio(self) -> bytes:
-        """All the audio as one bytes object (Class 4 sends this to speech-to-text)."""
+        """All the audio as one bytes object (Day 4 sends this to speech-to-text)."""
         return b"".join(self.chunks)
 
     def complete_message(self) -> AudioComplete:

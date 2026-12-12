@@ -22,6 +22,8 @@ from tests.fakes import FakeAclClient
 
 TODO_RE = re.compile(r"TODO\(lab(\d+)\.(\d+)\):\s*([^\"\n]*)")
 LAB_MARK_RE = re.compile(r"^lab(\d+)_(\d+)$")
+# Labs that are optional practice: shown in the table, but never counted as "to go".
+OPTIONAL_LABS = {"Lab 1.1", "Lab 1.5 bonus"}
 
 # nodeid -> (lab label, outcome)
 _results: OrderedDict[str, tuple[str, str]] = OrderedDict()
@@ -33,7 +35,8 @@ def _lab_label(item: pytest.Item) -> str | None:
     for mark in item.iter_markers():
         m = LAB_MARK_RE.match(mark.name)
         if m:
-            return f"Lab {m[1]}.{m[2]}"
+            bonus = " bonus" if item.get_closest_marker("bonus") else ""
+            return f"Lab {m[1]}.{m[2]}{bonus}"
     return None
 
 
@@ -100,14 +103,30 @@ def _print_lab_progress(terminalreporter: pytest.TerminalReporter) -> None:
         if total == 0:  # nothing ran, so there is nothing to tick
             tr.write_line(f"  – {label:<9} 0/0 run{skipped}")
             continue
-        mark = "✔" if c["failed"] == 0 else "✘"
-        extra = f"   ({c['failed']} to go)" if c["failed"] else ""
+        optional = label in OPTIONAL_LABS
+        mark = "✔" if c["failed"] == 0 else ("·" if optional else "✘")
+        extra = f"   ({c['failed']} to go)" if c["failed"] and not optional else ""
+        extra += "   (optional practice)" if optional else ""
         tr.write_line(f"  {mark} {label:<9} {c['passed']}/{total} passing{extra}{skipped}")
-    if _todos:
+    todos = sorted(set(_todos.values()), key=_todo_order)
+    needed = {t for node, t in _todos.items() if _results[node][0] not in OPTIONAL_LABS}
+    required = [todo for todo in todos if todo in needed]
+    if required:
         tr.write_line("")
         tr.write_line("  Not done yet (that's expected while you work through the labs):")
-        for todo in sorted(set(_todos.values())):
+        for todo in required:
             tr.write_line(f"    • {todo}")
+    elif todos:
+        tr.write_line("")
+        tr.write_line("  Optional practice still open:")
+        for todo in todos:
+            tr.write_line(f"    • {todo}")
+
+
+def _todo_order(todo: str) -> tuple[int, ...]:
+    """Sort TODOs by lab, then by step number, so 1.0.2 comes before 1.0.11."""
+    numbers = re.findall(r"\d+", todo)  # "TODO(lab1.0): Step 1.0.11: ..." -> 1, 0, 1, 0, 11
+    return tuple(int(n) for n in numbers[:5])
 
 
 # ---- Shared fixtures ----

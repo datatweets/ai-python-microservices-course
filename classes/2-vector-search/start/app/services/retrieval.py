@@ -1,6 +1,6 @@
 """The knowledge index in Postgres: write chunks, and search them by meaning and by words.
 
-Plain SQL with psycopg 3. Class 3 wraps these functions in a LangChain retriever, so
+Plain SQL with psycopg 3. Day 3 wraps these functions in a LangChain retriever, so
 they take a connection and return plain `SearchHit` objects (no FastAPI in here).
 """
 
@@ -23,10 +23,9 @@ VECTOR_COLUMNS: tuple[VectorColumn, ...] = ("embedding", "embedding_local")
 RRF_K = 60  # the usual constant in Reciprocal Rank Fusion; larger = flatter ranking
 # Semantic search fetches a few extra nearest rows, then re-sorts them with TIE_BREAKER.
 CANDIDATE_MARGIN = 10
-# Exact ties (the v3.0 and v3.1 copies of a manual section) go to the newest version,
-# then to chunk_id, so results never change order. Versions compare as text: fine for
-# our "3.0" < "3.1" (it would put "10.0" before "9.0"). Records have no version: last.
-TIE_BREAKER = sql.SQL("version DESC NULLS LAST, chunk_id")
+# Exact ties (two chunks with the same text, so the same distance) go to chunk_id, so
+# results never change order between runs.
+TIE_BREAKER = sql.SQL("chunk_id")
 
 
 class SearchFilters(BaseModel):
@@ -163,7 +162,7 @@ def lexical_search(
 ) -> list[SearchHit]:
     """Full-text search (Postgres tsvector), best matches first. Given code.
 
-    plainto_tsquery("PA fan alarm") gives 'pa' & 'fan' & 'alarm': every word must appear,
+    plainto_tsquery("fan module alarm") gives 'fan' & 'modul' & 'alarm': every word must appear,
     which is too strict for a whole question. We swap & for | (any word may match) and let
     ts_rank_cd reward chunks that contain more of the words, close together.
     """
@@ -246,7 +245,7 @@ def record_index_run(conn: psycopg.Connection, embedder: str, counts: dict[str, 
 
 
 def current_index_version(conn: psycopg.Connection) -> int:
-    """The latest run that changed something (0 = never indexed). Class 4 caches by it."""
+    """The latest run that changed something (0 = never indexed). Day 4 caches by it."""
     row = conn.execute(
         "SELECT coalesce(max(run_id), 0) FROM index_runs WHERE inserted + updated + deleted > 0"
     ).fetchone()

@@ -25,10 +25,10 @@ inspection (site, equipment, symptoms), optionally a rack photo or a voice quest
 The service validates it, computes a priority and registers a work order with the
 C# Anti-Corruption Layer (ACL). Errors use ProblemDetails (RFC 9457).
 
-Class 2 adds the **knowledge index**: manuals, flattened work orders and device logs in
+Day 2 adds the **knowledge index**: manuals, flattened work orders and device logs in
 Postgres + pgvector, searched by meaning (and by words) at `POST /api/v1/knowledge/search`.
 
-Class 3 adds **diagnosis**: `POST /api/v1/diagnose` runs a LangChain RAG chain (query
+Day 3 adds **diagnosis**: `POST /api/v1/diagnose` runs a LangChain RAG chain (query
 shaping, retrieval, a grounded prompt, structured output from Gemini) and returns cited,
 step-by-step guidance, or declines when the evidence is not good enough.
 """

@@ -158,6 +158,9 @@ def main() -> int:
     if not jobs:
         print("✘ ci.yml has no jobs yet. Finish Lab 5.4 (search for TODO(lab5.4)).")
         return 1
+    unknown = sorted(set(args.jobs) - jobs.keys())
+    if unknown:
+        parser.error(f"unknown jobs: {', '.join(unknown)}")
     order = [name for name in job_order(jobs) if not args.jobs or name in args.jobs]
     results: dict[str, bool | None] = dict.fromkeys(order)
     started = time.perf_counter()

@@ -14,7 +14,9 @@ pytestmark = pytest.mark.lab2_4
 
 def hit(doc_id: str, section: str = "5.1 PA fan alarm") -> SearchHit:
     """A search hit from one document and section."""
-    return SearchHit(f"{doc_id}#x#0", doc_id, "manual", "RX-200", "3.1", section, "text", 0.5)
+    return SearchHit(
+        f"{doc_id}#x#0", doc_id, "manual", "SLR5500", "MN001437A01-AA", section, "text", 0.5
+    )
 
 
 def test_hit_rate_counts_questions_with_a_relevant_hit_in_the_top_k() -> None:

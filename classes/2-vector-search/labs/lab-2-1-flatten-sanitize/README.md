@@ -10,18 +10,17 @@ Work order SR-001037 after this lab:
 
 ```text
 # Work order SR-001037
-Equipment: RX-300 serial NW-LLWLAWYZ, firmware 5.0.2
-Site: SITE-0016
-Opened: 2026-06-20, closed: 2026-06-22, status: closed
-Symptom: SYNC_LOSS: Lost GNSS timing after lightning nearby, holdover running, E-45 active
-Root cause: GNSS surge arrestor failed after lightning
-Resolution: Replaced GNSS surge arrestor NW-SA-GPS at the cable entry; reference locked after 12 min
-Parts used: NW-SA-GPS GNSS surge arrestor x1
+Equipment: SLR5500 serial 254ZNA3397, firmware R02.07.00
+Site: SITE-0026
+Opened: 2025-06-10, closed: 2025-06-12, status: closed
+Symptom: REF_LOSS: Lost the external 10 MHz reference after lightning nearby, Reference LED off
+Root cause: GPS surge arrestor on the site reference receiver failed after lightning
+Resolution: Surge arrestor open circuit; fitted new NW-SA-GPS, antenna current 38 mA, REF_LOSS cleared
+Parts used: NW-SA-GPS GPS surge arrestor (site reference) x1
 
 Notes:
-- 2026-06-20: Arrived on site. Send the report to [EMAIL] and copy [NAME]. - [NAME]
-- 2026-06-20: Night shift contact is [NAME], mobile [PHONE].
-- 2026-06-20: Firmware is 5.0.2. No upgrade needed today.
+- 2025-06-10: Arrived on site. SNMP community: [SECRET] was still the default, changed it during the visit. - [NAME]
+- 2025-06-10: Customer informed. No further action needed.
 ```
 
 ## Before you start
@@ -65,7 +64,7 @@ The rules, from the docstring:
 - Dates are the first 10 characters of a timestamp: `row["opened_at"][:10]`.
 - Write `, closed: <date>` only when `closed_at` is set. Four work orders are still open.
 - Write `Root cause:`, `Resolution:` and `Parts used:` only when there's something to write.
-- A part looks like `NW-SA-GPS GNSS surge arrestor x1` (number, description, `x` and quantity). Join several parts with `"; "`.
+- A part looks like `NW-SA-GPS GPS surge arrestor (site reference) x1` (number, description, `x` and quantity). Join several parts with `"; "`.
 - The notes block is a blank line, `Notes:`, then one `- <date>: <body>` line per note.
 - `metadata` has exactly the six `ALLOWED_METADATA` keys. `created_at` is the full `opened_at` timestamp.
 
@@ -88,7 +87,7 @@ uv run pytest -m lab2_1 -k test_flatten
 
 ### Step 3: Write the redaction rules
 
-**Past 10:15?** Paste this step's answer (below) and go on to Step 4. The rules must match the reference exactly anyway.
+**More than 25 minutes into the lab?** Paste this step's answer (below) and go on to Step 4. The rules must match the reference exactly anyway.
 
 In `app/ingest/redact.py`, find `# TODO(lab2.1): Return the redaction rules.` Return a tuple of `(tag, re.compile(...), replacement)` rules in the order from Lesson 2.2: four secret rules, then email, IP, phone and street address. The function has `@lru_cache`, so the patterns are compiled once.
 
@@ -96,7 +95,7 @@ The TODO comment gives you the first secret rule in full, and the IP, phone and 
 
 <details><summary>Hint</summary>
 
-Copy the first rule's shape for `snmp community` and for `api_key` / `token` / `secret` (that one keeps the label with `=`: `r"\g<key>=[SECRET]"`). A bare key is `nwk_live_` or `nwk_test_`, then 16 or more letters and digits, between word boundaries (`\b`), and its replacement is just `"[SECRET]"`. An email is word characters, dots, `+` or `-`, then `@`, then a domain with at least one dot: `[\w.+-]+@[\w-]+(?:\.[\w-]+)+`, between `\b`s. The IP, phone and address rules use the patterns from the TODO, with `"[IP]"`, `"[PHONE]"` and `"[ADDRESS]"` as replacements.
+Copy the first rule's shape for `snmp community` and for `api_key` / `token` / `secret` (that one keeps the label with `=`: `r"\g<key>=[SECRET]"`). A bare key is `fdx_live_` or `fdx_test_`, then 16 or more letters and digits, between word boundaries (`\b`), and its replacement is just `"[SECRET]"`. An email is word characters, dots, `+` or `-`, then `@`, then a domain with at least one dot: `[\w.+-]+@[\w-]+(?:\.[\w-]+)+`, between `\b`s. The IP, phone and address rules use the patterns from the TODO, with `"[IP]"`, `"[PHONE]"` and `"[ADDRESS]"` as replacements.
 </details>
 
 Check: the tests need Step 4 too, so look at the rules directly:
@@ -176,7 +175,7 @@ print(next(doc for doc in docs if doc.doc_id == "wo-sr-001037").text)
 You get the SR-001037 document shown at the top of this page. Add `docs = list(docs)` before the `print` and `print(len(docs), counts)` after it, and you see every work order's redactions:
 
 ```text
-300 {'EMAIL': 93, 'IP': 63, 'PHONE': 153, 'NAME': 546, 'ADDRESS': 46, 'SECRET': 27}
+300 {'NAME': 517, 'SECRET': 22, 'EMAIL': 78, 'PHONE': 139, 'ADDRESS': 48, 'IP': 50}
 ```
 
 (Then change the `next(...)` line to search `docs`, which is now a list.) Device logs add more emails and IPs: `make index` reports the totals in Lab 2.3.
@@ -199,7 +198,7 @@ You get the SR-001037 document shown at the top of this page. Add `docs = list(d
 | `AssertionError: Metadata keys must be exactly ('source_id', 'created_at', ...)` | An extra or missing metadata key | Exactly the six `ALLOWED_METADATA` keys |
 | `AssertionError: assert {'SECRET': 0, ... 'PHONE': 0, ...} == {'EMAIL': 1}` | Tags with zero matches stored in `counts` | Add a tag only `if found:` |
 | `AssertionError: Match names ignoring case` with `assert 2 == 3` | The name pattern is case-sensitive | `re.compile(..., re.IGNORECASE)` |
-| `- Login from [IP] on firmware 4.2.1 ...` in an assert diff | The IP pattern also matches 3-part firmware versions | Exactly four parts: `(?:part\.){3}part` |
+| `- Login from [IP] on firmware R02.07.00 ...` in an assert diff | The IP pattern also matches 3-part numbers like `02.07.00` | Exactly four parts: `(?:part\.){3}part` |
 | `NOT DONE YET → TODO(lab2.1): Return the redaction rules.` | Step 3 isn't done; `redact()` calls it first | Write `redaction_patterns()` |
 | `test_your_work_orders_match_the_shipped_chunks` fails with `At index 3 diff: 'Opened: ..., closed: , status: open' != ...` | A difference the small test database doesn't have: `, closed: ` written for an open work order | Write `, closed: ...` only `if row["closed_at"]` |
 | The same test, with `[SECRET]`, `[PHONE]` or `[IP]` in the diff | A rule's pattern or replacement text differs from the reference | Compare with Step 3's answer; `test_redact_writes_the_exact_replacement_texts` names the rule |

@@ -1,0 +1,41 @@
+2026-10-27T00:02:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=72 pa_temp_c=52 fwd_w=49.5 vswr=1.31 source=ac status_led=green
+2026-10-28T00:02:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=96 pa_temp_c=44 fwd_w=49.7 vswr=1.17 source=ac status_led=green
+2026-10-29T00:02:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=120 pa_temp_c=47 fwd_w=49.9 vswr=1.26 source=ac status_led=green
+2026-10-30T00:01:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=144 pa_temp_c=39 fwd_w=48.5 vswr=1.17 source=ac status_led=green
+2026-10-31T00:03:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=168 pa_temp_c=49 fwd_w=50.2 vswr=1.37 source=ac status_led=green
+2026-10-31T09:59:00Z slr5500-site-0022-b rdac-poll[1762]: MAJOR RX_NO_SIGNAL raised serial=656CLR8167 model=SLR5500 fw=R02.07.00 rx_a=off rx_b=off no_inbound_min=120
+2026-10-31T10:00:25Z slr5500-site-0022-b rdac-poll[1762]: MAJOR RX_NO_SIGNAL no receive carrier detected on either slot
+2026-10-31T13:53:00Z slr5500-site-0022-b nms-auth[1765]: NOTICE AUTH login ok serial=656CLR8167 model=SLR5500 fw=R02.07.00 user=ops.gideon.thorne@northwind-ops.example src=10.43.5.81 via=ssh
+2026-10-31T15:16:00Z slr5500-site-0022-b rdac-poll[1762]: INFO RX_NO_SIGNAL cleared serial=656CLR8167 model=SLR5500 fw=R02.07.00 rx_a=green
+2026-11-01T00:02:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=192 pa_temp_c=48 fwd_w=50.1 vswr=1.12 source=ac status_led=green
+2026-11-02T00:05:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=216 pa_temp_c=48 fwd_w=48.8 vswr=1.17 source=ac status_led=green
+2026-11-03T00:04:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=240 pa_temp_c=51 fwd_w=48.5 vswr=1.35 source=ac status_led=green
+2026-11-04T00:05:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=264 pa_temp_c=42 fwd_w=49.7 vswr=1.38 source=ac status_led=green
+2026-11-05T00:00:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=288 pa_temp_c=41 fwd_w=50.0 vswr=1.2 source=ac status_led=green
+2026-11-06T00:04:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=312 pa_temp_c=39 fwd_w=48.6 vswr=1.36 source=ac status_led=green
+2026-11-06T19:02:00Z slr5500-site-0022-b rdac-poll[1762]: MINOR PA_TEMP_HIGH raised serial=656CLR8167 model=SLR5500 fw=R02.07.00 pa_temp_c=88 threshold_c=85 intake_c=36
+2026-11-06T19:02:09Z slr5500-site-0022-b rdac-poll[1762]: MINOR PA_TEMP_HIGH PA power rollback for temperature
+2026-11-06T21:56:00Z slr5500-site-0022-b rdac-poll[1762]: INFO PA_TEMP_HIGH cleared serial=656CLR8167 model=SLR5500 fw=R02.07.00 pa_temp_c=58
+2026-11-07T00:04:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=336 pa_temp_c=54 fwd_w=50.4 vswr=1.11 source=ac status_led=green
+2026-11-08T00:05:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=360 pa_temp_c=42 fwd_w=48.6 vswr=1.33 source=ac status_led=green
+2026-11-09T00:02:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=384 pa_temp_c=41 fwd_w=50.3 vswr=1.21 source=ac status_led=green
+2026-11-10T00:03:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=408 pa_temp_c=46 fwd_w=50.1 vswr=1.31 source=ac status_led=green
+2026-11-11T00:02:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=432 pa_temp_c=45 fwd_w=48.5 vswr=1.2 source=ac status_led=green
+2026-11-12T00:00:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=456 pa_temp_c=44 fwd_w=49.3 vswr=1.29 source=ac status_led=green
+2026-11-13T00:05:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=480 pa_temp_c=49 fwd_w=49.1 vswr=1.2 source=ac status_led=green
+2026-11-14T00:05:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=504 pa_temp_c=49 fwd_w=48.5 vswr=1.35 source=ac status_led=green
+2026-11-15T00:00:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=528 pa_temp_c=46 fwd_w=49.9 vswr=1.22 source=ac status_led=green
+2026-11-16T00:04:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=552 pa_temp_c=54 fwd_w=48.6 vswr=1.33 source=ac status_led=green
+2026-11-16T09:54:00Z slr5500-site-0022-b rdac-poll[1762]: MAJOR FAN_FAIL raised serial=656CLR8167 model=SLR5500 fw=R02.07.00 fan=2 state=stopped
+2026-11-16T09:54:13Z slr5500-site-0022-b rdac-poll[1762]: MAJOR FAN_FAIL status_led=amber; PA power rollback armed pa_temp_c=74
+2026-11-16T19:02:00Z slr5500-site-0022-b rdac-poll[1762]: INFO FAN_FAIL cleared serial=656CLR8167 model=SLR5500 fw=R02.07.00 fan=2 state=running
+2026-11-17T00:03:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=576 pa_temp_c=46 fwd_w=49.1 vswr=1.39 source=ac status_led=green
+2026-11-18T00:05:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=600 pa_temp_c=45 fwd_w=49.8 vswr=1.18 source=ac status_led=green
+2026-11-19T00:00:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=624 pa_temp_c=55 fwd_w=48.9 vswr=1.31 source=ac status_led=green
+2026-11-20T00:05:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=648 pa_temp_c=46 fwd_w=48.6 vswr=1.12 source=ac status_led=green
+2026-11-21T00:00:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=672 pa_temp_c=45 fwd_w=48.8 vswr=1.22 source=ac status_led=green
+2026-11-22T00:04:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=696 pa_temp_c=50 fwd_w=49.3 vswr=1.39 source=ac status_led=green
+2026-11-23T00:05:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=720 pa_temp_c=52 fwd_w=48.8 vswr=1.3 source=ac status_led=green
+2026-11-24T00:02:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=744 pa_temp_c=38 fwd_w=49.2 vswr=1.23 source=ac status_led=green
+2026-11-24T08:30:00Z slr5500-site-0022-b nms-auth[1765]: NOTICE AUTH login ok serial=656CLR8167 model=SLR5500 fw=R02.07.00 user=noc.felix.strand@northwind-ops.example src=10.48.236.95 via=ssh
+2026-11-25T00:01:00Z slr5500-site-0022-b rdac-poll[1762]: INFO HEARTBEAT serial=656CLR8167 model=SLR5500 fw=R02.07.00 uptime_h=768 pa_temp_c=47 fwd_w=49.0 vswr=1.1 source=ac status_led=green

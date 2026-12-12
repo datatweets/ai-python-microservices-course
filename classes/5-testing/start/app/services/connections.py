@@ -1,17 +1,17 @@
 """The capstone: verify one visible rack connection. Given code.
 
-    photo -> prepare_image (Class 4)       upright, small, no EXIF
+    photo -> prepare_image (Day 4)       upright, small, no EXIF
           -> observe_ports (vision model)  what it SEES at each port in the spec
           -> compare_connection (Python)   match | possible_mismatch | need_clearer_photo
 
-Why split "see" from "decide"? Class 4 asked the model one big question ("is this rack
-wired right?") and it said "ok" for rack-03, where TX and RX are swapped. Asked only what
-each cable is plugged into, the same model reads rack-03 correctly. Asked to compare too,
-it sometimes gets the comparison wrong, and not the same way each time. Comparing two
-labels is a job for plain Python: exact, free, and the same on every run.
+Why split "see" from "decide"? Asking a model one big question ("is this rack wired
+right?") mixes two jobs: reading the photo and applying the rules. Asked only what is
+plugged into each port, the model's answer can be checked against the photo. Applying
+the rule ("Rx must have a cable, REF must stay empty") is a job for plain Python: exact,
+free, and the same on every run.
 
 The port model has the three modes of every AI call in this course:
-    fake      answers from data/images/ports.json (the drawings' ground truth)
+    fake      answers from data/images/ports.json (the photos' ground truth)
     recorded  replays data/recordings/ports/<key>.json, keyed by (model, prompt, image)
     gemini    a live call with structured output (costs money)
 """
@@ -38,27 +38,32 @@ from app.services.recordings import RECORDING_MISS_WARNING
 from app.services.vision import PreparedImage, to_inline_part
 from app.services.wiring import WiringRule, WiringSpec, normalize_label
 
-# HIGH (about 1,100 image tokens instead of about 540): at MEDIUM the model loses track of two
-# crossing jumpers. Measured on rack-01 and rack-03; the whole call costs about $0.001.
+# HIGH (about 1,100 image tokens instead of about 540): small printed labels such as Rx and REF
+# need it. The whole call costs about $0.001.
 PORTS_RESOLUTION = types.MediaResolution.MEDIA_RESOLUTION_HIGH
 
-PORTS_PROMPT = """You are reading a photo of a radio-site equipment rack with a {model}.
+PORTS_PROMPT = """You are reading a photo of the rear panel of a {model} in a radio-site rack.
 Report only what you see. Don't judge whether the wiring is correct.
-- cables: every cable, lead and ground strap. Follow each one from end to end along the
-  cable line itself, not the tags on it, and give the printed label of the port or part at
-  each end (for example "TX OUT", "TX IN", "FAN TRAY", "GND BAR"). Use null for an end that
-  hangs loose, leaves the photo, or whose label you can't read.
+- cables: every cable plugged into a port from the list below. Look at the connector
+  itself, where the plug meets the jack, not where the cable runs. Give the printed label
+  of that port at one end (for example "Rx" or "Ethernet 1"), and the label at the other
+  end if you can see it. Use null for an end that leaves the photo or can't be read.
 - emptyPorts: the ports from the list below with nothing plugged in. A port is empty only
-  if you can see the open socket or its bare pins; a plug seated in it is a cable end.
+  if you can see the open socket; a plug seated in it is a cable end.
 - portBoxes: each port from the list below that you can see, with its box_2d as
   [ymin, xmin, ymax, xmax] normalized to 0-1000.
 photoReadable is false if the photo is too blurry, dark or partial to read the labels.
 Ports: {ports}"""
 
 
+# How the prompt names each model (an unknown model is named by its id).
+MODEL_NAMES = {"SLR5500": "Motorola SLR 5500 repeater"}
+
+
 def ports_prompt(spec: WiringSpec) -> str:
     """The prompt for one model: the same spec always gives the same prompt."""
-    return PORTS_PROMPT.format(model=spec.model, ports=", ".join(spec.ports))
+    name = MODEL_NAMES.get(spec.model, spec.model)
+    return PORTS_PROMPT.format(model=name, ports=", ".join(spec.ports))
 
 
 def observation_key(model: str, prompt: str, image_sha256: str) -> str:
@@ -79,7 +84,7 @@ def load_port_truth(data_dir: Path | None) -> dict[str, dict[str, Any]]:
 
 
 class FakePortModel:
-    """Answers from the drawings' ground truth; an unknown photo is "not readable"."""
+    """Answers from the photos' ground truth; an unknown photo is "not readable"."""
 
     def __init__(self, truth: dict[str, dict[str, Any]], model: str = "fake-vision") -> None:
         self.truth, self.model = truth, model
@@ -179,27 +184,33 @@ def compare_connection(
 ) -> tuple[ConnectionVerdict, str | None, str]:
     """Plain Python decides: (verdict, what the photo shows, a reason a technician can act on).
 
+    What the photo shows at the port is "cable" or "nothing" (None: we can't tell).
     Unsure about anything -> need_clearer_photo. Never guess a match.
     """
-    port, expected = rule.port, rule.connects_to
+    port = rule.port
     if not observations.photo_readable:
         return "need_clearer_photo", None, "The photo is too blurry, dark or partial to read."
     found = cables_at(observations, port)
-    empty = {normalize_label(label) for label in observations.empty_ports}
-    if not found and normalize_label(port) in empty:
-        return "possible_mismatch", None, f"Nothing is plugged into {port}; expected {expected}."
-    if not found:
-        return "need_clearer_photo", None, f"No cable can be seen at {port}: take a closer photo."
+    empty = normalize_label(port) in {normalize_label(label) for label in observations.empty_ports}
+    if empty and found:
+        return "need_clearer_photo", None, f"{port} appears both connected and empty."
+    if not empty and not found:
+        return "need_clearer_photo", None, f"{port} can't be seen clearly: take a closer photo."
     if len(found) > 1:
-        return "need_clearer_photo", None, f"More than one cable seems to end at {port}."
-    other_end, _ = found[0]
-    if other_end is None:
-        reason = f"The cable from {port} leaves the photo, or its far label can't be read."
-        return "need_clearer_photo", None, reason
-    if normalize_label(other_end) == normalize_label(expected):
-        return "match", other_end, f"{port} goes to {expected}, as the spec says."
-    reason = f"{port} seems to go to {other_end}; the spec says {expected}. Check it on site."
-    return "possible_mismatch", other_end, reason
+        return "need_clearer_photo", None, f"More than one cable seems to be plugged into {port}."
+    observed = "nothing" if empty else "cable"
+    if observed == rule.must_have:
+        if observed == "nothing":
+            return "match", observed, f"{port} is empty, as the spec says."
+        return "match", observed, f"{port} has a cable ({found[0][1]}), as the spec says."
+    if rule.must_have == "cable":
+        return (
+            "possible_mismatch",
+            observed,
+            f"Nothing is plugged into {port}; the spec says: {rule.cable}.",
+        )
+    reason = f"A cable ({found[0][1]}) is plugged into {port}; the spec says to leave it empty."
+    return "possible_mismatch", observed, reason + " Check it on site."
 
 
 def find_box(observations: PortObservations, port: str) -> PortBox | None:

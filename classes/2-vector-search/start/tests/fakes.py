@@ -36,8 +36,8 @@ __all__ = [
 VALID_INSPECTION: dict[str, Any] = {
     "siteId": "SITE-0042",
     "technicianId": "TECH-0007",
-    "equipment": {"model": "RX-200", "serialNumber": "NW-7Q2K9P4M", "firmwareVersion": "4.2.1"},
-    "symptoms": ["PA fan alarm", "Tx power low"],
+    "equipment": {"model": "SLR5500", "serialNumber": "524TQK0042", "firmwareVersion": "R02.07.00"},
+    "symptoms": ["Fan alarm", "Tx power low"],
     "severity": "high",
     "observedAt": "2026-11-20T08:15:00Z",
     "notes": "Alarm started after storm.",
@@ -79,10 +79,10 @@ def make_png(width: int = 40, height: int = 30) -> bytes:
     return buffer.getvalue()
 
 
-# ---- Class 2 ----
+# ---- Day 2 ----
 
 LEGACY_SCHEMA = Path(__file__).with_name("legacy_schema.sql")
-TOPICS = ("fan", "power", "vswr", "temperature", "sync")
+TOPICS = ("fan", "power", "vswr", "temperature", "reference")
 
 
 class TopicEmbedder:
@@ -122,47 +122,47 @@ class FakeQueryEmbedder:
 
 
 def sample_chunks() -> list[Chunk]:
-    """Five small chunks on five different topics (two models, two sources)."""
+    """Five small chunks on five different topics (two documents' versions, two sources)."""
     rows: list[tuple[str, Source, str, str | None, str, str]] = [
         (
-            "rx-200-manual-v3.1",
+            "slr5500-bsim-aa",
             "manual",
-            "RX-200",
-            "3.1",
-            "5.1 PA fan alarm",
-            "Fan stopped: reseat the fan connector J7.",
+            "SLR5500",
+            "MN001437A01-AA",
+            "11.6.1.6 Fan installation",
+            "Fan alarm: refit the fan module until both tabs snap.",
         ),
         (
-            "rx-200-manual-v3.1",
+            "slr5500-bsim-aa",
             "manual",
-            "RX-200",
-            "3.1",
-            "5.2 Low power",
-            "Low power after a storm: check the jumper.",
+            "SLR5500",
+            "MN001437A01-AA",
+            "1.7 Basic troubleshooting",
+            "Low power after a storm: check the Tx coax.",
         ),
         (
-            "rx-300-manual-v2.0",
+            "slr5500-bsim-aa",
             "manual",
-            "RX-300",
-            "2.0",
-            "5.3 VSWR",
-            "VSWR warning E-35 at 2.0:1: check the connector.",
+            "SLR5500",
+            "MN001437A01-AA",
+            "1.9 Model chart",
+            "VSWR rollback that stays after the coax is fixed: order PA kit PMTE4023.",
         ),
         (
-            "px-50-manual-v1.4",
+            "slr5500-datasheet-2023",
             "manual",
-            "PX-50",
-            "1.4",
-            "6.2 Temperature",
-            "Temperature too high: clean the heatsink fins.",
+            "SLR5500",
+            "06-23",
+            "2. General specifications",
+            "Temperature range -30 to +60 C: above it the PA rolls back.",
         ),
         (
             "wo-sr-001037",
             "work_order",
-            "RX-300",
+            "SLR5500",
             None,
             "Work order SR-001037",
-            "Sync lost: replaced the GNSS surge arrestor.",
+            "Reference lost: replaced the GPS surge arrestor.",
         ),
     ]
     return [
@@ -202,8 +202,8 @@ def make_legacy_db(work_orders: int = 7) -> sqlite3.Connection:
         "'2020-01-01')"
     )
     conn.execute(
-        "INSERT INTO equipment VALUES (1, 'NW-7Q2K9P4M', 'RX-200', '4.2.1', 'SITE-0042', 'R1-U10', "
-        "'2021-05-01', 'AT-1', 'PO-1', 'W3')"
+        "INSERT INTO equipment VALUES (1, '524TQK0042', 'SLR5500', 'MDR10QCGANQ1AN', 'UHF', "
+        "'R02.07.00', 'SITE-0042', 'R1-U10', '2021-05-01', 'AT-1', 'PO-1', 'W3')"
     )
     conn.execute(
         "INSERT INTO technicians VALUES ('TECH-0007', 'Dana Whitfield', '(212) 555-0142', "
@@ -217,8 +217,8 @@ def make_legacy_db(work_orders: int = 7) -> sqlite3.Connection:
             "technician_id, opened_at, closed_at, status, priority, symptom_code, symptom_text, "
             "root_cause, resolution_code, resolution_text, customer_contact, dispatch_notes, "
             "billing_code) VALUES "
-            "(?, ?, 1, 'SITE-0042', 'TECH-0007', ?, ?, 'closed', 'P3', 'PA_FAN_FAIL', "
-            "'Fan 2 not spinning', 'Worn bearings', 'REPLACED_PART', 'Replaced PA fan assembly', "
+            "(?, ?, 1, 'SITE-0042', 'TECH-0007', ?, ?, 'closed', 'P3', 'FAN_FAIL', "
+            "'Fan 2 not spinning', 'Worn bearings', 'REPLACED_PART', 'Replaced fan module 2', "
             "'Ada Landlord, (212) 555-0100', 'Site at 1450 Quarry Road', 'BC-100')",
             (
                 wo_id,
@@ -235,12 +235,13 @@ def make_legacy_db(work_orders: int = 7) -> sqlite3.Connection:
         )
         conn.execute(
             "INSERT INTO work_order_notes (work_order_id, author_technician_id, created_at, body) "
-            "VALUES (?, 'TECH-0007', ?, 'Fan tach readings 3100 rpm and 3200 rpm after the fix.')",
+            "VALUES (?, 'TECH-0007', ?, "
+            "'RDAC alarm log clear after the fix; Status LED solid green.')",
             (wo_id, f"2026-03-{10 + n:02d}T09:20:00Z"),
         )
         conn.execute(
             "INSERT INTO parts_used (work_order_id, part_number, description, quantity, unit_cost) "
-            "VALUES (?, 'NW-FAN-200', 'PA fan assembly (2 fans + harness)', 1, 86.0)",
+            "VALUES (?, 'NW-FAN-5K', 'SLR 5000 front fan module (stock)', 1, 48.0)",
             (wo_id,),
         )
     conn.commit()

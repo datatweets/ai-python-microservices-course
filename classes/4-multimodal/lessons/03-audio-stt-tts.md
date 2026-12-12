@@ -1,11 +1,11 @@
 # Lesson 4.3: Audio for developers: PCM16, WAV, buffers, STT and TTS
 
 > **In this lesson** you'll learn what audio bytes really are, why a WAV header matters, how to buffer a WebSocket stream, and how speech-to-text and text-to-speech fit in our pipeline.
-> **Time:** 12 min read + 5 min try-it · **You need:** Class 1's audio WebSocket (Lesson 1.7)
+> **Time:** 12 min read + 5 min try-it · **You need:** Day 1's audio WebSocket (Lesson 1.7)
 
 ## Why this matters
 
-A technician with gloves on wants to ask, not type: "What torque for the fan screws?" The phone streams the question, we turn it into text, ask `/diagnose`, and can read the answer back. Each step has a format trap. Get the sample rate wrong and the speech-to-text model hears nonsense. Send a 60-second spoken answer and you pay for it and the technician waits for it.
+A technician with gloves on wants to ask, not type: "What's the receiver sensitivity?" The phone streams the question, we turn it into text, ask `/diagnose`, and can read the answer back. Each step has a format trap. Get the sample rate wrong and the speech-to-text model hears nonsense. Send a 60-second spoken answer and you pay for it and the technician waits for it.
 
 ## The idea
 
@@ -17,7 +17,7 @@ Sound is a wave. A microphone measures it many times a second. Each measurement 
 - **PCM16:** each sample is a 16-bit signed integer (2 bytes, little-endian), with no compression.
 - **Channels:** 1 for mono, 2 for stereo. Speech needs mono.
 
-So one second of our audio is 16,000 × 2 bytes = **32,000 bytes**. That's the format Class 1's audio WebSocket accepts, and every step of today's pipeline uses it (`SAMPLE_RATE_HZ` and `BYTES_PER_SAMPLE` in `app/services/media.py`).
+So one second of our audio is 16,000 × 2 bytes = **32,000 bytes**. That's the format Day 1's audio WebSocket accepts, and every step of today's pipeline uses it (`SAMPLE_RATE_HZ` and `BYTES_PER_SAMPLE` in `app/services/media.py`).
 
 ### The WAV header
 
@@ -27,7 +27,7 @@ Speech-to-text APIs want a real audio file (`audio/wav`), so we add the header j
 
 ### Buffering the stream
 
-Class 1's protocol stays the same: the client sends binary frames of PCM16, at most 1 s each, and gets an ack for each one. Then it sends `{"type":"end"}` and gets `{"type":"complete", "totalBytes", "durationSeconds", "sha256"}`. The given `receive_audio` in `app/api/voice.py` runs this with Class 1's `AudioBuffer` and its size limits.
+Day 1's protocol stays the same: the client sends binary frames of PCM16, at most 1 s each, and gets an ack for each one. Then it sends `{"type":"end"}` and gets `{"type":"complete", "totalBytes", "durationSeconds", "sha256"}`. The given `receive_audio` in `app/api/voice.py` runs this with Day 1's `AudioBuffer` and its size limits.
 
 What's new in Lab 4.2: the socket stays open after `complete`. The server works (STT, `/diagnose`, maybe TTS), sends **one** more message, and closes with code 1000:
 
@@ -44,13 +44,13 @@ What's new in Lab 4.2: the socket stays open after `complete`. The server works 
 
 In recorded mode, `data/audio/transcripts.json` holds the real Gemini transcript of each shipped clip, keyed by the **sha256 of the PCM samples** (not of the WAV: the header could differ, the samples don't). It's the same `sha256` the `complete` message reports.
 
-**STT makes mistakes.** The noisy clip `q05-storm-noisy` says "the TX light is amber". Gemini wrote "the **TX-Lite** is amber". The answer was still right, because the other words ("lightning storm", "amber") found the right manual section. That's why the reply sends the transcript back: the app can show the technician what we heard.
+**STT makes mistakes.** The noisy clip `q05-storm-noisy` says "What fixed it at other sites?". Gemini wrote "**What's fixed it at other site?**". The answer was still right, because the other words ("lightning storm", "reference light") found the right work orders. That's why the reply sends the transcript back: the app can show the technician what we heard.
 
 ### Text-to-speech (TTS)
 
 **TTS** turns text into speech. Ours is `gemini-3.8-flash-lite-tts` with the voice `Kore`. It needs the API version `v1beta` (the given factory sets it) and returns 24 kHz PCM16, which the given `audio_to_wav` wraps in a header.
 
-Speech is slow and big. The spoken q04 answer is 12.4 s of audio and 605,308 bytes, about 807 KB once Base64'd into the JSON reply. So:
+Speech is slow and big. The spoken q04 answer is 20.3 s of audio and 983,600 bytes, about 1.3 MB once Base64'd into the JSON reply. So:
 
 - **Say only the summary.** The given `speech_text` speaks `answer.summary`; the steps stay on screen.
 - **Keep it short.** `speak` keeps at most `tts_max_words = 40` words (cost rule 5).
@@ -70,7 +70,7 @@ import wave
 from app.services.audio import wav_info
 from app.services.voice import pcm_to_wav
 
-with wave.open("../../../data/audio/q04-fan-torque.wav") as reader:
+with wave.open("../../../data/audio/q04-sensitivity.wav") as reader:
     pcm = reader.readframes(reader.getnframes())    # raw samples, no header
 wav = pcm_to_wav(pcm)
 print(len(pcm), "bytes of PCM =", len(pcm) / 32_000, "s")
@@ -80,13 +80,13 @@ print(wav_info(pcm_to_wav(pcm, rate=8_000)).duration_seconds)
 ```
 
 ```text
-163116 bytes of PCM = 5.097375 s
-163160 bytes of WAV: b'RIFF' b'WAVE'
-WavInfo(sample_rate=16000, channels=1, sample_width=2, frames=81558)
-10.19
+150536 bytes of PCM = 4.70425 s
+150580 bytes of WAV: b'RIFF' b'WAVE'
+WavInfo(sample_rate=16000, channels=1, sample_width=2, frames=75268)
+9.41
 ```
 
-The WAV is exactly 44 bytes longer. With the wrong rate in the header, the same samples "last" 10.19 s: a player, or a speech model, would hear them at half speed.
+The WAV is exactly 44 bytes longer. With the wrong rate in the header, the same samples "last" 9.41 s: a player, or a speech model, would hear them at half speed.
 
 ## Try it
 
@@ -105,7 +105,7 @@ The WAV is exactly 44 bytes longer. With the wrong rate in the header, the same 
 
 - 16 kHz mono PCM16 = 32,000 bytes per second, on the way in (microphone and STT). TTS answers come back at 24 kHz.
 - Raw PCM has no header; a WAV adds 44 bytes that say rate, channels and sample size.
-- Lab 4.2's socket keeps Class 1's protocol, then sends one `answer` message and closes with 1000.
+- Lab 4.2's socket keeps Day 1's protocol, then sends one `answer` message and closes with 1000.
 - STT: check the format first, then transcribe; show the transcript, because it can be wrong.
 - TTS: summary only, at most 40 words, cached by model, voice and text.
 

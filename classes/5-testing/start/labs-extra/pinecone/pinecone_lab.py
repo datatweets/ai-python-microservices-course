@@ -6,7 +6,7 @@ Given code (not a TODO, not part of `make check`). Needs an approved Pinecone ac
     export PINECONE_API_KEY=...                 # never commit it
     uv run python labs-extra/pinecone/pinecone_lab.py upsert   # create the index, upload
     uv run python labs-extra/pinecone/pinecone_lab.py eval     # golden set: hit@5, MRR
-    uv run python labs-extra/pinecone/pinecone_lab.py search "PA fan alarm" --model RX-200
+    uv run python labs-extra/pinecone/pinecone_lab.py search "fan alarm" --model SLR5500
     uv run python labs-extra/pinecone/pinecone_lab.py delete   # remove the index when done
 
 No Gemini calls: it uploads the shipped vectors (data/embeddings/) and uses the shipped
@@ -149,7 +149,7 @@ def main() -> int:
     """CLI entry point."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("command", choices=["upsert", "eval", "search", "delete"])
-    parser.add_argument("query", nargs="?", default="PA fan alarm")
+    parser.add_argument("query", nargs="?", default="fan alarm")
     parser.add_argument("--model", default=None)
     args = parser.parse_args()
     configure_tls(get_settings())  # corporate TLS: the Pinecone SDK uses the OS store too

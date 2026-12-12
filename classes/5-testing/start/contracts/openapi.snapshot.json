@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Field Diagnosis Assistant",
-    "description": "\nIntake service for the **Field Diagnosis Assistant**. A field technician sends an\ninspection (site, equipment, symptoms), optionally a rack photo or a voice question.\nThe service validates it, computes a priority and registers a work order with the\nC# Anti-Corruption Layer (ACL). Errors use ProblemDetails (RFC 9457).\n\nClass 2 adds the **knowledge index**: manuals, flattened work orders and device logs in\nPostgres + pgvector, searched by meaning (and by words) at `POST /api/v1/knowledge/search`.\n\nClass 3 adds **diagnosis**: `POST /api/v1/diagnose` runs a LangChain RAG chain (query\nshaping, retrieval, a grounded prompt, structured output from Gemini) and returns cited,\nstep-by-step guidance, or declines when the evidence is not good enough.\n\nClass 4 adds **multimodal input and a cache**: `POST .../rack-check` asks a vision model\nwhether a rack photo is wired correctly, `WS .../voice` answers a spoken question (and\ncan speak the answer), and a Redis semantic cache in front of `/diagnose` answers repeat\nquestions without calling the model (see the `X-Cache` response header).\n",
+    "description": "\nIntake service for the **Field Diagnosis Assistant**. A field technician sends an\ninspection (site, equipment, symptoms), optionally a rack photo or a voice question.\nThe service validates it, computes a priority and registers a work order with the\nC# Anti-Corruption Layer (ACL). Errors use ProblemDetails (RFC 9457).\n\nDay 2 adds the **knowledge index**: manuals, flattened work orders and device logs in\nPostgres + pgvector, searched by meaning (and by words) at `POST /api/v1/knowledge/search`.\n\nDay 3 adds **diagnosis**: `POST /api/v1/diagnose` runs a LangChain RAG chain (query\nshaping, retrieval, a grounded prompt, structured output from Gemini) and returns cited,\nstep-by-step guidance, or declines when the evidence is not good enough.\n\nDay 4 adds **multimodal input and a cache**: `POST .../rack-check` asks a vision model\nwhether a rack photo is wired correctly, `WS .../voice` answers a spoken question (and\ncan speak the answer), and a Redis semantic cache in front of `/diagnose` answers repeat\nquestions without calling the model (see the `X-Cache` response header).\n",
     "version": "1.0.0"
   },
   "paths": {
@@ -34,7 +34,7 @@
           "health"
         ],
         "summary": "Ready",
-        "description": "Readiness: 200 if the ACL (http mode) and the database answer, else 503 \"degraded\".\n\nThe cache (Class 4) is reported too, but never makes us unready: without Redis every\nanswer just bypasses the cache. The entry is left out when the cache is switched off.",
+        "description": "Readiness: 200 if the ACL (http mode) and the database answer, else 503 \"degraded\".\n\nThe cache (Day 4) is reported too, but never makes us unready: without Redis every\nanswer just bypasses the cache. The entry is left out when the cache is switched off.",
         "operationId": "ready",
         "responses": {
           "200": {
@@ -668,7 +668,7 @@
             "maxLength": 20,
             "minLength": 1,
             "title": "Port",
-            "description": "e.g. TX OUT"
+            "description": "e.g. Rx"
           }
         },
         "type": "object",
@@ -936,12 +936,12 @@
           },
           "serialNumber": {
             "type": "string",
-            "pattern": "^NW-[A-Z0-9]{8}$",
+            "pattern": "^\\d{3}[A-Z]{3}\\d{4}$",
             "title": "Serialnumber"
           },
           "firmwareVersion": {
             "type": "string",
-            "pattern": "^\\d+\\.\\d+\\.\\d+$",
+            "pattern": "^R\\d{2}\\.\\d{2}\\.\\d{2}$",
             "title": "Firmwareversion"
           }
         },
@@ -958,12 +958,10 @@
       "EquipmentModel": {
         "type": "string",
         "enum": [
-          "RX-200",
-          "RX-300",
-          "PX-50"
+          "SLR5500"
         ],
         "title": "EquipmentModel",
-        "description": "Northwind Radio Systems models we support."
+        "description": "Repeater models we support: Northwind's sites run the Motorola SLR 5500.\n\nOne member is enough to reject anything else (\"SLR8000\" -> 422), and a second model\nlater is one new line."
       },
       "FieldError": {
         "properties": {
@@ -1458,7 +1456,7 @@
             "type": "string",
             "maxLength": 80,
             "title": "Component",
-            "description": "The part, e.g. 'TX/RX jumpers' or 'fan J7'."
+            "description": "The part, e.g. 'Rx jack' or 'REF jack'."
           },
           "issue": {
             "type": "string",

@@ -5,7 +5,7 @@
 
 ## The course `make` targets
 
-**`make`** runs named shortcuts (targets) from a `Makefile`. Run them inside the class project folder, for example `classes/1-fastapi-pydantic/start/`. Type `make help` to list them. This table quotes the Class 1 `Makefile` exactly.
+**`make`** runs named shortcuts (targets) from a `Makefile`. Run them inside the class project folder, for example `classes/1-fastapi-pydantic/start/`. Type `make help` to list them. This table quotes the Day 1 `Makefile` exactly.
 
 | Command | What it runs | Closest .NET habit |
 | --- | --- | --- |
@@ -13,7 +13,7 @@
 | `make setup` | `uv sync` | `dotnet restore` |
 | `make run` | `uv run fastapi dev app/main.py --host 0.0.0.0 --port $(PORT)` (`PORT` is 8000; `make run PORT=8001` to change) | `dotnet watch run` |
 | `make check` | `uv run pytest` | `dotnet test` |
-| `make lab N=3` | `uv run pytest -m lab1_3` (in Class 1) | `dotnet test --filter Category=Lab1_3` |
+| `make lab N=3` | `uv run pytest -m lab1_3` (in Day 1) | `dotnet test --filter Category=Lab1_3` |
 | `make lint` | `uv run ruff check . && uv run ruff format --check .` | build with analyzers on |
 | `make format` | `uv run ruff format . && uv run ruff check --fix .` | `dotnet format` |
 | `make openapi` | `uv run python -m app.export_openapi openapi.json` | Swashbuckle CLI `swagger tofile` |
@@ -25,7 +25,7 @@
 
 ### Lab numbers, TODO markers and test markers
 
-Each class's `Makefile` sets `CLASS := 1` (or 2, 3 …). So inside the Class 1 folder, `make lab N=3` means Lab 1.3. The three spellings of that lab are:
+Each class's `Makefile` sets `CLASS := 1` (or 2, 3 …). So inside the Day 1 folder, `make lab N=3` means Lab 1.3. The three spellings of that lab are:
 
 | Where | Spelling | Example |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ Activating the environment by hand is optional: `source .venv/bin/activate`, the
 
 ## pytest: tests
 
-Prefix with `uv run` when you're not inside an activated environment. File and test names below are from Class 1.
+Prefix with `uv run` when you're not inside an activated environment. File and test names below are from Day 1.
 
 | Task | pytest | dotnet test |
 | --- | --- | --- |

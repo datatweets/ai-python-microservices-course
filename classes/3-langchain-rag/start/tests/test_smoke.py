@@ -35,4 +35,4 @@ def test_settings_load_with_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.acl_mode == "fake"
     assert settings.acl_base_url == "http://localhost:8080"
     assert settings.max_image_bytes == 5_000_000
-    assert settings.llm_provider == "recorded", "Class 3: real answers replayed, no API calls"
+    assert settings.llm_provider == "recorded", "Day 3: real answers replayed, no API calls"

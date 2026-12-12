@@ -6,7 +6,7 @@ This lab is **optional**. It isn't part of `make check`, and nothing else depend
 
 ## What you'll build
 
-The server side of the trainer's demo. The given page `static/webrtc.html` (served at <http://localhost:8000/webrtc>) sends an SDP offer to `POST /api/v1/webrtc/offer`. Your code answers it with **aiortc**, receives the Opus audio over UDP, resamples it to 16 kHz mono PCM16, and fills Class 1's `AudioBuffer`. When the page sends "stop" on the data channel, the given `finish` transcribes the buffer and sends back:
+The server side of the trainer's demo. The given page `static/webrtc.html` (served at <http://localhost:8000/webrtc>) sends an SDP offer to `POST /api/v1/webrtc/offer`. Your code answers it with **aiortc**, receives the Opus audio over UDP, resamples it to 16 kHz mono PCM16, and fills Day 1's `AudioBuffer`. When the page sends "stop" on the data channel, the given `finish` transcribes the buffer and sends back:
 
 ```text
 {"type": "transcript", "text": <what STT heard>, "provider": "recorded" | "fake" | "gemini",

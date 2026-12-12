@@ -22,7 +22,7 @@ def http_options(
 ) -> types.HttpOptions:
     """Timeout, no SDK retries, and TLS that trusts the corporate CA.
 
-    Class 4: the text-to-speech model is only served on api_version="v1beta".
+    Day 4: the text-to-speech model is only served on api_version="v1beta".
     """
     context = ssl_context(settings)
     return types.HttpOptions(

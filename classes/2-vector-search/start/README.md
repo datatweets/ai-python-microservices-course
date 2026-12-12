@@ -1,6 +1,6 @@
-# Class 2: Vector databases & semantic search (knowledge index)
+# Day 2: Vector databases & semantic search (knowledge index)
 
-The second slice of the **Field Diagnosis Assistant**. Class 1's intake service, plus a
+The second slice of the **Field Diagnosis Assistant**. Day 1's intake service, plus a
 searchable, source-traceable knowledge index in Postgres + pgvector: service manuals,
 flattened and redacted legacy work orders, and device logs, searched by meaning (and by
 words) at `POST /api/v1/knowledge/search`.
@@ -20,7 +20,7 @@ Try a search once the index is built (this query is in the shipped query cache):
 
 ```bash
 curl -s localhost:8000/api/v1/knowledge/search -H 'Content-Type: application/json' \
-  -d '{"query": "PA fan alarm", "k": 3, "filters": {"model": "RX-200"}}'
+  -d '{"query": "fan alarm", "k": 3, "filters": {"source": "manual"}}'
 ```
 
 - `app/ingest/`: flatten (Lab 2.1), redact (Lab 2.1), chunking (Lab 2.2), `build.py` (`make index`)
@@ -30,7 +30,7 @@ curl -s localhost:8000/api/v1/knowledge/search -H 'Content-Type: application/jso
 - `app/db/schema.sql`: the `knowledge_chunks` table (given)
 - `labs-extra/pinecone/`: optional Lab 2.5, the same index in Pinecone (not part of `make check`)
 
-Search the code for `TODO(lab2.` to find your work. Class 1's code is complete here.
+Search the code for `TODO(lab2.` to find your work. Day 1's code is complete here.
 
 **Embeddings cost nothing by default.** `make index` uses the Gemini vectors shipped in
 `data/embeddings/`, and queries use the shipped query cache. A query that isn't in the

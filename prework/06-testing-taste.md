@@ -5,7 +5,7 @@
 
 ## Why this matters
 
-Every lab in this course checks your work with tests. `make lab N=3` runs the Lab 1.3 tests in Class 1, and `make check` runs them all. When one fails, you'll read pytest's output to see what to fix. Class 5 goes deep on testing; today you only need the basics.
+Every lab in this course checks your work with tests. `make lab N=3` runs the Lab 1.3 tests in Day 1, and `make check` runs them all. When one fails, you'll read pytest's output to see what to fix. Day 5 goes deep on testing; today you only need the basics.
 
 ## The idea
 
@@ -114,14 +114,14 @@ The `>` marks the failing line. The `E` lines show the actual value on the left 
 @pytest.fixture
 def sample_symptoms() -> list[str]:
     """A fresh list for each test that asks for it."""
-    return ["PA fan alarm", "Tx power low"]
+    return ["Fan alarm", "Tx power low"]
 
 
 def test_has_two_symptoms(sample_symptoms):     # pytest passes the fixture in by name
     assert len(sample_symptoms) == 2
 ```
 
-In Class 1, fixtures in `tests/conftest.py` give each test a FastAPI test client and a fake ACL. **`conftest.py`** is a special file whose fixtures every test in its folder can use.
+In Day 1, fixtures in `tests/conftest.py` give each test a FastAPI test client and a fake ACL. **`conftest.py`** is a special file whose fixtures every test in its folder can use.
 
 ## Try it
 

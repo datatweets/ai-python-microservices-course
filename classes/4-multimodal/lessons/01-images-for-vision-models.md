@@ -1,7 +1,7 @@
 # Lesson 4.1: Images to vision models
 
 > **In this lesson** you'll learn how a photo travels to a vision model (raw bytes or Base64), and why we shrink it, strip its EXIF and cap the tokens first.
-> **Time:** 10 min read + 5 min try-it · **You need:** Class 1's upload checks (Lesson 1.7), or just the idea of multipart
+> **Time:** 10 min read + 5 min try-it · **You need:** Day 1's upload checks (Lesson 1.7), or just the idea of multipart
 
 ## Why this matters
 
@@ -9,7 +9,7 @@ A technician photographs a rack with a phone and asks, "Is this wired right?" Th
 
 ## The idea
 
-A **vision model** is a language model that also reads images. **Multimodal** means one request can mix kinds of input: here, a photo and a text prompt. Ours is `gemini-3.5-flash-lite` (the setting `vision_model`), the same cheap model as Class 3.
+A **vision model** is a language model that also reads images. **Multimodal** means one request can mix kinds of input: here, a photo and a text prompt. Ours is `gemini-3.5-flash-lite` (the setting `vision_model`), the same cheap model as Day 3.
 
 Lab 4.1 builds three small steps in `app/services/vision.py`:
 
@@ -44,7 +44,7 @@ Gemini 3 bills an image by the **media resolution** you ask for, not by its pixe
 | 1024 × 768 | 63 KB | about 540 |
 | 4000 × 3000 | 392 KB | about 540 |
 
-So the cost dial is the resolution setting. The given model code asks for `MEDIA_RESOLUTION_MEDIUM`, which keeps our port labels readable: our recorded checks used about 818 input tokens each (photo plus prompt). Need finer detail, like small labels or crossing cables? `HIGH` doubles the image tokens.
+So the cost dial is the resolution setting. The given model code asks for `MEDIA_RESOLUTION_MEDIUM`, which keeps our port labels readable: our recorded checks used 755 input tokens each (photo plus prompt). Need finer detail, like small printed labels? `HIGH` doubles the image tokens.
 
 `prepare_image` still shrinks the photo with `image.thumbnail((1024, 1024))`, for three reasons. A 4000-pixel phone photo is a big, slow upload, and inline requests stop at 20 MB. At a fixed budget of about 540 tokens, the extra pixels add no detail the model can use. And we re-encode the photo anyway to drop EXIF (next section), so shrinking it costs nothing extra. `thumbnail` keeps the aspect ratio and never makes a small image bigger.
 
@@ -62,7 +62,7 @@ One trap: a phone often stores a photo sideways and adds an EXIF tag that says "
 
 ### Blocking work and caps
 
-**Pillow** (the `PIL` package) is Python's standard image library. Its work is blocking CPU work, and a live model call is a blocking HTTP call. In an `async def` endpoint, both go through `asyncio.to_thread`, as in Class 1. The live model also has caps: a 30 s timeout, `vision_max_output_tokens = 400`, and no silent retries.
+**Pillow** (the `PIL` package) is Python's standard image library. Its work is blocking CPU work, and a live model call is a blocking HTTP call. In an `async def` endpoint, both go through `asyncio.to_thread`, as in Day 1. The live model also has caps: a 30 s timeout, `vision_max_output_tokens = 400`, and no silent retries.
 
 > **Coming from C#:** Pillow is Python's ImageSharp. `image.thumbnail((1024, 1024))` is like ImageSharp's `Resize` with `ResizeMode.Max`, `base64.b64encode` is `Convert.ToBase64String`, and `io.BytesIO` is a `MemoryStream`.
 > **Where it breaks:** `thumbnail()` changes the image **in place** and returns `None`. Write `image.thumbnail(...)` on its own line, never `image = image.thumbnail(...)`.
@@ -98,7 +98,7 @@ Tag 271 is the camera maker, 274 the orientation, 34853 the GPS block. All gone.
 ## Try it
 
 1. Change `orientation=6` to `orientation=None` and run again. What size do you get now, and why?
-2. The six shipped photos in `data/images/` are PNG drawings of 1024 × 768, only 26–59 KB each. Prepare `rack-04-px50-fan-unplugged.png` and print `len(img.data)`. The JPEG is **bigger** (about 65 KB). Why doesn't that matter for the token bill?
+2. The four shipped photos in `data/images/` are 1920 × 1080 JPEGs of 240–365 KB. Prepare `rack-02-slr5500-rx-on-ref.jpg` and print `len(img.data)` and `img.width`. You get 1024 px and about 83 KB, a quarter of the bytes. Why doesn't the smaller file change the token bill?
 3. Print `img.sha256[:24]` for that photo and find the file with that name in `data/recordings/vision/`.
 
 ## Watch out

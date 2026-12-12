@@ -5,7 +5,7 @@
 
 ## Why this matters
 
-In Class 1 you'll write functions like `compute_priority(severity, symptoms)` for the Field Diagnosis Assistant. They are mostly `if`, `for` and f-strings. This lesson gives you those pieces. It also flags the few places where C# habits produce wrong Python.
+In Day 1 you'll write functions like `compute_priority(severity, symptoms)` for the Field Diagnosis Assistant. They are mostly `if`, `for` and f-strings. This lesson gives you those pieces. It also flags the few places where C# habits produce wrong Python.
 
 ## The idea
 
@@ -19,7 +19,7 @@ Python has no `{ }` around blocks. A line ending in `:` starts a block. The inde
 
 You create a variable by assigning to it. There's no `var` and no declared type. Python is **dynamically typed**: the *value* has a type, and the variable is only a name pointing at it.
 
-A **type hint** like `count: int = 2` documents what a variable should hold. Python ignores hints when it runs. Your editor, `mypy` and Pydantic (Class 1) read them.
+A **type hint** like `count: int = 2` documents what a variable should hold. Python ignores hints when it runs. Your editor, `mypy` and Pydantic (Day 1) read them.
 
 > **Coming from C#:** Write hints as if they were C# types; we do so in all course code.
 > **Where it breaks:** A hint is not a compile-time check. `count = "two"` still runs.
@@ -67,7 +67,7 @@ else:
     priority = "P4"
 print(priority)
 
-for i, symptom in enumerate(["PA fan alarm", "Tx power low"], start=1):
+for i, symptom in enumerate(["Fan alarm", "Tx power low"], start=1):
     print(i, symptom)
 
 attempts = 0
@@ -78,7 +78,7 @@ print("attempts:", attempts)
 
 ```text
 P2
-1 PA fan alarm
+1 Fan alarm
 2 Tx power low
 attempts: 3
 ```

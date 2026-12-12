@@ -34,7 +34,7 @@ from tests.fakes import (
 
 pytestmark = pytest.mark.lab4_2
 
-VOICE_URL = f"/ws/v1/inspections/{uuid.uuid4()}/voice?model=RX-200"
+VOICE_URL = f"/ws/v1/inspections/{uuid.uuid4()}/voice?model=SLR5500"
 QUESTION = "The cooling fan stopped. What should I check first?"
 
 
@@ -114,13 +114,13 @@ def test_speak_says_at_most_max_words() -> None:
 def test_speak_reuses_audio_for_the_same_text() -> None:
     tts = RecordingTextToSpeech()
     cache: dict[str, bytes] = {}
-    first = speak("Reseat the fan connector J7.", tts, cache=cache)
-    second = speak("Reseat the fan connector J7.", tts, cache=cache)
+    first = speak("Refit the fan module until both tabs snap.", tts, cache=cache)
+    second = speak("Refit the fan module until both tabs snap.", tts, cache=cache)
     assert first == second and len(tts.texts) == 1, "Cache by a hash of the text: synthesize once"
-    speak("Replace the fan tray.", tts, cache=cache)
+    speak("Clean the fan grill.", tts, cache=cache)
     assert len(tts.texts) == 2, "A different text is a different key"
     tts.voice = "Puck"
-    speak("Replace the fan tray.", tts, cache=cache)
+    speak("Clean the fan grill.", tts, cache=cache)
     assert len(tts.texts) == 3, "Another voice is another recording: speech_key(model, voice, text)"
 
 
@@ -175,10 +175,10 @@ def test_voice_socket_answers_a_spoken_question(client: TestClient, use_voice) -
     assert kinds == ["ack", "ack", "complete", "answer"], f"Got {kinds}"
     answer = messages[-1]
     assert answer["transcript"]["text"] == QUESTION
-    assert answer["answer"]["summary"] == "Reseat the fan connector J7."
+    assert answer["answer"]["summary"] == "Refit the fan module until both tabs snap."
     assert answer["cache"] == "miss" and answer.get("audioBase64") is None
     assert diagnoser.requests[0].question == QUESTION
-    assert diagnoser.requests[0].model.value == "RX-200", "Use the ?model= query parameter"
+    assert diagnoser.requests[0].model.value == "SLR5500", "Use the ?model= query parameter"
     assert code == 1000, "Close normally (1000) after the answer"
 
 

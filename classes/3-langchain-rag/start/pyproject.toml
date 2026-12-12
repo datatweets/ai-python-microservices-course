@@ -1,7 +1,7 @@
 [project]
 name = "field-diagnosis-class3"
 version = "1.0.0"
-description = "Class 3: LLM orchestration with LangChain + Gemini. Cited, guarded diagnoses for the Field Diagnosis Assistant."
+description = "Day 3: LLM orchestration with LangChain + Gemini. Cited, guarded diagnoses for the Field Diagnosis Assistant."
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "fastapi[standard]==0.165.0",
@@ -14,13 +14,13 @@ dependencies = [
     "uvicorn[standard]==0.54.0",
     # Used by scripts/send_audio.py (a small WebSocket client).
     "websockets==17.4",
-    # Class 2: Postgres + pgvector, embeddings, corporate TLS.
+    # Day 2: Postgres + pgvector, embeddings, corporate TLS.
     "psycopg[binary]==3.3.9",
     "pgvector==0.5.1",
     "numpy==2.5.5",
     "google-genai==3.6.1",
     "truststore==0.10.5",
-    # Class 3: LangChain (chains, prompts, retrievers, splitters) + Gemini chat.
+    # Day 3: LangChain (chains, prompts, retrievers, splitters) + Gemini chat.
     "langchain==1.5.2",
     "langchain-core==1.8.5",
     "langchain-text-splitters==1.2.0",

@@ -2,9 +2,9 @@
   "siteId": "SITE-0017",
   "technicianId": "TECH-0003",
   "equipment": {
-    "model": "PX-50",
-    "serialNumber": "NW-3HX8LM2D",
-    "firmwareVersion": "3.9.4"
+    "model": "SLR5500",
+    "serialNumber": "731HXM0817",
+    "firmwareVersion": "R02.06.00"
   },
   "symptoms": ["Burning smell near PSU", "Fan noise"],
   "severity": "medium",

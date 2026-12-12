@@ -17,7 +17,7 @@ Today the app code is finished; you write the **tests**. In this lab you write f
 At the end, `make lab N=1` shows:
 
 ```text
-================ 12 passed, 1 skipped, 261 deselected in 0.13s =================
+================ 12 passed, 1 skipped, 262 deselected in 0.13s =================
 ================================= Lab progress =================================
   ✔ Lab 5.1   12/12 passing
 ```
@@ -36,7 +36,7 @@ FAILED tests/test_lab5_1_unit_api.py::test_compute_priority_table[todo-add-rows]
 FAILED tests/test_lab5_1_unit_api.py::test_acl_client_retries_a_timeout_then_succeeds
 ERROR tests/test_lab5_1_unit_api.py::test_validation_error_has_the_problem_details_shape
 ERROR tests/test_lab5_1_unit_api.py::test_create_inspection_sends_one_work_order_to_the_acl
-============ 2 failed, 1 skipped, 261 deselected, 2 errors in 0.20s ============
+============ 2 failed, 1 skipped, 262 deselected, 2 errors in 0.20s ============
 ================================= Lab progress =================================
   ✘ Lab 5.1   0/4 passing   (4 to go)
 ```
@@ -68,7 +68,7 @@ uv run pytest -m lab5_1
 ```
 
 ```text
-================= 4 failed, 1 skipped, 261 deselected in 0.17s =================
+================= 4 failed, 1 skipped, 262 deselected in 0.17s =================
 ```
 
 No more errors: the two tests that use `api_client` now reach their own `NOT DONE YET`.
@@ -94,7 +94,7 @@ uv run pytest -m lab5_1 -k compute_priority
 
 ### Step 3: Fill in the table
 
-Find `# TODO(lab5.1): Fill in the priority table: (severity, symptoms, expected priority).` Replace the `todo-add-rows` placeholder with one row per rule. The rules are in `compute_priority` in `app/services/triage.py` (read `BASE_PRIORITY` and `DANGER_WORDS` there), and in Class 1's Lab 1.3:
+Find `# TODO(lab5.1): Fill in the priority table: (severity, symptoms, expected priority).` Replace the `todo-add-rows` placeholder with one row per rule. The rules are in `compute_priority` in `app/services/triage.py` (read `BASE_PRIORITY` and `DANGER_WORDS` there), and in Day 1's Lab 1.3:
 
 - critical → P1, high → P2, medium → P3, low → P4;
 - a symptom containing "smoke", "burning" or "sparking" moves it up one level;
@@ -105,7 +105,7 @@ Give each row an `id=`. It becomes the test's name, so a red row says which rule
 
 <details><summary>Hint</summary>
 
-Start with the four plain severities, using a harmless symptom like `"PA fan alarm"`. Then one row for each trigger word, one with capitals (`"SPARKING at the feeder"`), one at critical with a trigger (still P1), and one where the word is part of a longer one (`"Smokey cabinet door"`). Nine rows in all.
+Start with the four plain severities, using a harmless symptom like `"Fan alarm"`. Then one row for each trigger word, one with capitals (`"SPARKING at the feeder"`), one at critical with a trigger (still P1), and one where the word is part of a longer one (`"Smokey cabinet door"`). Nine rows in all.
 </details>
 
 Check:
@@ -145,7 +145,7 @@ uv run pytest -m lab5_1 -k problem_details
 ```
 
 ```text
-================= 1 passed, 1 skipped, 272 deselected in 0.11s =================
+================= 1 passed, 1 skipped, 273 deselected in 0.11s =================
 ```
 
 ### Step 5: What the endpoint sent the ACL (a spy)
@@ -164,7 +164,7 @@ uv run pytest -m lab5_1 -k work_order
 ```
 
 ```text
-================= 1 passed, 1 skipped, 272 deselected in 0.11s =================
+================= 1 passed, 1 skipped, 273 deselected in 0.11s =================
 ```
 
 ### Step 6: A timeout, then a retry that succeeds (respx)
@@ -185,10 +185,10 @@ uv run pytest -m lab5_1 -k retries
 ```
 
 ```text
-================= 1 passed, 1 skipped, 272 deselected in 0.12s =================
+================= 1 passed, 1 skipped, 273 deselected in 0.12s =================
 ```
 
-pytest captures the log of a passing test, so you don't see the retry yet. Add `-o log_cli=true` (or `-s`) to the command and the log shows it, as in Class 1: `ACL attempt 1/3 failed (ConnectTimeout); retrying in 0.00s correlation_id=lab51-trace`.
+pytest captures the log of a passing test, so you don't see the retry yet. Add `-o log_cli=true` (or `-s`) to the command and the log shows it, as in Day 1: `ACL attempt 1/3 failed (ConnectTimeout); retrying in 0.00s correlation_id=lab51-trace`.
 
 ## Check your work
 
@@ -197,7 +197,7 @@ make lab N=1
 ```
 
 ```text
-================ 12 passed, 1 skipped, 261 deselected in 0.13s =================
+================ 12 passed, 1 skipped, 262 deselected in 0.13s =================
 ================================= Lab progress =================================
   ✔ Lab 5.1   12/12 passing
 ```

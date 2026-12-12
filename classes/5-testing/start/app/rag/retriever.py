@@ -1,10 +1,10 @@
-"""A LangChain retriever over Class 2's `knowledge_chunks` table. Given code.
+"""A LangChain retriever over Day 2's `knowledge_chunks` table. Given code.
 
 Why a small custom `BaseRetriever` and not langchain-postgres' `PGVectorStore`?
 - Our offline rule needs two vector columns: a question in the shipped query cache is
   searched against `embedding` (Gemini vectors), any other question against
   `embedding_local` (the local fallback). A vector store maps one column.
-- We want Class 2's hybrid search (full-text + vector, fused with RRF), not plain kNN.
+- We want Day 2's hybrid search (full-text + vector, fused with RRF), not plain kNN.
 - langchain-postgres 0.0.19 needs pgvector<0.4, and this project pins pgvector 0.5.1.
 So the retriever wraps `app/services/retrieval.py`. To LangChain it is a normal
 retriever: `retriever.invoke(query)` returns `Document`s, and it fits in an LCEL chain.
@@ -71,7 +71,7 @@ def to_document(
             "score": round(score, 4),
             "rrf_score": round(hit.score, 6),
             "embedding_mode": mode,
-            "supersedes": metadata.get("supersedes"),
+            "published": metadata.get("published"),
         },
     )
 
@@ -82,7 +82,7 @@ class KnowledgeRetriever(BaseRetriever):
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
     conn: Any  # a psycopg.Connection (one per request)
-    embedder: Any  # Class 2's QueryEmbedder (applies the offline rule)
+    embedder: Any  # Day 2's QueryEmbedder (applies the offline rule)
     k: int = 5
 
     def _get_relevant_documents(

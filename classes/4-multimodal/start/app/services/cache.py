@@ -1,6 +1,6 @@
 """A Redis semantic cache in front of POST /api/v1/diagnose.
 
-Why: the same question comes back again and again (every technician at every RX-200
+Why: the same question comes back again and again (every technician at every SLR 5500
 with a fan alarm). Each repeat costs about 2 000 tokens and a second or two. A cache
 answers it in milliseconds for free, but only when that is SAFE.
 
@@ -25,10 +25,11 @@ The hash keys are indexed by the Redis 8 Query Engine (FT.CREATE ... HNSW, COSIN
 
 Threshold: 0.12 cosine distance (similarity >= 0.88) with the shipped Gemini query
 vectors, measured on the course data (data/embeddings/query-cache.jsonl):
-    typed paraphrases of a golden question          0.009 - 0.019
-    voice transcripts vs the typed question          0.002 - 0.076 (the noisy clip: 0.076)
-    "torque ... PA fan" vs "torque ... RX-200 PA fan" 0.117 (same intent: a hit is right)
-    the closest two DIFFERENT golden questions        0.206 (same model)
+    typed paraphrases of a golden question          0.016 - 0.018
+    clean voice transcripts vs the typed question    0.001 - 0.012
+    a spoken rewording of g12 (same intent)          0.108 (a hit is right)
+    the misheard noisy clip vs g13                   0.140 (a miss: it gets its own answer)
+    the closest two DIFFERENT golden questions        0.283
 Local (bag-of-words) vectors live in their own "space" and only match near-identical
 wording at this threshold, which is the safe direction.
 """
@@ -89,7 +90,7 @@ def symptoms_key(symptoms: Sequence[str]) -> str:
 
 
 def escape_tag(value: str) -> str:
-    """Escape a TAG value for a search query: RX-200 -> RX\\-200 ('-' is an operator)."""
+    """Escape a TAG value for a search query: site-42 -> site\\-42 ('-' is an operator)."""
     return re.sub(r"([^A-Za-z0-9_])", r"\\\1", value)
 
 
@@ -530,17 +531,17 @@ def main(argv: list[str] | None = None) -> int:
         with connect(settings.database_url) as conn:
             current = current_index_version(conn)
     except Exception:
-        print(f"✘ Can't reach Postgres at {settings.database_url}. {postgres_fix()}")
+        print(f"✘ Can't reach the knowledge database. {postgres_fix()}")
         return 2
     client = redis.Redis.from_url(settings.redis_url, socket_connect_timeout=2)
     try:
         problem = query_engine_problem(client)
         versions = cached_versions(client)
     except redis.RedisError:
-        print(f"✘ Can't reach Redis at {settings.redis_url}. Start it with `make redis-up`.")
+        print("✘ Can't reach the configured Redis server. Start it with `make redis-up`.")
         return 2
     if problem is not None:  # an old Redis: the app never cached anything there
-        print(f"✘ {problem} at {settings.redis_url}; {REDIS_FIX}.{old_redis_hint(problem)}")
+        print(f"✘ {problem}; {REDIS_FIX}.{old_redis_hint(problem)}")
         return 2
     shown = dict(sorted(versions.items())) or "none"
     print(f"Index version now: {current}. Cached keys per version: {shown}")

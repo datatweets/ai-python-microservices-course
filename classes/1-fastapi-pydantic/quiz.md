@@ -1,4 +1,4 @@
-# Class 1 quiz
+# Day 1 quiz: Build the Inspection API
 
 > **Time:** 10 min · Eight questions on today's ideas. Answer each one first, then open the answer.
 
@@ -33,3 +33,4 @@ Our first POST to the ACL timed out, but the ACL actually created the work order
 ## 8. Files and streams
 
 (a) A client uploads `not-really-a-png.png` with `Content-Type: image/png`. What status do we return, and how do we know? (b) A voice clip of 291,658 bytes of 16 kHz mono PCM16 completes. What `durationSeconds` does the server report, and which close code follows?
+

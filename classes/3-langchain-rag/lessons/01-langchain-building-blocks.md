@@ -1,7 +1,7 @@
 # Lesson 3.1: Models, prompts, LCEL and structured output
 
 > **In this lesson** you'll learn LangChain's four building blocks (a chat model, a prompt template, a chain, structured output) and the three model modes we use all day.
-> **Time:** 10 min read + 5 min try-it · **You need:** the Class 3 starter set up (`make setup`)
+> **Time:** 10 min read + 5 min try-it · **You need:** the Day 3 starter set up (`make setup`)
 
 ## Why this matters
 
@@ -64,7 +64,7 @@ messages = SUMMARY_PROMPT.invoke({"text": "Fan 2 was not spinning. Replaced it."
 print([m.type for m in messages.to_messages()])
 summary = build_summary_chain(llm).invoke({"text": "Fan 2 was not spinning. Replaced it."})
 print(repr(summary))
-hint = build_triage_chain(llm).invoke(triage_inputs("RX-300", ["Lost GPS timing"]))
+hint = build_triage_chain(llm).invoke(triage_inputs("SLR5500", ["Reference LED off"]))
 print(type(hint).__name__, hint.likely_alarm, "|", hint.component)
 print(hint.model_dump_json(by_alias=True))
 print(llm.calls)
@@ -73,8 +73,8 @@ print(llm.calls)
 ```text
 ['system', 'human']
 'Fan 2 was not spinning.'
-TriageHint SYNC_LOSS | GNSS antenna and surge arrestor
-{"likelyAlarm":"SYNC_LOSS","component":"GNSS antenna and surge arrestor","reason":"The symptoms mention 'gps'."}
+TriageHint REF_LOSS | REF jack and site reference
+{"likelyAlarm":"REF_LOSS","component":"REF jack and site reference","reason":"The symptoms mention 'reference'."}
 2
 ```
 

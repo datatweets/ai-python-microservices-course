@@ -4,10 +4,10 @@
 CREATE EXTENSION IF NOT EXISTS vector;
 
 CREATE TABLE IF NOT EXISTS knowledge_chunks (
-    chunk_id        text PRIMARY KEY,           -- "rx-200-manual-v3.1#6-procedures-6-1-...#0"
-    doc_id          text NOT NULL,              -- "rx-200-manual-v3.1", "wo-sr-001042", ...
+    chunk_id        text PRIMARY KEY,           -- "slr5500-bsim-aa#11-slr-5000-...#0"
+    doc_id          text NOT NULL,              -- "slr5500-bsim-aa", "wo-sr-001042", ...
     source          text NOT NULL CHECK (source IN ('manual', 'work_order', 'log')),
-    model           text,                       -- RX-200 | RX-300 | PX-50
+    model           text,                       -- SLR5500
     version         text,                       -- manual version ("3.1"); NULL for records
     section         text NOT NULL,              -- heading path: "5. Troubleshooting > 5.1 ..."
     text            text NOT NULL,
