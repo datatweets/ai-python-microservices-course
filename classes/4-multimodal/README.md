@@ -52,7 +52,7 @@ The [build path](BUILD-PATH.md) splits Labs 4.1 to 4.3 into small nuggets, with 
 
 ## How to start
 
-Run these in the Dev Container terminal (or your local terminal), from the repo root:
+Run these in the Dev Container terminal, from the repo root:
 
 ```bash
 cd classes/4-multimodal/start
@@ -63,7 +63,7 @@ make index     # load the shipped chunks and Gemini vectors: no API calls
 make redis-up  # start Redis 8 (needed from Lab 4.3, Step 5)
 ```
 
-**In the Dev Container**, Postgres and Redis run on your laptop, not in the container. `FIELDASSIST_DATABASE_URL` and `FIELDASSIST_REDIS_URL` are already set for you (they point at `host.docker.internal`); if `echo $FIELDASSIST_REDIS_URL` prints nothing, run F1 → **Dev Containers: Rebuild Container**. Outside the Dev Container, the defaults (`localhost:5432` and `localhost:6379`) work. A port taken? `PG_PORT=55432 make db-up` or `REDIS_PORT=6380 make redis-up`, and point the matching URL at the new port (inside the Dev Container, `export` it in the terminal: an environment variable wins over `.env`). See [SETUP.md](../../SETUP.md#day-4-redis-the-answer-cache). To keep a moved port for every later `make db-up` or `make redis-up`, put the line (`PG_PORT=55432` or `REDIS_PORT=6380`) in `start/.env`: the Makefile reads only the port lines from `.env` (see [SETUP.md](../../SETUP.md#ports-in-use)).
+**Postgres and Redis run next to your Dev Container,** on the course's private Docker network, and the app reaches them by name: `FIELDASSIST_DATABASE_URL` and `FIELDASSIST_REDIS_URL` are already set to `pgvector:5432` and `redis:6379` for you. Nothing is published on your laptop, so a Postgres or Redis installed there can't get in the way. If `echo $FIELDASSIST_REDIS_URL` prints nothing, run F1 → **Dev Containers: Rebuild Container**. See [SETUP.md](../../SETUP.md#day-4-redis-the-answer-cache).
 
 The end of a fresh `make check`, with Docker running, looks like this:
 
@@ -131,7 +131,7 @@ The other commands you'll use today:
 | Command | What it does |
 | --- | --- |
 | `make db-up` / `make index` | Postgres + pgvector with the 471 shipped chunks (no API calls); `make index ARGS=--full` re-writes every row and bumps the index version |
-| `make redis-up` / `make redis-down` | start / stop Redis 8 on `localhost:6379` (`REDIS_PORT=6380` to move it). It's only a cache: losing it loses nothing |
+| `make redis-up` / `make redis-down` | start / stop Redis 8 (`redis:6379` on the course network). It's only a cache: losing it loses nothing |
 | `make redis-cli` | a Redis prompt (try `KEYS fielddx:cache:*`, `FT.INFO fielddx-cache-idx`) |
 | `make run` | start the API on <http://localhost:8000> (`PORT=8001` to move it) |
 | `make demo-vision` | rack-check the four photos in `data/images` and compare with `labels.json` (API running) |

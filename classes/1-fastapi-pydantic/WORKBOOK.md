@@ -4,7 +4,7 @@
 >
 > - **You build:** first a small site directory, to learn Pydantic and FastAPI one idea at a time. Then the front door of the Field Diagnosis Assistant: a technician's phone sends an inspection, and your API checks it, gives it a priority, opens a work order, and accepts a rack photo.
 > - **You learn:** Pydantic models and validation, FastAPI from a first endpoint up (path and query parameters, request bodies, status codes, tests, dependency injection), then async Python, clean error responses, safe retries and file uploads.
-> - **You need:** the course repo open in VS Code (Dev Container or your own terminal), and Docker running.
+> - **You need:** the course repo open in VS Code's Dev Container, and Docker running.
 > - **You work in:** `classes/1-fastapi-pydantic/start`
 
 ## How this workbook works

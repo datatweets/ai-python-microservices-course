@@ -1,28 +1,35 @@
 {
   "name": "AI-Enabled Python Microservices",
-  // Built from .devcontainer/Dockerfile (Microsoft's Python 3.12 image + one apt fix).
-  "build": { "dockerfile": "Dockerfile" },
+  // The Dev Container is one service of the course's compose project (fielddx-course), next to
+  // Postgres (pgvector), Redis (redis) and the mock C# ACL (mock-acl). They share a private
+  // Docker network and talk by name. Nothing is published on your laptop, so another Postgres
+  // or Redis there can't get in the way, on macOS or Windows.
+  "dockerComposeFile": ["../docker-compose.yml", "compose.yml"],
+  "service": "workspace",
+  // Open only the Dev Container; start the others when a day needs them (make db-up, redis-up).
+  "runServices": ["workspace"],
+  "workspaceFolder": "/workspaces/ai-python-microservices-course",
   "features": {
-    // Use the host's Docker from inside the container (for docker compose and Testcontainers).
+    // Use the laptop's Docker from inside the container (docker compose, Testcontainers).
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
   },
-  // Lets the container reach services published on the host (mock ACL, Postgres, Redis).
-  "runArgs": ["--add-host=host.docker.internal:host-gateway"],
   "remoteEnv": {
-    "FIELDASSIST_ACL_BASE_URL": "http://host.docker.internal:8080",
-    // docker-compose.yml publishes on 127.0.0.1 by default; the container needs all interfaces.
-    "COURSE_BIND_HOST": "0.0.0.0",
-    "FIELDASSIST_DATABASE_URL": "postgresql://course:course@host.docker.internal:5432/knowledge",
-    "FIELDASSIST_REDIS_URL": "redis://host.docker.internal:6379/0",
+    "FIELDASSIST_DATABASE_URL": "postgresql://course:course@pgvector:5432/knowledge",
+    "FIELDASSIST_REDIS_URL": "redis://redis:6379/0",
+    "FIELDASSIST_ACL_BASE_URL": "http://mock-acl:8080",
+    // The tests' throwaway databases run on the laptop's Docker, on random ports.
     "TESTCONTAINERS_HOST_OVERRIDE": "host.docker.internal",
+    // make db-up and friends run compose with docker-compose.yml only; this container belongs
+    // to the same project, and that's expected.
+    "COMPOSE_IGNORE_ORPHANS": "True",
     // This repo's path on your laptop. The laptop's Docker makes the bind mounts, so
     // `make e2e-up` (Day 5) mounts data/ from there, not from /workspaces/...
     "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}"
   },
-  "forwardPorts": [8000, 8080],
+  // The API you start with `make run` (http://localhost:8000/docs in your browser).
+  "forwardPorts": [8000],
   "portsAttributes": {
-    "8000": { "label": "Python API (make run)" },
-    "8080": { "label": "Mock C# ACL (optional)" }
+    "8000": { "label": "Python API (make run)" }
   },
   "postCreateCommand": "bash .devcontainer/post-create.sh",
   "customizations": {

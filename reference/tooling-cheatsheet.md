@@ -19,7 +19,7 @@
 | `make openapi` | `uv run python -m app.export_openapi openapi.json` | Swashbuckle CLI `swagger tofile` |
 | `make docker-build` | `docker build -t fielddx-class1 .` | `dotnet publish -t:PublishContainer` |
 | `make docker-run` | `docker run --rm -p $(PORT):8000 fielddx-class1` | `docker run` |
-| `make acl-up` | `docker compose -f ../../../docker-compose.yml up -d --build mock-acl` (host port `${ACL_PORT:-8080}`) | `dotnet run --project mock-acl` |
+| `make acl-up` | `docker compose -f ../../../docker-compose.yml up -d --build mock-acl` (reached as `mock-acl:8080` on the course network) | `dotnet run --project mock-acl` |
 | `make acl-down` | `docker compose -f ../../../docker-compose.yml stop mock-acl` | Ctrl+C on the mock |
 | `make acl-logs` | `docker compose -f ../../../docker-compose.yml logs -f mock-acl` | watching the console |
 

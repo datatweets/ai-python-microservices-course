@@ -222,8 +222,8 @@ You're ready. Before Day 1, also do the [pre-work](prework/README.md).
 | Windows: `docker: command not found` in Ubuntu | WSL integration is off | Docker Desktop → **Settings → Resources → WSL integration** → turn on Ubuntu |
 | Windows: the build is very slow | The course is on `C:` | Clone it again inside Ubuntu (step W4) |
 | `$'\r': command not found` or `bad interpreter` | Windows line endings got into the files | Clone again inside Ubuntu (step W4); don't copy the folder from `C:` |
-| `✘ port 8000 is in use` | Another program has port 8000 | Stop it, or use `make run PORT=8001` and open <http://localhost:8001/docs> |
+| `✘ port 8000 is in use in the Dev Container` | Another `make run` is running | Stop it (Ctrl+C in its terminal), or use `make run PORT=8001` and open <http://localhost:8001/docs> |
 | `CERTIFICATE_VERIFY_FAILED` or downloads hang | A company proxy | [SETUP.md: corporate proxy](SETUP.md#corporate-proxy-and-tls-inspection) |
 | Claude Code asks you to sign in again | You signed in outside the container | Sign in again inside the Dev Container window |
 
-**Can't use the Dev Container at all?** Day 1 also runs with Python and `uv` installed directly (on Windows: inside Ubuntu). See [SETUP.md, Option B](SETUP.md#option-b-local-python-with-uv), and tell the trainer before class: from Day 2 on you still need Docker.
+**Can't use the Dev Container?** Tell the trainer before class day. The course runs only in the Dev Container, on Windows and Mac alike: that's what makes every laptop the same.

@@ -248,6 +248,6 @@ Also try, with `make run` going:
 | `AttributeError: 'object' object has no attribute 'execute'` in an endpoint test | You imported `semantic_search` directly, so the test's fake isn't used | Call `retrieval.semantic_search(...)` and `retrieval.hybrid_search(...)` |
 | `AssertionError: score = sum of 1 / (k + rank), rank from 1` | `enumerate(ranked)` starts at 0 | `enumerate(ranked, start=1)` |
 | `AssertionError: c is in both lists, so it should win` | Sorted lowest score first | `key=lambda chunk_id: (-totals[chunk_id], chunk_id)` |
-| ``✘ Can't reach Postgres at postgresql://course:course@localhost:5432/knowledge. Start it with `make db-up`.`` | The database isn't running, or (in the Dev Container) `localhost` is the container itself | `make db-up`. Inside the Dev Container the URL is set for you; if it says `localhost`, Rebuild Container |
+| ``✘ Can't reach the knowledge database. Start it with `make db-up`.`` | The database isn't running | `make db-up`. If `echo $FIELDASSIST_DATABASE_URL` doesn't say `pgvector:5432`, F1 → **Dev Containers: Rebuild Container** |
 | `"embeddingMode":"local"` for a cached query, and `make eval-retrieval` leaves out the gemini rows | The last run was `make index EMBEDDER=local`, so there are no Gemini vectors; search falls back to the local column | `make index` |
 | 500 on the default (hybrid) mode, `NotImplementedError: TODO(lab2.3): Fuse semantic and full-text results.` | Step 5 isn't done | Use `"mode": "semantic"` for now, or finish Step 5 |

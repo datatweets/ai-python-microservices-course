@@ -7,18 +7,15 @@ Data lives in memory and is lost on restart.
 ## Run it
 
 ```bash
-# From the repo root, with Docker:
-docker compose up -d --build mock-acl
-docker compose logs -f mock-acl
-
-# Or with the .NET 10 SDK:
-cd mock-acl && dotnet run --urls http://localhost:8080
+# In the Dev Container, from a class's start/ folder:
+make acl-up       # docker compose up -d --build mock-acl
+make acl-logs     # its one-line request log
 ```
 
-Then open `MockAcl.http` or use curl:
+It runs next to the Dev Container on the course network, as `mock-acl:8080`. Check it from the Dev Container's terminal:
 
 ```bash
-curl http://localhost:8080/acl/v1/health
+curl http://mock-acl:8080/acl/v1/health
 ```
 
 ## Endpoints

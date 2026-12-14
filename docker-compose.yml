@@ -1,16 +1,17 @@
-# Supporting services for the course. Start only what you need, e.g.:
-#   docker compose up -d --build mock-acl      (optional: the mock C# ACL, Days 1 and 5)
-#   docker compose up -d pgvector              (Day 2)
-#   docker compose up -d redis                 (Day 4)
-# Our Python service itself runs with `make run` inside classes/<N>/start.
+# Supporting services for the course. They run next to the Dev Container, on one private
+# Docker network, and the app reaches them by name: pgvector:5432, redis:6379, mock-acl:8080.
+# Nothing is published on your laptop, so another Postgres or Redis there can't get in the way.
+# Start what you need from a class's start/ folder: make db-up, make redis-up, make acl-up.
+# Our Python service itself runs with `make run` inside the Dev Container.
+
+# One project name for everyone (the Dev Container uses this file too), whatever the folder is called.
+name: fielddx-course
 
 services:
   # The mock C# Anti-Corruption Layer (work orders). Used from Day 1.
   mock-acl:
     build: ./mock-acl
-    ports:
-      # Loopback only by default; the Dev Container sets COURSE_BIND_HOST=0.0.0.0. Port busy? ACL_PORT=8081
-      - "${COURSE_BIND_HOST:-127.0.0.1}:${ACL_PORT:-8080}:8080"
+    image: fielddx-mock-acl
     restart: unless-stopped
 
   # Postgres + the pgvector extension: the knowledge store. Used from Day 2 (not needed in Day 1).
@@ -20,8 +21,6 @@ services:
       POSTGRES_USER: course
       POSTGRES_PASSWORD: course
       POSTGRES_DB: knowledge
-    ports:
-      - "${COURSE_BIND_HOST:-127.0.0.1}:${PG_PORT:-5432}:5432"
     volumes:
       - pgvector-data:/var/lib/postgresql/data
     healthcheck:
@@ -35,8 +34,6 @@ services:
     image: redis:8.2
     # A cache needs no disk: no snapshots, no append-only file, so a stop really empties it.
     command: ["redis-server", "--save", "", "--appendonly", "no"]
-    ports:
-      - "${COURSE_BIND_HOST:-127.0.0.1}:${REDIS_PORT:-6379}:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s

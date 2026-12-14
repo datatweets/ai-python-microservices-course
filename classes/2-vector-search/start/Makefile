@@ -10,16 +10,6 @@ COMPOSE ?= docker compose -f $(COMPOSE_FILE)
 ARGS ?=
 # Which vectors `make index` writes: precomputed (default, no API calls) | local | gemini
 EMBEDDER ?= precomputed
-# Host ports of the compose services. Port busy? Put e.g. PG_PORT=55432 in .env. The
-# Makefile reads ONLY these port lines from .env (never the rest), so every later
-# `make db-up / acl-up` uses them too. Or once: make db-up PG_PORT=55432
-env_port = $(shell sed -n 's/^$(1)=["]*\([0-9][0-9]*\).*/\1/p' .env 2>/dev/null | tail -n 1)
-PG_PORT ?= $(call env_port,PG_PORT)
-ACL_PORT ?= $(call env_port,ACL_PORT)
-PORT_VARS := $(foreach v,PG_PORT ACL_PORT,$(if $($(v)),$(v)))
-ifneq ($(PORT_VARS),)
-export $(PORT_VARS)
-endif
 # Port for `make run` and `make docker-run`. Port busy? Try: make run PORT=8001
 PORT ?= 8000
 BIND_HOST ?= 127.0.0.1
@@ -57,7 +47,7 @@ docker-build: ## Build this service as a Docker image
 docker-run: ## Run the Docker image on port 8000 (PORT=8001 to change)
 	docker run --rm -p $(BIND_HOST):$(PORT):8000 fielddx-class$(CLASS)
 
-acl-up: ## Start the mock C# ACL on http://localhost:8080
+acl-up: ## Start the mock C# ACL (mock-acl:8080 on the course network)
 	$(COMPOSE) up -d --build mock-acl
 
 acl-down: ## Stop the mock C# ACL
@@ -66,7 +56,7 @@ acl-down: ## Stop the mock C# ACL
 acl-logs: ## Follow the mock C# ACL logs
 	$(COMPOSE) logs -f mock-acl
 
-db-up: ## Start Postgres + pgvector on localhost:5432 and wait until it is ready
+db-up: ## Start Postgres + pgvector (pgvector:5432 on the course network) and wait until it is ready
 	$(COMPOSE) up -d --wait pgvector
 
 db-down: ## Stop Postgres (the data stays in the pgvector-data volume)

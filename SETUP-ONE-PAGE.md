@@ -41,9 +41,9 @@ Start Docker Desktop and open the course in VS Code. At the repo root, run `git 
 | Day | Start what it needs | Good to know |
 | --- | --- | --- |
 | 1 · FastAPI | `make run`, open <http://localhost:8000/docs> | No Docker services. The C# ACL is a built-in fake |
-| 2 · Vector search | `make db-up`, `make index` | Postgres + pgvector on port 5432. No paid calls |
+| 2 · Vector search | `make db-up`, `make index` | Postgres + pgvector, reached by name (`pgvector`). No paid calls |
 | 3 · LangChain RAG | `make db-up`, `make index` | Model answers are recorded. No API key |
-| 4 · Photos, voice, cache | `make db-up`, `make index`, `make redis-up` | Redis must be version 8 (port 6379) |
+| 4 · Photos, voice, cache | `make db-up`, `make index`, `make redis-up` | Redis 8, reached by name (`redis`) |
 | 5 · Testing | nothing: the tests start their own containers | Docker must be running all day |
 
 Each `start/` folder already holds the earlier days' finished code, so you begin every day level with everyone. At the end of the day: `make db-down` and `make redis-down`.
@@ -54,7 +54,7 @@ Each `start/` folder already holds the earlier days' finished code, so you begin
 | --- | --- |
 | A ✘ line in the check | Run the `fix:` line printed under it, then the check again |
 | `Cannot connect to the Docker daemon` | Start Docker Desktop, then `F1` → **Dev Containers: Rebuild Container** |
-| A port in use (8000, 5432 or 6379) | Stop the other program, or see [SETUP.md, Ports in use](SETUP.md#ports-in-use) |
+| `✘ port 8000 is in use in the Dev Container` | Another `make run` is running: stop it, or `make run PORT=8001` |
 | `CERTIFICATE_VERIFY_FAILED`, or downloads hang | Company proxy: see [SETUP.md, Corporate proxy](SETUP.md#corporate-proxy-and-tls-inspection) |
 | Windows: slow build, or `$'\r': command not found` | Clone again inside Ubuntu, not on `C:` |
 

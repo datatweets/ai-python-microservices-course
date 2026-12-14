@@ -37,14 +37,12 @@ from tenacity import AsyncRetrying, retry_if_exception_type, stop_after_attempt,
 
 attempts = 0
 
-
 async def flaky_acl_call() -> str:
     global attempts
     attempts += 1
     if attempts < 3:
         raise ConnectionError(f"attempt {attempts}: ACL busy")
     return "WO-000123"
-
 
 async def main() -> None:
     retrying = AsyncRetrying(
@@ -54,7 +52,6 @@ async def main() -> None:
         reraise=True,
     )
     print(await retrying(flaky_acl_call), "after", attempts, "attempts")
-
 
 asyncio.run(main())
 ```
@@ -87,8 +84,6 @@ The mock ACL understands two **chaos headers**. `X-Mock-Fail-Times: n` makes the
 
 After Lab 1.4, with `make acl-up` running and the API started with `FIELDASSIST_ACL_MODE=http make run`:
 
-Using `dotnet run` instead of Docker? Start it with `dotnet run --urls http://localhost:8080` in `mock-acl/`; its terminal is the log; Ctrl+C stops it.
-
 ```bash
 curl -s -X POST localhost:8000/api/v1/inspections -H "Content-Type: application/json" \
   -H "X-Correlation-ID: demo-chaos-1" -H "Idempotency-Key: demo-key-chaos-1" \
@@ -106,7 +101,7 @@ ACL attempt 1/3 failed (503 Service Unavailable); retrying in 0.27s correlation_
 ACL attempt 2/3 failed (503 Service Unavailable); retrying in 0.44s correlation_id=demo-chaos-1
 ```
 
-The waits differ on every run, because of the jitter. `make acl-logs` shows the same three attempts from the mock's side, all with the same key. If you started the mock with `dotnet run`, these lines appear in its own terminal instead.
+The waits differ on every run, because of the jitter. `make acl-logs` shows the same three attempts from the mock's side, all with the same key.
 
 ```text
 11:44:12 info: Program[0] correlationId=demo-chaos-1 POST /acl/v1/work-orders -> 503 key=demo-key-chaos-1

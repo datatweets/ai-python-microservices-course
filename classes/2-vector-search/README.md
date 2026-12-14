@@ -56,18 +56,18 @@ The [build path](BUILD-PATH.md) splits Labs 2.1 to 2.4 into small nuggets, with 
 
 ## How to start
 
-Run these in the Dev Container terminal (or your local terminal), from the repo root:
+Run these in the Dev Container terminal, from the repo root:
 
 ```bash
 cd classes/2-vector-search/start
-make db-up     # start Postgres + pgvector on localhost:5432 and wait until it's ready
+make db-up     # start Postgres + pgvector (pgvector:5432) and wait until it's ready
 make setup     # install the pinned packages into .venv
 make check     # run every test and show your progress
 ```
 
-**In the Dev Container**, the database runs on your laptop, not in the container. `FIELDASSIST_DATABASE_URL` is already set for you inside the Dev Container (it points at `host.docker.internal`); if it isn't, run F1 → **Dev Containers: Rebuild Container**. Outside the Dev Container, the default `localhost:5432` works. Port 5432 taken? `PG_PORT=55432 make db-up`, and set `FIELDASSIST_DATABASE_URL` to port 55432. To keep a moved port for every later `make db-up`, put the line (`PG_PORT=55432`) in `start/.env`: the Makefile reads only the port lines from `.env` (see [SETUP.md](../../SETUP.md#ports-in-use)).
+**Postgres runs next to your Dev Container,** on the course's private Docker network, and the app reaches it by name: `FIELDASSIST_DATABASE_URL` is already set to `pgvector:5432` for you. If `echo $FIELDASSIST_DATABASE_URL` prints nothing, run F1 → **Dev Containers: Rebuild Container**.
 
-See [SETUP.md](../../SETUP.md#day-2-the-knowledge-database) for details and for "port 5432 is already in use".
+See [SETUP.md](../../SETUP.md#day-2-the-knowledge-database) for details.
 
 The end of a fresh `make check`, with Docker running, looks like this:
 

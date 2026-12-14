@@ -902,7 +902,7 @@ make e2e-demo      # one technician's visit, as a checklist
 ✔ 19/19 checks passed
 ```
 
-The first `make e2e-up` builds an image: about half a minute. Port 8000 taken? Stop your `make run` first.
+The first `make e2e-up` builds an image: about half a minute. The stack publishes nothing on your laptop: the demo reaches it by name, `fielddx-e2e-api:8000`.
 
 ### Step C.2 · Explain every green check · Try it · 12 min
 

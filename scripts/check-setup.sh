@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Checks that your machine (or Dev Container) is ready for one day of the course.
-# Usage, from the repo root:  bash scripts/check-setup.sh      (Day 1)
-#                             bash scripts/check-setup.sh 4    (Day 4)
-# Works on macOS (bash 3.2), Linux and inside the Dev Container.
+# Checks that your Dev Container is ready for one day of the course.
+# Usage, from the repo root, in the Dev Container's terminal:
+#   bash scripts/check-setup.sh      (Day 1)
+#   bash scripts/check-setup.sh 4    (Day 4)
 # Changes nothing except `uv sync --locked` in that day's start/ folder.
 
 set -u
@@ -26,10 +26,9 @@ warn() { printf '  ! %s\n' "$1"; }                                     # not a f
 
 in_container() { [ -f /.dockerenv ] || [ -n "${REMOTE_CONTAINERS:-}" ] || [ -n "${CODESPACES:-}" ]; }
 
-# Returns 0 if nothing is listening on the TCP port (on this machine or container).
+# Returns 0 if nothing is listening on this TCP port inside the container.
 port_is_free() {
-  if command -v python3 >/dev/null 2>&1; then
-    python3 - "$1" <<'PY' 2>/dev/null
+  python3 - "$1" <<'PY' 2>/dev/null
 import socket, sys
 s = socket.socket()
 try:
@@ -37,50 +36,36 @@ try:
 except OSError:
     sys.exit(1)
 PY
-  elif command -v lsof >/dev/null 2>&1; then
-    ! lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
-  else
-    return 0  # can't check; assume free
-  fi
 }
 
-# Prints the last NAME=value line of $START/.env (quotes and a trailing # comment removed).
-env_file_value() {
-  [ -f "$START/.env" ] || return 0
-  sed -n "s/^$1=//p" "$START/.env" | tail -n 1 | sed -e 's/[[:space:]]#.*$//' -e 's/^[[:space:]]*//' \
-    -e 's/[[:space:]]*$//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\\(.*\\)'$/\\1/"
-}
-
-# The value the app (or the Makefile) sees: the environment wins over $START/.env.
-setting() {
-  eval "value=\${$1:-}"
-  [ -n "$value" ] || value="$(env_file_value "$1")"
-  printf '%s' "$value"
-}
-
-# Prints "host port version" for the Redis at a redis:// URL (version empty if none answers).
-redis_probe() {
-  command -v python3 >/dev/null 2>&1 || return 0
-  python3 - "$1" <<'PY' 2>/dev/null
+# Prints what answers at host:port on the course network: "postgres", "redis <version>" or nothing.
+probe() {
+  python3 - "$1" "$2" <<'PY' 2>/dev/null
 import socket, sys
-from urllib.parse import urlsplit
-url = urlsplit(sys.argv[1])
-host, port, version = url.hostname or "localhost", url.port or 6379, ""
+host, port = sys.argv[1], int(sys.argv[2])
 try:
     with socket.create_connection((host, port), timeout=1) as s:
-        s.sendall(b"INFO server\r\n")
-        data = s.recv(4096).decode(errors="replace")
-    for line in data.splitlines():
-        if line.startswith("redis_version:"):
-            version = line.split(":", 1)[1].strip()
+        if port == 6379:
+            s.sendall(b"INFO server\r\n")
+            data = s.recv(4096).decode(errors="replace")
+            version = [l.split(":", 1)[1].strip() for l in data.splitlines() if l.startswith("redis_version:")]
+            print("redis", version[0] if version else "")
+        else:
+            print("up")
 except OSError:
     pass
-print(host, port, version)
 PY
 }
 
 echo "Checking your setup for AI-Enabled Python Microservices, Day $CLASS ..."
 echo
+
+# 0. The course runs in the Dev Container, on macOS and Windows alike.
+if in_container; then
+  ok "running in the Dev Container"
+else
+  fail "this terminal is not in the Dev Container" "in VS Code: F1, then Dev Containers: Reopen in Container. Run this script in its terminal"
+fi
 
 # 1. uv (installs Python packages and Python itself)
 if command -v uv >/dev/null 2>&1; then
@@ -132,65 +117,30 @@ else
   docker_problem "Docker CLI is not installed" "install Docker Desktop: https://docs.docker.com/get-docker/"
 fi
 
-# 6. Port 8000 for our API
+# 6. Port 8000 in the container, for `make run` (VS Code forwards it to your browser)
 if port_is_free 8000; then
-  ok "port 8000 is free (our Python API)"
+  ok "port 8000 is free (make run)"
 else
-  fail "port 8000 is in use" "stop the other program (find it with: lsof -nP -iTCP:8000 -sTCP:LISTEN)"
+  fail "port 8000 is in use in the Dev Container" "stop the other make run (Ctrl+C in its terminal)"
 fi
 
-# 7. Day 2 on: Postgres on 5432 (ours, or free)
+# 7. Day 2 on: Postgres, by name on the course network
 if [ "$CLASS" -ge 2 ]; then
-  if port_is_free 5432 && ! docker ps --filter publish=5432 --format '{{.Names}}' 2>/dev/null | grep -q .; then
-    ok "port 5432 is free (Postgres + pgvector: make db-up)"
-  elif docker ps --filter publish=5432 --format '{{.Image}}' 2>/dev/null | grep -q pgvector; then
-    ok "port 5432 is used by the course pgvector (that's fine)"
-  elif in_container; then
-    ok "port 5432: can't tell from inside the container (make db-up will say if it's busy)"
+  if [ -n "$(probe pgvector 5432)" ]; then
+    ok "Postgres + pgvector is up (pgvector:5432)"
   else
-    fail "port 5432 is in use by another Postgres" "stop it, or put PG_PORT=55432 in $START/.env (see SETUP.md, Ports in use)"
+    ok "Postgres + pgvector: not started yet (make db-up starts it)"
   fi
 fi
 
-# 8. Day 4 on: the Redis the app will use (FIELDASSIST_REDIS_URL) must be Redis 8, because
-#    the cache needs its vector search. Day 5 doesn't need it: its tests start their own Redis.
+# 8. Day 4 on: Redis 8, by name on the course network (the cache needs its vector search)
 if [ "$CLASS" -ge 4 ]; then
-  redis_url="$(setting FIELDASSIST_REDIS_URL)"
-  if [ -z "$redis_url" ]; then
-    redis_url=redis://localhost:6379/0
-    in_container && redis_url=redis://host.docker.internal:6379/0
-  fi
-  redis_port="$(setting REDIS_PORT)"  # where `make redis-up` publishes ours (default 6379)
-  set -- $(redis_probe "$redis_url")
-  host="${1:-localhost}"; port="${2:-6379}"; version="${3:-}"
-  new_port=6380
-  [ -n "$redis_port" ] && [ "$redis_port" != 6379 ] && new_port="$redis_port"
-  url_host=localhost
-  in_container && url_host=host.docker.internal
-  new_url="redis://$url_host:$new_port/0"
-  if [ -n "${FIELDASSIST_REDIS_URL:-}" ]; then  # set in the environment: it wins over .env
-    move="put REDIS_PORT=$new_port in $START/.env and export FIELDASSIST_REDIS_URL=$new_url"
-    url_fix="export FIELDASSIST_REDIS_URL=$new_url  (the environment wins over .env)"
-  else
-    move="put REDIS_PORT=$new_port and FIELDASSIST_REDIS_URL=$new_url in $START/.env"
-    url_fix="set FIELDASSIST_REDIS_URL=$new_url in $START/.env"
-  fi
-  if [ -n "$redis_port" ] && [ "$redis_port" != "$port" ]; then
-    problem="REDIS_PORT=$redis_port starts our Redis there, but FIELDASSIST_REDIS_URL uses port $port"
-    fix="$url_fix, then restart make run  (SETUP.md, Ports in use)"
-  else
-    problem="Redis at $host:$port is Redis $version, but the cache needs Redis 8 (vector search)"
-    fix="stop it (Homebrew: brew services stop redis), or $move  (SETUP.md, Ports in use)"
-    case "$version" in
-      "") problem="" ; ok "Redis at $host:$port: none yet (make redis-up starts Redis 8)" ;;
-      [89].*|[1-9][0-9].*) problem="" ; ok "Redis at $host:$port: Redis $version (the answer cache)" ;;
-    esac
-  fi
-  if [ -n "$problem" ] && [ "$CLASS" -ge 5 ]; then
-    warn "$problem: fine for Day 5 (its tests start their own Redis 8)"
-  elif [ -n "$problem" ]; then
-    fail "$problem" "$fix"
-  fi
+  set -- $(probe redis 6379)
+  case "${2:-}" in
+    "") ok "Redis: not started yet (make redis-up starts Redis 8)" ;;
+    [89].*|[1-9][0-9].*) ok "Redis $2 is up (redis:6379)" ;;
+    *) fail "redis:6379 is Redis $2, but the cache needs Redis 8" "make redis-down && make redis-up" ;;
+  esac
 fi
 
 # 9. This day's starter project installs

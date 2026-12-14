@@ -93,8 +93,6 @@ make check      # every test, and your progress
 | You see | Do this |
 | --- | --- |
 | `Cannot connect to the Docker daemon` | Start Docker Desktop, then run the command again |
-| `✘ Redis at localhost:6379 is Redis 7...` from `check-setup.sh` | Another, older Redis holds the port (often Homebrew). Stop it with `brew services stop redis`, or put `REDIS_PORT=6380` and `FIELDASSIST_REDIS_URL=redis://localhost:6380/0` in `start/.env`, then `make redis-up` |
-| `port is already allocated` on 5432 or 6379 | Another Postgres or Redis is running. Ask the trainer: [SETUP.md](../../SETUP.md#ports-in-use) has the fix |
 | `Lab 4.3 ... [8 skipped: start Docker]` | Docker isn't running: eight of the cache tests use a real Redis |
 
 ### Step 0.2 · It costs nothing today · Read · 2 min
@@ -721,10 +719,10 @@ make demo-voice
               According to the newest source (slr5500-datasheet-2023 published in 2023), the receiver
               sensitivity is 0.22 uV for both 12 dB SINAD and 5% BER. The older source from 2015 gives a
               different value of 0.3 uV.
-  audio:      .../fielddx-voice/q04-sensitivity-answer.wav (983600 bytes, 20.3 s)
+  audio:      answers/q04-sensitivity-answer.wav (983600 bytes, 20.3 s; open it in VS Code)
 ```
 
-On a Mac, play the answer with the `afplay` line the demo prints. Then the two harder clips:
+To hear it, click `answers/q04-sensitivity-answer.wav` in VS Code's Explorer: the demo saves the spoken answers in your project. Then the two harder clips:
 
 ```bash
 make demo-voice CLIPS="q05-storm-noisy q06-price-out-of-scope"
@@ -945,7 +943,7 @@ make cache-invalidate       # deletes the keys of the older versions
 <!-- steps -->
 | Step | What | You | Min |
 | --- | --- | --- | --- |
-| 5.1 | A browser microphone over WebRTC | Watch | 10 |
+| 5.1 | WebRTC, both sides in one test | Watch | 10 |
 | 5.2 | Talk to a live model | Watch | 6 |
 | | Learn it, questions and catching up | | 9 |
 <!-- /steps -->
@@ -974,11 +972,11 @@ For a technician asking one question at a time, the WebSocket is the sensible ch
 
 Nothing to build in this part. Use the time to catch up on Labs 4.1 to 4.3 if you need it. Finished? The bonus at the end, Lab 4.4, builds the server side of the first demo.
 
-### Step 5.1 · A browser microphone over WebRTC · Watch · 10 min
+### Step 5.1 · WebRTC, both sides in one test · Watch · 10 min
 
-The trainer opens a web page, presses **Start talking**, and asks a question into the laptop's microphone. The audio goes over WebRTC into the app, is turned into 16 kHz mono PCM16, and fills the same buffer as your voice socket.
+The trainer shows the web page's code first: the browser only swaps two texts with the server (an offer and an answer). Then the trainer runs `make webrtc-check`. A fake browser sends a real second of 48 kHz stereo audio over UDP, and the server turns it into 16 kHz mono PCM16, into the same buffer as your voice socket.
 
-Watch the transcript come back. In recorded mode, a live voice has no recording, so the transcript says `[unrecognized audio]`. Look at `totalBytes`: it proves the audio arrived.
+Watch for the number: one second of your speech is 32,000 bytes. The test checks that exactly that arrived. And notice what the test needs that your WebSocket didn't: a direct network path for the UDP packets.
 
 ### Step 5.2 · Talk to a live model · Watch · 6 min
 

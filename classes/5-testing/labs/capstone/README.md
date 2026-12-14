@@ -19,8 +19,7 @@ Then `make test-all` runs every test, and you walk through the architecture you 
 - [ ] Docker is running, with at least 4 GB of free disk.
 - [ ] Labs 5.1–5.4 aren't needed: the end-to-end run uses the app code, which is complete. (`make test-all` at the end does run your tests.) Step 5 needs no Docker.
 - [ ] The first `make e2e-up` builds the Python API image. Before class, stage `python:3.12-slim`, `pgvector/pgvector:pg17` and `redis:8.2` and build the image once.
-- [ ] Port 8000 is free (stop `make run`). If it's taken, add `E2E_PORT=8001` to **every** `make e2e-...` command below.
-- [ ] **Dev Container or laptop terminal: both work** (both tested). In the Dev Container, the containers run on your laptop's Docker, and the Makefile handles the two differences for you: it mounts `data/` by its laptop path (`LOCAL_WORKSPACE_FOLDER`, which the Dev Container sets), and `make e2e-demo` calls `http://host.docker.internal:8000` instead of `localhost` (another one: `make e2e-demo SERVER=http://...`). Your browser still opens <http://localhost:8000/docs>. Stay on one side, though: `uv` or `make` in a **laptop** terminal inside this `start/` folder replaces the Dev Container's Linux `.venv` with a macOS or Windows one (and the other way round). If you must use both, prefix the laptop commands: `UV_PROJECT_ENVIRONMENT=.venv-host make e2e-demo`.
+- [ ] **In the Dev Container's terminal.** The stack runs on your laptop's Docker, next to your Dev Container, and publishes nothing on your laptop: `make e2e-demo` reaches the API by name, `http://fielddx-e2e-api:8000`. The Makefile mounts `data/` by its laptop path (`LOCAL_WORKSPACE_FOLDER`, which the Dev Container sets).
 
 ## The architecture you built
 
@@ -29,7 +28,7 @@ flowchart LR
     tech["Technician app<br/>(scripts/e2e_demo.py)"]
     subgraph stack["make e2e-up: one compose network"]
         direction LR
-        api["Field Diagnosis Assistant<br/>FastAPI · our Python service<br/>published on localhost:8000"]
+        api["Field Diagnosis Assistant<br/>FastAPI · our Python service<br/>reached as fielddx-e2e-api:8000"]
         pg[("pgvector<br/>471 chunks<br/>pgvector:5432")]
         redis[("Redis 8<br/>semantic cache<br/>redis:6379")]
     end
@@ -71,12 +70,12 @@ It builds the API image from this folder's `Dockerfile`, starts three containers
  Container fielddx-e2e-pgvector-1 Healthy
  Container fielddx-e2e-redis-1 Healthy
  Container fielddx-e2e-api-1 Healthy
-✔ The assistant is up on http://localhost:8000 (docs at /docs). Next: make e2e-demo
+✔ The assistant is up as fielddx-e2e-api:8000 on the course network. Next: make e2e-demo
 ```
 
 Once the images exist, this takes about 20–30 seconds. The API container runs `python -m app.ingest.build --embedder precomputed` before it serves, like a migration step before an app starts, so its log starts with `Plan: 471 to insert, 0 to update, 0 to delete, 0 unchanged`. It is "healthy" only when `GET /health/ready` returns 200, which means the database answers. It also reports the Redis cache (Day 4's check), but a cache problem never makes the API unready: answers just bypass the cache.
 
-Open <http://localhost:8000/docs>: the same Swagger UI as in Day 1, now with every endpoint from Days 1–4.
+Try `curl -s fielddx-e2e-api:8000/health/ready` from the Dev Container's terminal: the same endpoint as in Day 1, now with every check from Days 1–4.
 
 ### Step 2: Play one technician's visit
 
@@ -87,7 +86,7 @@ make e2e-demo
 This is a real run, in full:
 
 ```text
-End-to-end run 5178cc2d against http://localhost:8000
+End-to-end run 5178cc2d against http://fielddx-e2e-api:8000
 
 1. The assistant is up
   ✔ GET /health/ready: 200, checks {'acl': 'skipped', 'db': 'ok', 'cache': 'ok'}
@@ -195,7 +194,7 @@ make e2e-demo
 ```
 
 ```text
-End-to-end run 0d24c4fd against http://localhost:8000
+End-to-end run 0d24c4fd against http://fielddx-e2e-api:8000
   ✔ POST /api/v1/inspections: 201, work order WO-000102, priority P2
   ...
   ✔ first time: X-Cache miss
@@ -209,7 +208,7 @@ The voice question is a **miss** again, not a hit. Each run uses a fresh tenant,
 
 ```bash
 for i in 1 2; do
-  curl -s -o /dev/null -D - localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' \
+  curl -s -o /dev/null -D - fielddx-e2e-api:8000/api/v1/diagnose -H 'Content-Type: application/json' \
     -H 'X-Tenant-ID: e2e-declinetest' \
     -d '{"model":"SLR5500","question":"How much does a replacement power supply module cost?"}' | grep -i x-cache
 done
@@ -261,7 +260,7 @@ Python ─> match | possible_mismatch | need_clearer_photo
 
 > **Coming from C#:** it's like keeping business rules out of a deserializer. The model is the parser that turns pixels into data (`PortObservations`), and the rule lives in a plain method you can unit test (`compare_connection` in `app/services/connections.py`). Where the analogy breaks: this parser can misread its input, so the code treats every "I'm not sure" as its own outcome.
 
-**Try it in Swagger.** Run `make run` (stop the e2e stack first, or use `PORT=8001`), open <http://localhost:8000/docs>, and find `verify-connection`. Upload `data/images/rack-03-slr5500-rx-empty.jpg`, model `SLR5500`, port `Rx`:
+**Try it in Swagger.** Run `make run`, open <http://localhost:8000/docs> (VS Code forwards it), and find `verify-connection`. Upload `data/images/rack-03-slr5500-rx-empty.jpg`, model `SLR5500`, port `Rx`:
 
 ```json
 {
@@ -378,10 +377,7 @@ And the rules that held all week: the service is **stateless** (the C# ACL owns 
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| `Bind for 0.0.0.0:8000 failed: port is already allocated` | `make run` (or something else) uses port 8000 | Stop it, or `make e2e-up E2E_PORT=8001`, then `make e2e-demo E2E_PORT=8001` |
-| `✘ could not talk to http://localhost:8000 (ConnectError: ...)` (or `host.docker.internal:8000` in the Dev Container) | The stack isn't up, or it's on another port | `make e2e-up` first; use the same `E2E_PORT` for both commands |
-| `Bind for 0.0.0.0:8000 failed` only in the Dev Container | VS Code forwards the container's port 8000 to the same laptop port | `make e2e-up E2E_PORT=8001`, then `make e2e-demo E2E_PORT=8001` |
-| `ModuleNotFoundError` or a rebuilt `.venv` after switching between the laptop and the Dev Container | Both sides used the same `.venv` | Stay on one side, or `UV_PROJECT_ENVIRONMENT=.venv-host` on the laptop; `make setup` repairs it |
+| `✘ could not talk to http://fielddx-e2e-api:8000 (ConnectError: ...)` | The stack isn't up | `make e2e-up` first, in the same Dev Container |
 | `make e2e-up` sits at "Building" for minutes | The first build downloads base images and installs packages | Wait; pre-pull the images listed in "Before you start" |
 | `GET /health/ready: 503` | The API started before the database was ready or it stopped | `make e2e-logs`; `make e2e-down && make e2e-up` |
 | `first time: X-Cache hit-exact` (✘) | Two demo runs shared a tenant: an edited script, or a fixed `X-Tenant-ID` | Use the script unchanged: it makes a new tenant every run |

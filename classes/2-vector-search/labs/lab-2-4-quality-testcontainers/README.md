@@ -165,10 +165,10 @@ It takes about 2 seconds once the image is on your machine; the very first run a
 **Reusing a database instead.** If containers start slowly on your machine, point the tests at a Postgres you already run with `FIELDASSIST_TEST_DATABASE_URL`. Don't point it at your class database: the `db_conn` fixture **empties `knowledge_chunks`** before every test, so the tests refuse any database whose name doesn't end in `_test`. Make a separate one in `make db-psql` with `CREATE DATABASE knowledge_test;`, then:
 
 ```bash
-FIELDASSIST_TEST_DATABASE_URL=postgresql://course:course@localhost:5432/knowledge_test uv run pytest -m db
+FIELDASSIST_TEST_DATABASE_URL=postgresql://course:course@pgvector:5432/knowledge_test uv run pytest -m db
 ```
 
-(In the Dev Container, use `host.docker.internal` instead of `localhost`.) The `_test` rule keeps your class index safe. A test database only ever holds the tests' 5 small sample chunks.
+The `_test` rule keeps your class index safe. A test database only ever holds the tests' 5 small sample chunks.
 
 ## Check your work
 

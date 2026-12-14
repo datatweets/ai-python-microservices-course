@@ -10,17 +10,6 @@ COMPOSE ?= docker compose -f $(COMPOSE_FILE)
 ARGS ?=
 # Which vectors `make index` writes: precomputed (default, no API calls) | local | gemini
 EMBEDDER ?= precomputed
-# Host ports of the compose services. Port busy? Put e.g. PG_PORT=55432 in .env. The
-# Makefile reads ONLY these port lines from .env (never the rest), so every later
-# `make db-up / redis-up / acl-up` uses them too. Or once: make db-up PG_PORT=55432
-env_port = $(shell sed -n 's/^$(1)=["]*\([0-9][0-9]*\).*/\1/p' .env 2>/dev/null | tail -n 1)
-PG_PORT ?= $(call env_port,PG_PORT)
-REDIS_PORT ?= $(call env_port,REDIS_PORT)
-ACL_PORT ?= $(call env_port,ACL_PORT)
-PORT_VARS := $(foreach v,PG_PORT REDIS_PORT ACL_PORT,$(if $($(v)),$(v)))
-ifneq ($(PORT_VARS),)
-export $(PORT_VARS)
-endif
 # Port for `make run` and `make docker-run`. Port busy? Try: make run PORT=8001
 PORT ?= 8000
 BIND_HOST ?= 127.0.0.1
@@ -29,6 +18,8 @@ CLIPS ?= q01-fan-seated q04-sensitivity
 TTS ?= 1
 # X-Tenant-ID for `make demo-voice`; empty = a fresh demo-<id> each run (first answer: a miss)
 TENANT ?=
+# Where `make demo-voice` saves the spoken answers, e.g. OUT=answers (open them in VS Code)
+OUT ?=
 
 .PHONY: help setup run check lab lint format openapi docker-build docker-run acl-up acl-down acl-logs \
 	db-up db-down db-psql index eval-retrieval eval record redis-up redis-down redis-cli \
@@ -64,7 +55,7 @@ docker-build: ## Build this service as a Docker image
 docker-run: ## Run the Docker image on port 8000 (PORT=8001 to change)
 	docker run --rm -p $(BIND_HOST):$(PORT):8000 fielddx-class$(CLASS)
 
-acl-up: ## Start the mock C# ACL on http://localhost:8080
+acl-up: ## Start the mock C# ACL (mock-acl:8080 on the course network)
 	$(COMPOSE) up -d --build mock-acl
 
 acl-down: ## Stop the mock C# ACL
@@ -73,7 +64,7 @@ acl-down: ## Stop the mock C# ACL
 acl-logs: ## Follow the mock C# ACL logs
 	$(COMPOSE) logs -f mock-acl
 
-db-up: ## Start Postgres + pgvector on localhost:5432 and wait until it is ready
+db-up: ## Start Postgres + pgvector (pgvector:5432 on the course network) and wait until it is ready
 	$(COMPOSE) up -d --wait pgvector
 
 db-down: ## Stop Postgres (the data stays in the pgvector-data volume)
@@ -95,7 +86,7 @@ record: ## (trainer only) Refresh data/recordings/rag with live Gemini answers (
 	@test -f app/eval/record.py || (echo "make record is for the trainer: the recordings ship with the course." && exit 1)
 	uv run python -m app.eval.record
 
-redis-up: ## Start Redis 8 on localhost:6379 and wait until it is ready (the answer cache)
+redis-up: ## Start Redis 8 (redis:6379 on the course network) and wait until it is ready (the answer cache)
 	$(COMPOSE) up -d --wait redis
 
 redis-down: ## Stop Redis (cached answers are lost: it is only a cache)
@@ -108,7 +99,7 @@ demo-vision: ## Rack-check every photo in data/images and compare with labels.js
 	uv run python -m scripts.demo_vision --server http://localhost:$(PORT)
 
 demo-voice: ## Ask the voice clips CLIPS="..." over the WebSocket; TTS=0 text only, TENANT=... (API running)
-	uv run python -m scripts.demo_voice $(CLIPS) --server ws://localhost:$(PORT) --tts $(TTS) $(if $(TENANT),--tenant $(TENANT))
+	uv run python -m scripts.demo_voice $(CLIPS) --server ws://localhost:$(PORT) --tts $(TTS) $(if $(TENANT),--tenant $(TENANT)) $(if $(OUT),--out $(OUT))
 
 demo-cache: ## Ask a question, then a paraphrase: miss, then hit-semantic, with timings (API running)
 	uv run python -m scripts.demo_cache --server http://localhost:$(PORT)

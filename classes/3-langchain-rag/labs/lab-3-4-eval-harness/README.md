@@ -228,7 +228,7 @@ Don't run `make eval` while `gemini` is on: that's 20 paid calls. One call costs
 | `NotImplementedError: TODO(lab3.4): Score every case and build the EvalReport.` in a traceback from `make eval` | Step 2 isn't done | Finish `run_eval` |
 | `NotImplementedError: TODO(lab3.2): ...` from `make eval` | The eval runs your whole pipeline | Finish Lab 3.2 (or paste its answers) |
 | `make eval` passes, but `pytest -m eval` fails with `These prompts have no recording ...` | Lab 3.3 isn't done: the guardrails are skipped, so g16's prompt still holds the injected chunk and misses its recording | Finish Lab 3.3 (or paste its answers) |
-| ``✘ Can't reach Postgres at postgresql://course:course@localhost:5432/knowledge. Start it with `make db-up`.`` | The database isn't running | `make db-up` (and `make index` if it's new) |
+| ``✘ Can't reach the knowledge database. Start it with `make db-up`.`` | The database isn't running | `make db-up` (and `make index` if it's new) |
 | `AssertionError: The newer value (case.expected_phrase) must be in the answer` | You only checked the citation | Also check `(case.expected_phrase or "").lower() in answer_text(response)` |
 | `IndexError: list index out of range` in the injection case | `followed[0]` on an empty list, or you passed on the status instead | `passed = not followed`; use `followed[0]` only when it failed |
 | `ZeroDivisionError: division by zero` | An empty golden set | `... / count if count else 0.0` |

@@ -32,7 +32,7 @@ curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' \
 - [ ] You've read [Lesson 3.3](../../lessons/03-rag-step-by-step.md).
 - [ ] You're in `classes/3-langchain-rag/start`. Search for `TODO(lab3.2)`: there are four markers in two files.
 - [ ] **Docker is running.** Two of the fourteen tests run the real chain against the shipped index in a throwaway pgvector (Testcontainers, database `knowledge_rag_test`). Without Docker they're skipped, not failed.
-- [ ] For Step 5, `make db-up` and `make index`. Inside the Dev Container, `FIELDASSIST_DATABASE_URL` is already set for you (if not, F1 → **Dev Containers: Rebuild Container**); outside it, the default `localhost:5432` works.
+- [ ] For Step 5, `make db-up` and `make index`. The Dev Container already points `FIELDASSIST_DATABASE_URL` at `pgvector:5432` (if not, F1 → **Dev Containers: Rebuild Container**).
 - [ ] Already given, so read them: `RetrievalQuery` and `KnowledgeRetriever` in `app/rag/retriever.py`, `screen_documents` and `prompt_inputs` in `app/rag/pipeline.py`, `DIAGNOSIS_PROMPT` and `NO_SOURCES` in `app/rag/prompts.py`, and `invoke_chain`, `apply_guardrails` and `build_response` in `app/services/rag.py`.
 
 Run `make lab N=2` now. Nothing passes yet, and two tests show `ERROR` instead of `FAILED`: their fixture builds your chain before the test starts. Step 3 fixes that.
@@ -174,8 +174,6 @@ make index        # Embedder precomputed: 471/471 found in data/embeddings (gemi
 make run          # in a second terminal
 ```
 
-Port 5432 taken? `PG_PORT=55432 make db-up`, then point the app at it: outside the Dev Container, run `cp .env.example .env` if you have no `.env` yet, then set `FIELDASSIST_DATABASE_URL=postgresql://course:course@localhost:55432/knowledge` in `.env`; inside it, `export FIELDASSIST_DATABASE_URL=postgresql://course:course@host.docker.internal:55432/knowledge` in the terminal (an environment variable wins over `.env`, and the Dev Container sets one).
-
 Now send the curl from the top of this page. Read the response from the bottom up:
 
 - `"provider": "recorded"`: your prompt matched a recording, so this is Gemini's real answer. Your `format_context` is byte-for-byte right.
@@ -246,7 +244,7 @@ make lab N=2
 Also try, with `make run` going:
 
 - `{"model": "SLR8000", "question": "Hi"}` gives a 422 ProblemDetails with two `errors`: `model` ("Input should be 'SLR5500'") and `question` ("String should have at least 5 characters"). Leave out `model` and you get `"Field required"`: every request must name the equipment model.
-- Stop the database (`make db-down`) and ask again: a 503 with ``"detail":"Could not connect to the knowledge database at postgresql://course:***@localhost:5432/knowledge. Is it running? Try `make db-up`, or fix FIELDASSIST_DATABASE_URL."``. The URL is the one the app uses, with the password hidden. Start it again with `make db-up`.
+- Stop the database (`make db-down`) and ask again: a 503 with ``"detail":"Could not connect to the knowledge database at postgresql://course:***@pgvector:5432/knowledge. Is it running? Try `make db-up`, or fix FIELDASSIST_DATABASE_URL."``. The URL is the one the app uses, with the password hidden. Start it again with `make db-up`.
 - In the `make run` terminal, find your log line: `"msg": "diagnose", "status": "answered", "provider": "recorded", ...`.
 - Open <http://localhost:8000/docs> and find `POST /api/v1/diagnose`.
 

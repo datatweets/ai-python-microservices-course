@@ -63,7 +63,7 @@ For our technicians, push-to-talk over a WebSocket is the sensible default. WebR
 
 ## See it
 
-The trainer demos the browser page. On your machine, the optional lab's tests play both sides headless: a fake browser track at 48 kHz stereo, a real aiortc peer connection and the data channel. With the solution in place:
+The trainer shows the browser page's signalling code, then runs the optional lab's tests, which play both sides headless: a fake browser track at 48 kHz stereo, a real aiortc peer connection and the data channel. With the solution in place:
 
 ```bash
 make webrtc-check      # installs aiortc on first use

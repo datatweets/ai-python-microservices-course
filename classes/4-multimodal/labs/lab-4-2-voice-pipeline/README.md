@@ -15,7 +15,7 @@
               According to the newest source (slr5500-datasheet-2023 published in 2023), the receiver
               sensitivity is 0.22 uV for both 12 dB SINAD and 5% BER. The older source from 2015 gives a
               different value of 0.3 uV.
-  audio:      /tmp/fielddx-voice/q04-sensitivity-answer.wav (983600 bytes, 20.3 s)
+  audio:      answers/q04-sensitivity-answer.wav (983600 bytes, 20.3 s; open it in VS Code)
 ```
 
 The final message, shortened. `cache` says `bypass` until Lab 4.3 puts Redis in front of `/diagnose`:
@@ -189,15 +189,11 @@ Tenant demo-08e77087
               You will know the fan module is seated properly when you hear two audible snaps and verify inside the fan shroud that both the top and bottom mounting bracket tabs are fully engaged with the teeth of the base frame.
      1. Push the fan assembly towards the main frame until both tabs are fully snapped and engaged, listening for two audible snaps.  ['slr5500-bsim-aa#11-...-11-6-1-6-fan-installation#0', 'wo-sr-001083#...', ...]
      2. Look inside the fan shroud for each fan to make sure both the top and bottom mounting bracket tabs are fully engaged with the teeth of the base frame.  ['slr5500-bsim-aa#11-...-11-6-1-6-fan-installation#0']
-  audio:      /tmp/fielddx-voice/q01-fan-seated-answer.wav (610640 bytes, 12.6 s; play: afplay /tmp/fielddx-voice/q01-fan-seated-answer.wav)
+  audio:      answers/q01-fan-seated-answer.wav (610640 bytes, 12.6 s; open it in VS Code)
   round trip: 98 ms
 ```
 
-`cache bypass` until Lab 4.3 is done; `cache miss` after. The spoken answers are saved in your system's temp folder, under `fielddx-voice/`: `/tmp/fielddx-voice/` in the Dev Container, `$TMPDIR/fielddx-voice/` on a Mac. On a Mac, `afplay` plays them. In the Dev Container there's no speaker, so write them into your project with `--out` and open them from VS Code's Explorer (it can play WAV files):
-
-```bash
-uv run python -m scripts.demo_voice q04-sensitivity --server ws://localhost:8000 --out answers
-```
+`cache bypass` until Lab 4.3 is done; `cache miss` after. The spoken answers are saved in your project, in `answers/` (git ignores it). Click one in VS Code's Explorer to play it: VS Code plays WAV files. `make demo-voice OUT=elsewhere` picks another folder.
 
 q04's answer is Day 3's version trap, asked out loud: 0.22 uV from the 2023 data sheet, with a note that the 2015 manual says 0.3 uV. Listen to it: the spoken summary even reads out the document id. Speech shows that a summary written for the screen isn't always one to read aloud.
 

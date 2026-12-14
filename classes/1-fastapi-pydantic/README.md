@@ -65,7 +65,7 @@ uv run pytest tests/test_smoke.py  # four green checks
 make check                         # reports the unfinished labs
 ```
 
-**You don't need the mock C# ACL for the labs.** The trainer runs it on the projector. To run it yourself too (optional, needs Docker): `make acl-up`. Port 8080 taken? `ACL_PORT=8081 make acl-up`, and set `FIELDASSIST_ACL_BASE_URL` to port 8081. To keep it for every later `make acl-up`, put `ACL_PORT=8081` in `start/.env`: the Makefile reads only the port lines from `.env` (see [SETUP.md](../../SETUP.md#ports-in-use)).
+**You don't need the mock C# ACL for the labs.** The trainer runs it on the projector. To run it yourself too (optional): `make acl-up`. It runs next to your Dev Container as `mock-acl:8080`, and the Dev Container already points `FIELDASSIST_ACL_BASE_URL` there (see [SETUP.md](../../SETUP.md#optional-the-mock-c-acl)).
 
 The end of `make check` shows where you stand. On a fresh starter, the last lines look like this:
 

@@ -52,7 +52,7 @@ The [build path](BUILD-PATH.md) splits Labs 3.1 to 3.4 into small nuggets, with 
 
 ## How to start
 
-Run these in the Dev Container terminal (or your local terminal), from the repo root:
+Run these in the Dev Container terminal, from the repo root:
 
 ```bash
 cd classes/3-langchain-rag/start
@@ -62,7 +62,7 @@ make db-up     # start Postgres + pgvector (needed from Lab 3.2, Step 5)
 make index     # load the shipped chunks and Gemini vectors: no API calls
 ```
 
-**In the Dev Container**, the database runs on your laptop, not in the container. `FIELDASSIST_DATABASE_URL` is already set for you inside the Dev Container (it points at `host.docker.internal`); if it isn't, run F1 → **Dev Containers: Rebuild Container**. Outside the Dev Container, the default `localhost:5432` works. Port 5432 taken? `PG_PORT=55432 make db-up`, and point `FIELDASSIST_DATABASE_URL` at port 55432 (inside the Dev Container, `export` it in the terminal: an environment variable wins over `.env`). See [SETUP.md](../../SETUP.md#day-2-the-knowledge-database). To keep a moved port for every later `make db-up`, put the line (`PG_PORT=55432`) in `start/.env`: the Makefile reads only the port lines from `.env` (see [SETUP.md](../../SETUP.md#ports-in-use)).
+**Postgres runs next to your Dev Container,** on the course's private Docker network, and the app reaches it by name: `FIELDASSIST_DATABASE_URL` is already set to `pgvector:5432` for you. If `echo $FIELDASSIST_DATABASE_URL` prints nothing, run F1 → **Dev Containers: Rebuild Container**. See [SETUP.md](../../SETUP.md#day-2-the-knowledge-database).
 
 The end of a fresh `make check`, with Docker running, looks like this:
 

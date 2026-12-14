@@ -1,0 +1,17 @@
+# The Dev Container itself, as one more service of the course's compose project
+# (devcontainer.json lists ../docker-compose.yml first, so the project is fielddx-course).
+# It shares the project's private network: Postgres is pgvector:5432, Redis is redis:6379,
+# the mock C# ACL is mock-acl:8080. Nothing is published on your laptop.
+services:
+  workspace:
+    # Paths are relative to the repo root: compose reads them from the first file's folder.
+    build:
+      context: .devcontainer
+      dockerfile: Dockerfile
+    volumes:
+      - .:/workspaces/ai-python-microservices-course:cached
+    command: sleep infinity
+    # Testcontainers (the tests' throwaway databases) publish random ports on your laptop's
+    # Docker; the container reaches them here. Docker Desktop has this name already; Linux needs it.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

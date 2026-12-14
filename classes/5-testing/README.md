@@ -55,7 +55,7 @@ The [build path](BUILD-PATH.md) splits Labs 5.1 to 5.5 into small nuggets, with 
 
 ## How to start
 
-Run these in the Dev Container terminal (or your local terminal), from the repo root:
+Run these in the Dev Container terminal, from the repo root:
 
 ```bash
 cd classes/5-testing/start
@@ -63,7 +63,7 @@ make setup     # install the pinned packages into .venv
 make check     # run every test and show your progress
 ```
 
-You don't need `make db-up` or `make redis-up` today (a moved port from an earlier class? Copy its `PG_PORT=`/`REDIS_PORT=` lines into this `start/.env`; the Makefile reads only the port lines from `.env`). The tests start their own throwaway pgvector and Redis with **Testcontainers**, so Docker must be running. The first run downloads `pgvector/pgvector:pg17` and `redis:8.2` if Days 2–4 didn't already. Pull them before class to save time:
+You don't need `make db-up` or `make redis-up` today. The tests start their own throwaway pgvector and Redis with **Testcontainers**, so Docker must be running. The first run downloads `pgvector/pgvector:pg17` and `redis:8.2` if Days 2–4 didn't already. Pull them before class to save time:
 
 ```bash
 docker pull pgvector/pgvector:pg17 && docker pull redis:8.2
@@ -140,7 +140,7 @@ The commands you'll use today:
 | `make test-integration` | the CI integration job: `uv run pytest -m "db or redis"`, Docker required |
 | `make snapshot` | accept an API change on purpose: rewrite `contracts/openapi.snapshot.json`, then review `git diff` |
 | `make ci-local` | dry-run `.github/workflows/ci.yml` here, job by job (`JOBS="lint unit"` for some) |
-| `make e2e-up` / `make e2e-demo` / `make e2e-down` | start the whole assistant in Docker, play the end-to-end scenario, stop it all (`E2E_PORT=8001` if 8000 is busy) |
+| `make e2e-up` / `make e2e-demo` / `make e2e-down` | start the whole assistant in Docker, play the end-to-end scenario, stop it all. Nothing is published on your laptop: the demo reaches it by name, `fielddx-e2e-api:8000` |
 | `make e2e-logs` | follow the API log of the end-to-end stack (`ACL=mock`: and the mock C# ACL's) |
 | `make openapi` | (since Day 1) write the OpenAPI export to `openapi.json` for the C# team |
 
@@ -151,7 +151,7 @@ The commands you'll use today:
 | `db` | Docker (a Testcontainers pgvector) | integration |
 | `redis` | Docker (a Testcontainers Redis 8) | integration |
 | `eval` | Docker: the golden-set gate | integration (and `make eval` in eval-gate) |
-| `integration` | the mock C# ACL on localhost:8080 (`make acl-up`); skipped otherwise | – |
+| `integration` | the mock C# ACL (`make acl-up`, reached as `mock-acl:8080`); skipped otherwise | – |
 | `webrtc` | `uv sync --group webrtc`; not in `make check` | – |
 | everything else | nothing | unit |
 

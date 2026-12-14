@@ -60,7 +60,7 @@ List the commands. This is the real output of `make help`:
   make openapi       Write the OpenAPI contract to openapi.json (used by the C# team)
   make docker-build  Build this service as a Docker image
   make docker-run    Run the Docker image on port 8000 (PORT=8001 to change)
-  make acl-up        Start the mock C# ACL on http://localhost:8080
+  make acl-up        Start the mock C# ACL (mock-acl:8080 on the course network)
   make acl-down      Stop the mock C# ACL
   make acl-logs      Follow the mock C# ACL logs
 ```

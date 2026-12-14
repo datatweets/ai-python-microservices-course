@@ -15,7 +15,6 @@ from __future__ import annotations
 import argparse
 import base64
 import json
-import tempfile
 import time
 import uuid
 import wave
@@ -68,7 +67,7 @@ def ask(server: str, clip: dict, audio_dir: Path, tts: bool, out_dir: Path, tena
         path.write_bytes(wav)
         with wave.open(str(path)) as reader:
             seconds = reader.getnframes() / reader.getframerate()
-        print(f"  audio:      {path} ({len(wav)} bytes, {seconds:.1f} s; play: afplay {path})")
+        print(f"  audio:      {path} ({len(wav)} bytes, {seconds:.1f} s; open it in VS Code)")
     print(f"  round trip: {ms:.0f} ms")
 
 
@@ -78,7 +77,7 @@ def main() -> int:
     parser.add_argument("clips", nargs="*", default=["q01-fan-seated"])
     parser.add_argument("--server", default="ws://localhost:8000")
     parser.add_argument("--tts", type=int, default=1, help="1 = ask for a spoken answer")
-    parser.add_argument("--out", type=Path, default=Path(tempfile.gettempdir()) / "fielddx-voice")
+    parser.add_argument("--out", type=Path, default=Path("answers"), help="folder for the WAVs")
     parser.add_argument("--tenant", default=f"demo-{uuid.uuid4().hex[:8]}", help="X-Tenant-ID")
     args = parser.parse_args()
     audio_dir = find_data_dir(get_settings()) / "audio"

@@ -138,7 +138,7 @@ Open <http://localhost:8000/webrtc> in Chrome or Edge, press **Start talking**, 
 Two things to expect:
 
 - **In `recorded` mode, the transcript is `[unrecognized audio]` with `"provider": "fake"`.** Your live voice has no recording, so the fake STT answers. The `durationSeconds` and `totalBytes` still prove the audio arrived. A real transcript needs `FIELDASSIST_LLM_PROVIDER=gemini` and a key, only if your trainer says so.
-- **Same machine only.** The page uses no STUN or TURN server, so the browser and the API must run on the same computer. Inside the Dev Container, the UDP media may not reach the container; if the status stays at `Connection: connecting` or turns to `failed`, rely on `make webrtc-check`, which plays both sides headless. (The course team has run the headless tests; the browser page with a real microphone is for you to try.)
+- **The audio can't reach the Dev Container.** Your browser runs on the laptop and the API in the container, and the browser's UDP packets have no direct path into it. The signalling works (you'll see the offer and the answer go through), then the status stays at `Connection: connecting` or turns to `failed`. That's expected: `make webrtc-check` is the real check, because it plays both sides inside the same Docker network. A real deployment gives the server a reachable address, or a TURN relay.
 
 ## Check your work
 
@@ -171,5 +171,5 @@ About 20–30 seconds, most of it ICE and real audio timing. The first run also 
 | `AssertionError: Stop before the buffer passes max_bytes` | The size check is missing or after `buffer.add` | Check `buffer.total_bytes + len(pcm) > max_bytes` first |
 | `ModuleNotFoundError: No module named 'aiortc'` when the app starts | The import is at the top of the module | Import aiortc and av inside the functions |
 | `AssertionError: No audio reached the AudioBuffer: check on('track')` | The track handler is missing, registered too late, or not started as a task | `@pc.on("track")` before `setRemoteDescription`; `asyncio.ensure_future(read_audio(...))` |
-| The browser stays at `Connection: connecting` | UDP can't reach the API (Dev Container, VPN or another machine) | Run the API on the same machine as the browser, or use `make webrtc-check` |
+| The browser stays at `Connection: connecting` | The browser's UDP audio can't reach the API in the Dev Container | Expected: use `make webrtc-check`, which plays both sides |
 | The transcript is `[unrecognized audio]` | Recorded mode has no recording of your voice | Expected; see Step 4 |

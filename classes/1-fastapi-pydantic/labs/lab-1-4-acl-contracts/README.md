@@ -167,8 +167,6 @@ make acl-up
 uv run pytest -m integration
 ```
 
-Using `dotnet run` instead of Docker? Start it with `dotnet run --urls http://localhost:8080` in `mock-acl/`; its terminal is the log; Ctrl+C stops it.
-
 ```text
 ======================= 5 passed, 65 deselected in 1.04s =======================
 ```
@@ -183,8 +181,6 @@ The trainer runs this on the projector after the lab, so you can watch without s
 FIELDASSIST_ACL_MODE=http make run      # terminal 1
 make acl-logs                           # terminal 2
 ```
-
-Using `dotnet run` instead of Docker? Start it with `dotnet run --urls http://localhost:8080` in `mock-acl/`; its terminal is the log; Ctrl+C stops it.
 
 In a third terminal, ask the mock to fail twice for this key:
 
