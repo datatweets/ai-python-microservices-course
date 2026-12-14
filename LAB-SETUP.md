@@ -4,6 +4,7 @@
 > - **Time:** about 45 minutes, most of it downloads. Do it before Day 1, at home or in the office.
 > - **You finish with:** the course open in VS Code, `bash scripts/check-setup.sh` showing only ✔ lines, four green smoke tests, and Claude Code answering in tutor mode.
 > - **Stuck?** Note the step and the exact message, and send them to the trainer *before* class day. [SETUP.md](SETUP.md) has the details: proxies, ports and a troubleshooting table.
+> - **Short version:** this page and every day's start commands [on one page](SETUP-ONE-PAGE.md) ([PDF](SETUP-ONE-PAGE.pdf)), handy to print.
 
 You'll work in a **Dev Container**: VS Code opens the course inside a small Linux container that already has Python 3.12, `uv`, `make` and the right extensions, Claude Code included. Everyone gets the same setup, so a lab that works on the trainer's screen works on yours.
 
