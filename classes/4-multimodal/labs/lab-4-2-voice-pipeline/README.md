@@ -70,7 +70,7 @@ uv run pytest -m lab4_2 -k pcm_to_wav
 ```
 
 ```text
-2 passed, 1 skipped, 206 deselected
+2 passed, 1 skipped
 ```
 
 Now run the "See it" code of [Lesson 4.3](../../lessons/03-audio-stt-tts.md#see-it): 44 more bytes, and the wrong rate doubles the duration.
@@ -95,7 +95,7 @@ uv run pytest -m lab4_2 -k test_transcribe
 ```
 
 ```text
-3 passed, 1 skipped, 205 deselected
+3 passed, 1 skipped
 ```
 
 ### Step 3: Speak, briefly, once
@@ -120,7 +120,7 @@ uv run pytest -m lab4_2 -k test_speak
 ```
 
 ```text
-2 passed, 1 skipped, 206 deselected
+2 passed, 1 skipped
 ```
 
 **Predict, then run.** With an empty cache `c`, you call `speak("Refit the fan module now.", tts, max_words=3, cache=c)`, then `speak("Refit   the fan", tts, cache=c)`. How many times does `tts.synthesize` run? Guess, then try it in `uv run python` with `tts = RecordingTextToSpeech()` (`from tests.fakes import RecordingTextToSpeech`) and look at `tts.texts`.
@@ -159,7 +159,7 @@ uv run pytest -m lab4_2 -k voice_socket
 ```
 
 ```text
-5 passed, 1 skipped, 203 deselected
+5 passed, 1 skipped
 ```
 
 The tests replace `get_voice_services` with fakes (`ScriptedSpeechToText`, a recording TTS and a fake diagnoser), so they need no database. The last one, `test_voice_socket_with_a_shipped_clip_in_recorded_mode`, streams `q01-fan-seated.wav` and checks that recorded STT found its transcript by the PCM's sha256.
@@ -219,7 +219,7 @@ make lab N=2
 ```
 
 ```text
-================ 12 passed, 1 skipped, 196 deselected in 0.18s =================
+================ 12 passed, 1 skipped in 0.18s =================
 ================================= Lab progress =================================
   ✔ Lab 4.2   12/12 passing
 ```

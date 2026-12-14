@@ -51,7 +51,7 @@ uv run pytest -m lab4_1 -k prepare_image
 ```
 
 ```text
-6 passed, 1 skipped, 202 deselected
+6 passed, 1 skipped
 ```
 
 The `1 skipped` is the optional WebRTC lab's test file: it's skipped until you install its packages (Lab 4.4). After `make webrtc-check`, that word disappears and the deselected count grows by 6. The Lab progress table under it says `✔ Lab 4.1   6/6 passing   (selected tests only)`: `-k` picked 6 of the lab's 14 tests, so the lab isn't done until `make lab N=1` shows 14/14.
@@ -80,7 +80,7 @@ uv run pytest -m lab4_1 -k inline_part
 ```
 
 ```text
-2 passed, 1 skipped, 206 deselected
+2 passed, 1 skipped
 ```
 
 ### Step 3: Ask the model and be honest
@@ -104,7 +104,7 @@ uv run pytest -m lab4_1 -k test_check_rack
 ```
 
 ```text
-4 passed, 1 skipped, 204 deselected
+4 passed, 1 skipped
 ```
 
 Then run the "See it" code of [Lesson 4.2](../../lessons/02-structured-rack-checks.md#see-it): three doubtful replies, three `cannot_tell`s.
@@ -130,7 +130,7 @@ uv run pytest -m lab4_1 -k endpoint
 ```
 
 ```text
-2 passed, 1 skipped, 206 deselected
+2 passed, 1 skipped
 ```
 
 ### Step 5: Score the model on the four photos
@@ -171,7 +171,7 @@ make lab N=1
 ```
 
 ```text
-================ 14 passed, 1 skipped, 194 deselected in 0.22s =================
+================ 14 passed, 1 skipped in 0.22s =================
 ================================= Lab progress =================================
   ✔ Lab 4.1   14/14 passing
 ```

@@ -1,36 +1,54 @@
 # Day 4: Add Photos, Voice, and Caching
 
 > **At a glance**
-> - **When:** one full day, with three hands-on labs, one optional lab and two trainer demos.
+> - **When:** one full day: a photo, a sound and a cache in plain Python first, then three labs on the real app, two trainer demos, and an optional lab.
 > - **You need:** Day 3, or just its ideas: this starter already contains the finished code of Days 1–3. Docker running, and `bash scripts/check-setup.sh 4` all ✔ (see [SETUP.md](../../SETUP.md)). No API key: everything replays real Gemini answers for free.
 > - **You build:** `POST /api/v1/inspections/{id}/rack-check` (a vision model checks a rack photo), `WS /ws/v1/inspections/{id}/voice` (a spoken question in, a cited answer and speech out), and a Redis semantic cache in front of `/api/v1/diagnose`.
 > - **You leave with:** an assistant that checks a rack photo, takes a spoken question, answers (optionally as speech), and skips the model when a similar question comes back, with the latency and tokens saved in the headers.
 
 ## What you'll be able to do by the end of the day
 
-1. Send images to a vision model the cost-aware way: raw bytes vs Base64, downscale to 1024 px, strip EXIF, pick the media resolution (it sets an image's token cost), cap the tokens.
-2. Get a structured, checked verdict (`RackCheck`), including an honest `cannot_tell`, and explain why a confident model can still be wrong.
-3. Handle audio correctly: PCM16, sample rate, WAV headers, buffering WebSocket chunks; speech-to-text with Gemini; short, cached text-to-speech.
-4. Build a Redis semantic cache: exact and semantic keys, tenant and source-version isolation, TTL and invalidation, with measured latency and tokens saved.
-5. Explain WebSocket vs WebRTC (signalling vs media), and see a WebRTC → speech-to-text pipeline run.
+1. Handle photos and audio as bytes, use Base64, and build a small cache with a key, a time to live and a match by meaning, in plain Python.
+2. Send images to a vision model the cost-aware way: raw bytes vs Base64, downscale to 1024 px, strip EXIF, pick the media resolution (it sets an image's token cost), cap the tokens.
+3. Get a structured, checked verdict (`RackCheck`), including an honest `cannot_tell`, and explain why a confident model can still be wrong.
+4. Handle audio correctly: PCM16, sample rate, WAV headers, buffering WebSocket chunks; speech-to-text with Gemini; short, cached text-to-speech.
+5. Build a Redis semantic cache: exact and semantic keys, tenant and source-version isolation, TTL and invalidation, with measured latency and tokens saved.
+6. Explain WebSocket vs WebRTC (signalling vs media), and see a WebRTC → speech-to-text pipeline run.
 
-## Schedule
+**Start here:** follow the [Day 4 workbook](WORKBOOK.md) ([PDF](WORKBOOK.pdf)) from top to bottom. It has every step of the day, in order, with hints.
 
-| Time | Block | Lessons | Lab |
-| --- | --- | --- | --- |
-| 15 min | Welcome: the story so far, today's flow | | |
-| 75 min | **Vision** | [4.1 Images to vision models](lessons/01-images-for-vision-models.md) · [4.2 Structured rack checks and "cannot tell"](lessons/02-structured-rack-checks.md) | [Lab 4.1: `POST /api/v1/inspections/{id}/rack-check`](labs/lab-4-1-rack-check/README.md) (40 min) |
-| 15 min | Break | | |
-| 105 min | **Voice** | [4.3 Audio for developers: PCM16, WAV, STT and TTS](lessons/03-audio-stt-tts.md) | [Lab 4.2: The voice pipeline](labs/lab-4-2-voice-pipeline/README.md) (75 min) |
-| 60 min | Lunch | | |
-| 90 min | **Redis semantic cache** | [4.4 Caching LLM answers safely](lessons/04-semantic-cache.md) | [Lab 4.3: A cache in front of `/diagnose`](labs/lab-4-3-semantic-cache/README.md) (65 min) |
-| 15 min | Break | | |
-| 60 min | **Streaming: WebSocket vs WebRTC** | [4.5 Signalling vs media, WebRTC, Gemini Live](lessons/05-websocket-vs-webrtc.md) · trainer demos: browser mic → WebRTC → speech-to-text, and Gemini Live | [Optional Lab 4.4 WebRTC receiver](labs/lab-4-4-webrtc-optional/README.md), or catch-up time |
-| 45 min | **Final demo:** photo → findings; spoken question → cited spoken answer; the same question again → cache hit · the [quiz](quiz.md) | | |
+## The day
 
-The [slides](slides/deck.md) follow the same blocks ([PDF](slides/deck.pdf)).
+The [workbook](WORKBOOK.md) is the plan for the day:
 
-**Work through the day step by step** with the [build path](BUILD-PATH.md). It splits every lab into small nuggets, each with its own check, and marks which ones you write yourself, which you build together with the trainer, and which you paste and explain.
+| Part | Time | What you do |
+| --- | --- | --- |
+| 0. Get ready | 15 min | Today's problem, the setup check |
+| 1. A photo, a sound, and a cache | 50 min | Lab 4.0: bytes, Base64, a smaller photo, seconds of audio, a cache with a time limit |
+| *Break* | 10 min | |
+| 2. Check a rack photo | 70 min | Lab 4.1 |
+| *Break* | 10 min | |
+| 3. Ask by voice | 85 min | Lab 4.2 |
+| *Lunch* | 60 min | |
+| 4. Answer repeats for free | 80 min | Lab 4.3 |
+| *Break* | 15 min | |
+| 5. Streaming, and a live voice | 25 min | Two trainer demos: a browser microphone over WebRTC, and Gemini Live |
+| 6. Show it works | 35 min | `make check`, your demo |
+| *Bonus* | if you finish early | Lab 4.4: the WebRTC receiver |
+
+## Lessons and labs
+
+For reading before or after class. The minutes are each lab's own working time.
+
+| Topic | Lessons | Lab |
+| --- | --- | --- |
+| **First steps** | | Lab 4.0: A photo, a sound, and a cache, in the [workbook](WORKBOOK.md#part-1-a-photo-a-sound-and-a-cache-50-min) (50 min) |
+| **Vision** | [4.1 Images to vision models](lessons/01-images-for-vision-models.md) · [4.2 Structured rack checks and "cannot tell"](lessons/02-structured-rack-checks.md) | [Lab 4.1: `POST /api/v1/inspections/{id}/rack-check`](labs/lab-4-1-rack-check/README.md) (40 min) |
+| **Voice** | [4.3 Audio for developers: PCM16, WAV, STT and TTS](lessons/03-audio-stt-tts.md) | [Lab 4.2: The voice pipeline](labs/lab-4-2-voice-pipeline/README.md) (75 min) |
+| **Redis semantic cache** | [4.4 Caching LLM answers safely](lessons/04-semantic-cache.md) | [Lab 4.3: A cache in front of `/diagnose`](labs/lab-4-3-semantic-cache/README.md) (65 min) |
+| **Streaming** | [4.5 Signalling vs media, WebRTC, Gemini Live](lessons/05-websocket-vs-webrtc.md) | [Optional Lab 4.4 WebRTC receiver](labs/lab-4-4-webrtc-optional/README.md) |
+
+The [build path](BUILD-PATH.md) splits Labs 4.1 to 4.3 into small nuggets, with the same step numbers as the workbook. The trainer's [slides](slides/deck.pdf) follow the workbook.
 
 ## How to start
 
@@ -50,7 +68,7 @@ make redis-up  # start Redis 8 (needed from Lab 4.3, Step 5)
 The end of a fresh `make check`, with Docker running, looks like this:
 
 ```text
-================== 39 failed, 164 passed, 6 skipped in 6.01s ===================
+================== 54 failed, 165 passed, 6 skipped in 7.41s ===================
 ================================= Lab progress =================================
   ✔ Lab 1.3   15/15 passing
   ✔ Lab 1.4   14/14 passing
@@ -63,21 +81,15 @@ The end of a fresh `make check`, with Docker running, looks like this:
   ✔ Lab 3.2   14/14 passing
   ✔ Lab 3.3   12/12 passing
   ✔ Lab 3.4   8/8 passing
+  ✘ Lab 4.0   1/16 passing   (15 to go)
   ✘ Lab 4.1   0/14 passing   (14 to go)
   ✘ Lab 4.2   0/12 passing   (12 to go)
   ✘ Lab 4.3   0/13 passing   (13 to go)
 
   Not done yet (that's expected while you work through the labs):
-    • TODO(lab4.1): Prepare the photo for the vision model with Pillow.
-    • TODO(lab4.1): Read the upload, prepare it, check it, return the RackCheck.
-    • TODO(lab4.2): Check the format, call STT, return a Transcript.
-    • TODO(lab4.2): Run the voice pipeline: audio -> STT -> diagnose -> (TTS) -> answer.
-    • TODO(lab4.2): Shorten, look in the cache, synthesize, remember.
-    • TODO(lab4.2): Write a WAV file in memory with the wave module.
-    • TODO(lab4.3): Build the exact-match key.
-    • TODO(lab4.3): Look up the exact key first, then do a KNN 1 vector search.
-    • TODO(lab4.3): Wire the cache around compute() (which runs the RAG chain).
-    • TODO(lab4.3): Write both keys in one pipeline, each with the TTL.
+    • TODO(lab4.0): Step 4.0.2: open the photo, shrink it, save it as a new JPEG.
+    • TODO(lab4.0): Step 4.0.4: from bytes to samples, then from samples to seconds.
+    ... (one line per unfinished TODO)
 ```
 
 The progress table and the "Not done yet" list come last, so you don't need to scroll. While tests still fail, `make` adds one final line, `make: *** [check] Error 1`. That just means "some tests failed", so you can ignore it.
@@ -86,11 +98,11 @@ That's the expected start, not a problem:
 
 - **Days 1–3 are all green.** Their code is finished in this starter: intake, the knowledge index and the cited RAG answers you build on.
 - **The smoke tests and the tests of the given Day 4 code pass** (`tests/test_day4_given.py`: the vision, STT and TTS models in each mode, the shipped photos and clips, `X-Cache: bypass`).
-- **The Lab 4 tests fail with `NOT DONE YET`.** Each one points at a `TODO(lab4.N)` marker.
-- **The list shows 10 of your 13 TODOs.** The reporter names only the first unfinished TODO each test runs into. The other three (`to_inline_part`, `check_rack` and `invalidate`) appear as you finish the steps before them.
+- **The Lab 4 tests fail with `NOT DONE YET`.** Each one points at a `TODO(lab4.N)` marker. One Lab 4.0 test already passes: it checks the given `distance`.
+- **The list doesn't show every TODO yet.** The reporter names only the first unfinished TODO each test runs into. Three (`to_inline_part`, `check_rack` and `invalidate`) appear as you finish the steps before them.
 - **6 tests are skipped:** Day 1's 5 integration tests, which need the mock C# ACL (`make acl-up`), and the optional WebRTC lab's test file, which needs its own packages (`make webrtc-check`).
 
-The database and Redis tests start their own throwaway containers with Testcontainers; they don't use the ones from `make db-up` and `make redis-up`. **Without Docker**, those tests are skipped with `Docker is not running, so the ... tests are skipped. Start Docker and run again.`, and the run ends with `31 failed, 152 passed, 26 skipped` (Lab 4.3 shows `0/5 passing   (5 to go)   [8 skipped: start Docker]`). Everything else still runs.
+The database and Redis tests start their own throwaway containers with Testcontainers; they don't use the ones from `make db-up` and `make redis-up`. **Without Docker**, those tests are skipped with `Docker is not running, so the ... tests are skipped. Start Docker and run again.`, and the run ends with `46 failed, 153 passed, 26 skipped` (Lab 4.3 shows `0/5 passing   (5 to go)   [8 skipped: start Docker]`). Everything else still runs.
 
 Then start the API and look around:
 
@@ -102,10 +114,11 @@ make run       # http://localhost:8000/docs is the Swagger UI
 
 ## Where your work goes
 
-Search the code for `TODO(lab4.` to find every task. Each lab README walks you through its markers one at a time.
+Search the code for `TODO(lab4.` to find every task. The workbook walks you through them one step at a time; each lab README has the longer explanations.
 
 | Lab | Marker | Files you edit | Run its tests |
 | --- | --- | --- | --- |
+| 4.0 | `TODO(lab4.0)` | `basics/photo.py`, `basics/sound.py`, `basics/memo.py` | `make lab N=0` |
 | 4.1 | `TODO(lab4.1)` | `app/services/vision.py`, `app/api/vision.py` | `make lab N=1` |
 | 4.2 | `TODO(lab4.2)` | `app/services/voice.py`, `app/api/voice.py` | `make lab N=2` |
 | 4.3 | `TODO(lab4.3)` | `app/services/cache.py` | `make lab N=3` |
@@ -128,7 +141,7 @@ The other commands you'll use today:
 | `make webrtc-check` | the optional Lab 4.4 tests; installs aiortc on first use, about 20–30 s |
 | `make record-multimodal` | trainer only. In your starter it prints `make record-multimodal is for the trainer: the recordings ship with the course.` |
 
-**How the labs depend on each other.** They don't: each lab's tests use fakes, so you can do them in any order or skip one. The real stack connects them, though. The voice socket calls `/diagnose` through Lab 4.3's cache (it says `cache: bypass` until that lab is done), and the final demo needs all three.
+**How the labs depend on each other.** They don't: Lab 4.0 uses only the shipped files, and each lab's tests use fakes, so you can do them in any order or skip one. The real stack connects them, though. The voice socket calls `/diagnose` through Lab 4.3's cache (it says `cache: bypass` until that lab is done), and the final demo needs all three.
 
 ## The model costs nothing today
 
@@ -136,11 +149,11 @@ One setting, `FIELDASSIST_LLM_PROVIDER`, picks who answers for **everything**: t
 
 | Mode | Vision | Speech-to-text | Text-to-speech | When |
 | --- | --- | --- | --- | --- |
-| `recorded` (default) | real Gemini answers by the photo's sha256 (`data/recordings/vision/`) | real transcripts by the sha256 of the PCM samples (`data/audio/transcripts.json`) | 5 real spoken answers by exact text (`data/recordings/tts/`) | all day |
+| `recorded` (default) | real Gemini answers by the photo's sha256 (`data/recordings/vision/`) | real transcripts by the sha256 of the PCM samples (`data/audio/transcripts.json`) | 7 real spoken answers by exact text (`data/recordings/tts/`) | all day |
 | `fake` | the label from `labels.json`; `cannot_tell` for unknown photos | always `[unrecognized audio]` | a short sine tone | the unit tests, and experiments |
 | `gemini` | live `gemini-3.5-flash-lite` | live `gemini-3.5-flash-lite` | live `gemini-3.8-flash-lite-tts` (API `v1beta`) | only if your trainer runs a live moment; not part of the labs |
 
-As in Day 3, `provider` in every response says who **really** answered. A recording miss isn't an error: the fake answers, and the warnings say `recording-miss: answered by fake model`. For speech, a miss plays the fake tone instead of a voice. Two shipped clips (q03 and q05) have no recorded spoken answer, so you'll hear that tone for them.
+As in Day 3, `provider` in every response says who **really** answered. A recording miss isn't an error: the fake answers, and the warnings say `recording-miss: answered by fake model`. For speech, a miss plays the fake tone instead of a voice. Every shipped clip has a recorded spoken answer; a sentence nobody recorded gets the tone.
 
 ## Catch up
 
@@ -150,7 +163,7 @@ Every lab can be skipped. Here's how to get back on track.
 
 - Each lab README has hints for every step. When a step's time box runs out, the trainer shares the answer: paste it, run the step's check, and move on.
 - **Skip Lab 4.3 and the app still works:** `/diagnose` and the voice socket answer without the cache, with `X-Cache: bypass` and `cache: bypass`.
-- **If the class is behind,** the trainer may skip text-to-speech (paste Lab 4.2's Step 3 answer and use `TTS=0`) and show Lab 4.3's invalidation step instead of you writing it.
+- **If the class is behind,** the trainer may share Lab 4.3's invalidation step instead of you writing it, and use `TTS=0` (text only) in Lab 4.2's demo.
 - Ask the trainer. Skipping a lab to stay with the group is a good choice; you can come back to it later.
 
 **At the end of the day,** the trainer publishes the finished project. Get it with `git pull` (see the [repo README](../../README.md#how-solutions-arrive)). It appears next to your work as `classes/4-multimodal/solution/`. To catch up on one lab, copy that lab's files over yours. Run this from your `start/` folder:
@@ -176,10 +189,10 @@ make demo-vision          # 4/4 verdicts match labels.json
 make demo-voice CLIPS="q04-sensitivity q04-sensitivity"    # cache miss, then cache hit-exact
 # 3. Typed, paraphrased, repeated: miss -> hit-semantic (distance 0.0156) -> hit-exact, 2169 tokens saved
 make demo-cache
-make check                # 203 passed, 6 skipped
+make check                # 219 passed, 6 skipped
 ```
 
-Did Lab 4.4? Then `make check` says `203 passed, 5 skipped, 6 deselected`: `make webrtc-check` installed aiortc, so pytest now collects the WebRTC tests and leaves them out instead of skipping the file. `uv sync` (or `make setup`) removes aiortc again.
+Did Lab 4.4? Then `make check` says `219 passed, 5 skipped, 6 deselected`: `make webrtc-check` installed aiortc, so pytest now collects the WebRTC tests and leaves them out instead of skipping the file. `uv sync` (or `make setup`) removes aiortc again.
 
 ## Clean up (end of the day)
 

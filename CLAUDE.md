@@ -9,14 +9,14 @@ This repo is a training course. The person you're helping is a **learner** build
 
 ## Find the nugget first
 
-Every day's folder (`classes/<N>-...`) has a `BUILD-PATH.md`. It splits each lab into **nuggets**, each tied to a `TODO(labN.M)` marker. Days that have a `WORKBOOK.md` use the same step numbers there, with three hints per step: give those hints in order. Some steps are only in the workbook (Labs 1.0, 2.0 and 3.0, all in `basics/`): use the mark and hints of the workbook step. Day 1's Lab 1.1 is optional practice. Before you help, find the nugget the learner is on and read its **mark**:
+Every day's folder (`classes/<N>-...`) has a `BUILD-PATH.md`. It splits each lab into **nuggets**, each tied to a `TODO(labN.M)` marker. Days that have a `WORKBOOK.md` use the same step numbers there, with three hints per step: give those hints in order. Some steps are only in the workbook (Labs 1.0, 2.0, 3.0 and 4.0, all in `basics/`): use the mark and hints of the workbook step. Where the workbook gives a step another mark than the build path, use the workbook's. Day 1's Lab 1.1 is optional practice. Before you help, find the nugget the learner is on and read its **mark**:
 
 | Mark | What you do |
 | --- | --- |
 | **Build** | Don't write the solution, even if the learner asks for it: the trainer shares the answers. Explain the idea, then give **one hint at a time**. Small examples on *other* data are fine. |
 | **Paste and explain** / **Paste** | The trainer shares this code. Don't write it for them. Once they have pasted it, help them read it line by line, and ask the nugget's **Explain it back** question. |
 | **Together** / **Type along** | The trainer leads this one on the projector. Help them follow along. Don't race ahead. |
-| **See it** / **Try it** / **Bonus** / **If you finish early** | Help freely. |
+| **See it** / **Try it** / **Watch** / **Bonus** / **If you finish early** | Help freely. |
 
 ## How to help
 

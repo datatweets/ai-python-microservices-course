@@ -56,7 +56,7 @@ Speech is slow and big. The spoken q04 answer is 20.3 s of audio and 983,600 byt
 - **Keep it short.** `speak` keeps at most `tts_max_words = 40` words (cost rule 5).
 - **Cache by text.** The same sentence is synthesized once: `speak` keeps WAVs in `SPEECH_CACHE`, a small in-memory **LRU** cache (it drops the least recently used entry when full), keyed by `speech_key(model, voice, text)`: change the voice and you get a new recording, not the old voice replayed.
 
-In recorded mode, `data/recordings/tts/` holds 5 real spoken answers, keyed by (model, voice, exact text). Any other sentence gets the fake voice: a short 440 Hz tone.
+In recorded mode, `data/recordings/tts/` holds 7 real spoken answers, keyed by (model, voice, exact text): one for each shipped clip, and one for "nothing heard". Any other sentence gets the fake voice: a short 440 Hz tone.
 
 > **Coming from C#:** `wave.open(buffer, "wb")` with `setnchannels(1)`, `setsampwidth(2)` and `setframerate(16000)` is NAudio's `WaveFileWriter` with `new WaveFormat(16000, 16, 1)`, writing into a `MemoryStream`. `SpeechCache` is a tiny `MemoryCache` with a size limit.
 > **Where it breaks:** Python's `wave` module only reads and writes the header. It also counts in **frames**, not samples or bytes: a frame is one sample for every channel, so for our mono PCM16 one frame is one 2-byte sample, and `setframerate(16000)` means 16,000 samples per second. It can't resample or convert formats. Lab 4.4 uses PyAV's `AudioResampler` for that.
@@ -91,7 +91,7 @@ The WAV is exactly 44 bytes longer. With the wrong rate in the header, the same 
 ## Try it
 
 1. Open `data/audio/transcripts.json`. Compare `spoken` (what the voice said) with `recorded.transcript` (what Gemini heard) for all six clips. Which one differs?
-2. Open `data/recordings/tts/index.json`. Which clips have a recorded spoken answer, and which will get the fake tone? (Hint: there are five entries, one of them for "nothing heard".)
+2. Open `data/recordings/tts/index.json`. Which clips have a recorded spoken answer, and which will get the fake tone? (Hint: there are seven entries, one of them for "nothing heard".)
 3. After Step 3 of Lab 4.2: call `speak("word " * 100, FakeTextToSpeech(), cache={})` twice with the same cache dict, and check `tts.calls`. (Import `FakeTextToSpeech` from `app.services.multimodal`.)
 
 ## Watch out

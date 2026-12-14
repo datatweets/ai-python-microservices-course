@@ -31,7 +31,7 @@ make webrtc-check
 ```
 
 ```text
-================= 5 failed, 1 passed, 208 deselected in 19.54s =================
+================= 5 failed, 1 passed in 19.54s =================
 ================================= Lab progress =================================
   ✘ Lab 4.4   1/6 passing   (5 to go)
 
@@ -40,7 +40,7 @@ make webrtc-check
     • TODO(lab4.4): Resample every frame and feed the buffer.
 ```
 
-The one passing test checks the given endpoint: an SDP **answer** sent to the offer endpoint gets a 422. Once aiortc is installed, the other labs' test lines change slightly: `1 skipped` disappears and `deselected` grows by 6, because pytest can now collect this file. `make check` then ends with `203 passed, 5 skipped, 6 deselected`.
+The one passing test checks the given endpoint: an SDP **answer** sent to the offer endpoint gets a 422. Once aiortc is installed, the other labs' test lines change slightly: `1 skipped` disappears and `deselected` grows by 6, because pytest can now collect this file. `make check` then ends with `219 passed, 5 skipped, 6 deselected`.
 
 Below, each step's check uses `uv run --group webrtc pytest ...`. The `--group webrtc` keeps aiortc installed. (`make setup` runs a plain `uv sync`, which removes it again; `make webrtc-check` puts it back.)
 
@@ -67,7 +67,7 @@ uv run --group webrtc pytest -m lab4_4 -k read_audio
 ```
 
 ```text
-3 passed, 211 deselected
+3 passed
 ```
 
 The tests feed a fake "browser" track: 50 frames of a 48 kHz stereo tone (1 s) must become 30,000–32,000 bytes.
@@ -107,7 +107,7 @@ uv run --group webrtc pytest -m lab4_4 -k offer
 ```
 
 ```text
-2 passed, 212 deselected
+2 passed
 ```
 
 The given endpoint around your code also handles a broken offer: an SDP that aiortc can't use (it raises `ValueError`) becomes a 422 ProblemDetails, and the half-made peer connection is hung up (`close_new_sessions`), so nothing leaks. The `answers_with_sdp` test checks both.
@@ -121,7 +121,7 @@ uv run --group webrtc pytest -m lab4_4 -k audio_flows
 ```
 
 ```text
-1 passed, 213 deselected
+1 passed
 ```
 
 If it fails with `No audio reached the AudioBuffer: check on('track')`, your track handler didn't start `read_audio`.
@@ -147,7 +147,7 @@ make webrtc-check
 ```
 
 ```text
-====================== 6 passed, 208 deselected in 21.49s ======================
+====================== 6 passed in 21.49s ======================
 ================================= Lab progress =================================
   ✔ Lab 4.4   6/6 passing
 ```
@@ -164,7 +164,7 @@ About 20–30 seconds, most of it ICE and real audio timing. The first run also 
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| `make lab N=4` prints `1 skipped, 208 deselected` and `make: *** [lab] Error 5` (no tests ran) | aiortc isn't installed, so pytest skips the whole file (`Optional Lab 4.4: run make webrtc-check`) | `make webrtc-check` (or `uv sync --group webrtc`) |
+| `make lab N=4` prints `1 skipped, 224 deselected` and `make: *** [lab] Error 5` (no tests ran) | aiortc isn't installed, so pytest skips the whole file (`Optional Lab 4.4: run make webrtc-check`) | `make webrtc-check` (or `uv sync --group webrtc`) |
 | The page says `The server said 503: WebRTC needs the optional packages. Install them with: uv sync --group webrtc` | The API runs without aiortc | `uv sync --group webrtc`, then restart `make run` |
 | `NOT DONE YET → TODO(lab4.4): Resample every frame and feed the buffer.` | Step 1 isn't done | Finish `read_audio` |
 | `AssertionError: Got ... bytes for 1 s. 16 kHz mono PCM16 is 32 000 bytes per second` | No resampling, or the wrong format, layout or rate | `AudioResampler(format="s16", layout="mono", rate=SAMPLE_RATE_HZ)` |

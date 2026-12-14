@@ -57,7 +57,7 @@ uv run pytest -m lab4_3 -k exact_key
 ```
 
 ```text
-3 passed, 1 skipped, 205 deselected
+3 passed, 1 skipped
 ```
 
 Then run the "See it" code of [Lesson 4.4](../../lessons/04-semantic-cache.md#see-it).
@@ -79,7 +79,7 @@ uv run pytest -m lab4_3 -k answer_with_cache
 ```
 
 ```text
-2 passed, 1 skipped, 206 deselected
+2 passed, 1 skipped
 ```
 
 ### Step 3: Look up and store in Redis
@@ -106,7 +106,7 @@ uv run pytest -m lab4_3 -k "lookup or semantic_hit or expire"
 ```
 
 ```text
-4 passed, 1 skipped, 204 deselected
+4 passed, 1 skipped
 ```
 
 These four prove an exact hit, a semantic hit at distance 0.034 and a miss at 0.234 (threshold 0.12), no hits across tenants, versions or models, and a TTL on both keys.
@@ -120,7 +120,7 @@ uv run pytest -m lab4_3 -k "skips_the_llm or tenants_do_not or reindexing"
 ```
 
 ```text
-3 passed, 1 skipped, 205 deselected
+3 passed, 1 skipped
 ```
 
 - `test_a_paraphrased_repeat_question_skips_the_llm`: a question, then a paraphrase: `miss` then `hit-semantic`, and `llm.calls == 1`. That's the promise of the cache, as a test.
@@ -188,7 +188,7 @@ uv run pytest -m lab4_3 -k invalidate
 ```
 
 ```text
-1 passed, 1 skipped, 207 deselected
+1 passed, 1 skipped
 ```
 
 Now on the real stack. `make index ARGS=--full` updates all 471 chunks, so the index version moves on:
@@ -217,7 +217,7 @@ make lab N=3
 ```
 
 ```text
-================ 13 passed, 1 skipped, 195 deselected in 0.54s =================
+================ 13 passed, 1 skipped in 0.54s =================
 ================================= Lab progress =================================
   ✔ Lab 4.3   13/13 passing
 ```
@@ -225,10 +225,10 @@ make lab N=3
 And the whole class:
 
 ```bash
-make check     # 203 passed, 6 skipped
+make check     # 219 passed, 6 skipped
 ```
 
-After the optional Lab 4.4 (`make webrtc-check` installs aiortc), the same command says `203 passed, 5 skipped, 6 deselected`: the WebRTC tests are collected and left out, not skipped. `uv sync` removes aiortc again.
+After the optional Lab 4.4 (`make webrtc-check` installs aiortc), the same command says `219 passed, 5 skipped, 6 deselected`: the WebRTC tests are collected and left out, not skipped. `uv sync` removes aiortc again.
 
 ## Stretch goals (if you finish early)
 

@@ -12,6 +12,8 @@
 
 **Everyone follows the same path.** Each lab has a **catch-up point**. If you're behind at that minute, ask the trainer for the code of the nuggets you haven't finished, paste it, then carry on with the room. Pasting is never a fail: run the check and make sure you can explain the code.
 
+**Day 4 starts in the [workbook](WORKBOOK.md).** Its Part 1 is Lab 4.0, a photo, a sound and a cache in plain Python (Steps 4.0.1 to 4.0.7, `make lab N=0`). It isn't split into nuggets here. Two marks differ in the workbook, and the workbook wins: 4.1.1 is **Build** (it grows your Lab 4.0 `shrink`), and 4.2.3 is **Paste**.
+
 **Claude Code** is your tutor, not your typist: see [using Claude Code in class](../../reference/claude-code-in-class.md).
 
 **By the end of the day, your app** checks a rack photo and says honestly when it can't tell. It takes a spoken question and answers with cited steps, as text and speech. When a similar question comes back, it skips the model and serves the answer from a Redis cache.

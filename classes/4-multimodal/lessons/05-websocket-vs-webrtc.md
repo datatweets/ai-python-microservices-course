@@ -70,7 +70,7 @@ make webrtc-check      # installs aiortc on first use
 ```
 
 ```text
-====================== 6 passed, 208 deselected in 21.49s ======================
+====================== 6 passed in 21.49s ======================
 ================================= Lab progress =================================
   ✔ Lab 4.4   6/6 passing
 ```

@@ -59,6 +59,7 @@ pythonpath = ["."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = [
+    "lab4_0: Lab 4.0 A photo, a sound and an answer cache (basics/)",
     "lab1_3: Lab 1.3 Inspection intake API",
     "lab1_4: Lab 1.4 Contracts and the C# ACL",
     "lab1_5: Lab 1.5 Image upload and audio streaming",
