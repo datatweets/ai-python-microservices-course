@@ -2,7 +2,7 @@
 
 > **Start here.** Five days, one app, for C#/.NET engineers who are new to Python.
 > Each day you add one slice to the same app: the **Field Diagnosis Assistant**.
-> **Before Day 1:** set up your laptop with the [lab setup guide for Windows and Mac](LAB-SETUP.md) (about 45 minutes), then do the [pre-work](prework/README.md) (3–4 hours).
+> **Before Day 1:** set up your laptop with the [lab setup guide for Windows and Mac](LAB-SETUP.md) (about 45 minutes), then do the [pre-work](prework/README.md) (3–4 hours). The short version, for all five days, is [on one page](SETUP-ONE-PAGE.md) ([PDF](SETUP-ONE-PAGE.pdf)).
 
 ## What you'll build
 
