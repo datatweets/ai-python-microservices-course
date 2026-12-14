@@ -27,11 +27,11 @@ Each day adds one slice. Its starter project already contains the earlier days' 
 
 | Day | Title | What you add | Start here |
 | --- | --- | --- | --- |
-| 1 | [Build the Inspection API](classes/1-fastapi-pydantic/README.md) · FastAPI & Pydantic | validated intake API, ProblemDetails errors, safe calls to the C# ACL, image upload, audio streaming | [build path](classes/1-fastapi-pydantic/BUILD-PATH.md) |
-| 2 | [Make the Manuals Searchable](classes/2-vector-search/README.md) · PGVector, plus Pinecone | cleaning and flattening legacy data, embeddings, PGVector search | [build path](classes/2-vector-search/BUILD-PATH.md) |
-| 3 | [Answer Questions With Sources](classes/3-langchain-rag/README.md) · LangChain & Gemini | retrieval-augmented answers with citations, declining when unsure | [build path](classes/3-langchain-rag/BUILD-PATH.md) |
-| 4 | [Add Photos, Voice, and Caching](classes/4-multimodal/README.md) · multimodal AI & Redis | photo understanding, speech in and out, a Redis semantic cache | [build path](classes/4-multimodal/BUILD-PATH.md) |
-| 5 | [Test the Assistant End to End](classes/5-testing/README.md) · PyTest, Testcontainers & CI | unit, contract and container tests in CI, plus an end-to-end run of the whole assistant | [build path](classes/5-testing/BUILD-PATH.md) |
+| 1 | [Build the Inspection API](classes/1-fastapi-pydantic/README.md) · FastAPI & Pydantic | validated intake API, ProblemDetails errors, safe calls to the C# ACL, image upload, audio streaming | [workbook](classes/1-fastapi-pydantic/WORKBOOK.md) · [slides (PDF)](classes/1-fastapi-pydantic/slides/deck.pdf) |
+| 2 | [Make the Manuals Searchable](classes/2-vector-search/README.md) · PGVector, plus Pinecone | cleaning and flattening legacy data, embeddings, PGVector search | [workbook](classes/2-vector-search/WORKBOOK.md) · [slides (PDF)](classes/2-vector-search/slides/deck.pdf) |
+| 3 | [Answer Questions With Sources](classes/3-langchain-rag/README.md) · LangChain & Gemini | retrieval-augmented answers with citations, declining when unsure | [workbook](classes/3-langchain-rag/WORKBOOK.md) · [slides (PDF)](classes/3-langchain-rag/slides/deck.pdf) |
+| 4 | [Add Photos, Voice, and Caching](classes/4-multimodal/README.md) · multimodal AI & Redis | photo understanding, speech in and out, a Redis semantic cache | [workbook](classes/4-multimodal/WORKBOOK.md) · [slides (PDF)](classes/4-multimodal/slides/deck.pdf) |
+| 5 | [Test the Assistant End to End](classes/5-testing/README.md) · PyTest, Testcontainers & CI | unit, contract and container tests in CI, plus an end-to-end run of the whole assistant | [workbook](classes/5-testing/WORKBOOK.md) · [slides (PDF)](classes/5-testing/slides/deck.pdf) |
 
 A day's folder appears in this repo shortly before that day runs. Run `git pull` to get it.
 
