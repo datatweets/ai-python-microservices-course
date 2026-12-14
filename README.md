@@ -33,7 +33,7 @@ Each day adds one slice. Its starter project already contains the earlier days' 
 | 4 | [Add Photos, Voice, and Caching](classes/4-multimodal/README.md) · multimodal AI & Redis | photo understanding, speech in and out, a Redis semantic cache | [workbook](classes/4-multimodal/WORKBOOK.md) · [slides (PDF)](classes/4-multimodal/slides/deck.pdf) |
 | 5 | [Test the Assistant End to End](classes/5-testing/README.md) · PyTest, Testcontainers & CI | unit, contract and container tests in CI, plus an end-to-end run of the whole assistant | [workbook](classes/5-testing/WORKBOOK.md) · [slides (PDF)](classes/5-testing/slides/deck.pdf) |
 
-A day's folder appears in this repo shortly before that day runs. Run `git pull` to get it.
+Run `git pull` each morning: the trainer may update a day's folder before it runs, and publishes its solution after.
 
 ## Quick start
 
@@ -53,7 +53,7 @@ uv run pytest tests/test_smoke.py
 make run
 ```
 
-Then open the class's `BUILD-PATH.md`. It takes you through the day one small step at a time. You can use Claude Code in VS Code as a tutor: see [using Claude Code in class](reference/claude-code-in-class.md).
+Then open the day's `WORKBOOK.md`. It takes you through the day one small step at a time, with hints and a check for every step. You can use Claude Code in VS Code as a tutor: see [using Claude Code in class](reference/claude-code-in-class.md).
 
 `make help` lists every command. The [tooling cheat sheet](reference/tooling-cheatsheet.md) maps each one to its `dotnet` equivalent.
 
@@ -68,12 +68,12 @@ reference/                 cheat sheets: Python vs C#, async, tooling, pytest vs
 classes/
   1-fastapi-pydantic/
     README.md              the day at a glance, schedule, how to start, how to catch up
+    WORKBOOK.md            the day, step by step, with hints and checks: start here (also as a PDF)
     lessons/               read before or during each lab block
     labs/                  step-by-step lab instructions
     slides/                the day's deck (deck.pdf)
-    BUILD-PATH.md          the day's labs as small steps, each with a check
-    quiz.md                end-of-day quiz
-    start/                 your project: code with TODO(labN.M) markers and tests
+    BUILD-PATH.md          the same labs as small nuggets, for Claude Code and catching up
+    start/                 your project: basics/ for the morning, then the app, with TODO(labN.M) markers and tests
     solution/              the finished project (appears at the end of the day)
 mock-acl/                  the mock C# ACL (ASP.NET Core, .NET 10)
 data/samples/              sample inspections, a rack photo, a voice clip

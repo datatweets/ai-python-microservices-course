@@ -24,6 +24,7 @@ You'll mostly type `make` commands. Each one is a single line in the `Makefile`,
 
 ```text
 start/
+  basics/                this morning's small site directory (Lab 1.0)
   app/main.py            create_app(): builds the app       ≈ Program.cs
   app/config.py          Settings from FIELDASSIST_* vars   ≈ appsettings.json + IOptions<T>
   app/api/               routers: health, inspections, media ≈ controllers / MapGroup()
@@ -59,7 +60,7 @@ List the commands. This is the real output of `make help`:
   make format        Auto-fix code style with ruff
   make openapi       Write the OpenAPI contract to openapi.json (used by the C# team)
   make docker-build  Build this service as a Docker image
-  make docker-run    Run the Docker image on port 8000 (PORT=8001 to change)
+  make docker-run    Run the image on the course network, as fielddx-class1:8000 (Ctrl+C stops it)
   make acl-up        Start the mock C# ACL (mock-acl:8080 on the course network)
   make acl-down      Stop the mock C# ACL
   make acl-logs      Follow the mock C# ACL logs

@@ -317,7 +317,7 @@ The photo comes back described. The audio shows one `ack` per chunk, then `compl
 
 ## Final demo
 
-`make check` shows every Day 1 lab green. In Swagger, show one valid inspection (201) and one useful 422. Then the trainer runs the full flow against the mock C# ACL, and you take the [quiz](quiz.md).
+`make check` shows every Day 1 lab green. In Swagger, show one valid inspection (201) and one useful 422. Then the trainer runs the full flow against the mock C# ACL.
 
 ### Bonus
 

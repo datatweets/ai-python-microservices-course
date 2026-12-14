@@ -103,9 +103,9 @@ You should see red, and that's expected. Nothing is built yet:
 
 | You see | Do this |
 | --- | --- |
-| `Docker daemon is not running` | Start Docker Desktop, then run the check again |
-| `port 8000 is in use` | Stop the other program on port 8000, or run the API later with `make run PORT=8001` |
-| `uv: command not found` | Open the folder in the Dev Container, or install uv (see `SETUP.md`) |
+| `this terminal is not in the Dev Container` | F1 → **Dev Containers: Reopen in Container**, then use a terminal in that window |
+| `Docker daemon not reachable from the Dev Container` | Start Docker Desktop, then F1 → **Dev Containers: Rebuild Container**. Today's labs work without it |
+| `port 8000 is in use in the Dev Container` | Stop the other `make run` (Ctrl+C in its terminal), or run the API later with `make run PORT=8001` |
 
 ### Step 0.2 · Find your way around · Try it · 5 min
 

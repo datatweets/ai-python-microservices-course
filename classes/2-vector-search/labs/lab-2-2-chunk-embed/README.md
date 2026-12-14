@@ -209,4 +209,3 @@ Then compare the two embedders on words and meaning: see Lesson 2.4, "Try it", s
 | `... your text differs from the shipped chunk ...` on a `wo-sr-...` chunk | Flatten or redact output differs from the reference | Run Lab 2.1's `-k shipped_chunks` test; compare with the Lab 2.1 answers (often `closed:`, `Root cause:` or a regex) |
 | You can't tell what the shipped chunk should be | The diff shows only the first line that differs | `grep '<chunk id>' ../../../data/embeddings/chunks.jsonl` shows the whole shipped chunk; `uv run pytest -vv ...` shows the full diff |
 | `NOT DONE YET → TODO(lab2.1): ...` in `test_your_corpus_matches_the_shipped_embeddings` | Lab 2.1 isn't finished | Finish it, or paste its answers |
-| `make db-up` fails with `Bind for 0.0.0.0:5432 failed: port is already allocated` | Another Postgres uses port 5432 on your laptop | Stop it (or its container), then `make db-up` again. See SETUP.md |

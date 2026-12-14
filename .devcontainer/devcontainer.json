@@ -19,6 +19,8 @@
     "FIELDASSIST_ACL_BASE_URL": "http://mock-acl:8080",
     // The tests' throwaway databases run on the laptop's Docker, on random ports.
     "TESTCONTAINERS_HOST_OVERRIDE": "host.docker.internal",
+    // uv's cache and the projects are on different file systems: copy, without a warning.
+    "UV_LINK_MODE": "copy",
     // make db-up and friends run compose with docker-compose.yml only; this container belongs
     // to the same project, and that's expected.
     "COMPOSE_IGNORE_ORPHANS": "True",

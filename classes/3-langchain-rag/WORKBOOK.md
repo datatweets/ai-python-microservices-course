@@ -55,10 +55,18 @@ question ─▶ search (yesterday) ─▶ sources ─▶ model ─▶ checks ─
 
 ### Step 0.1 · Check your setup · Try it · 8 min
 
+From the repo root, check what today needs:
+
+```bash
+bash scripts/check-setup.sh 3      # last line: All good. You're ready for Day 3.
+```
+
+Then, in today's folder:
+
 ```bash
 cd classes/3-langchain-rag/start
 make setup      # installs the packages
-make db-up      # starts Postgres, in Docker
+make db-up      # starts Postgres, next to your Dev Container
 make index      # loads yesterday's 471 chunks and their vectors
 make check      # every test, and your progress
 ```
@@ -83,7 +91,6 @@ The 2 errors are tests that need your Lab 3.2 code to start. They turn green lat
 | You see | Do this |
 | --- | --- |
 | `Cannot connect to the Docker daemon` | Start Docker Desktop, then `make db-up` again |
-| `port is already allocated` on 5432 | Another Postgres is running. Stop it, then `make db-up` again |
 | `Can't reach Postgres` from `make index` | Run `make db-up` first |
 
 ### Step 0.2 · It costs nothing today · Read · 2 min

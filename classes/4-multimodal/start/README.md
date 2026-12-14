@@ -10,7 +10,7 @@ make setup                    # install Python packages into .venv (uses uv)
 make check                    # run every test and show your lab progress (Docker for db/redis tests)
 make lab N=3                  # run only Lab 4.3's tests
 make db-up && make index      # Postgres + pgvector with the shipped chunks (no API calls)
-make redis-up                 # Redis 8 on localhost:6379 (the answer cache)
+make redis-up                 # Redis 8 (redis:6379 on the course network: the answer cache)
 make run                      # start the API on http://localhost:8000 (docs at /docs)
 make demo-vision              # rack-check the six photos in data/images
 make demo-voice               # ask two recorded voice questions; saves the spoken answers

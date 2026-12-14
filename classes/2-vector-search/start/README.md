@@ -9,7 +9,7 @@ words) at `POST /api/v1/knowledge/search`.
 make setup                    # install Python packages into .venv (uses uv)
 make check                    # run every test and show your lab progress (Docker for db tests)
 make lab N=1                  # run only Lab 2.1's tests
-make db-up                    # start Postgres + pgvector on localhost:5432
+make db-up                    # start Postgres + pgvector (pgvector:5432 on the course network)
 make index                    # build the index from ../../../data (no API calls)
 make eval-retrieval           # hit@5 and MRR on the golden set: lexical vs semantic vs hybrid
 make run                      # start the API on http://localhost:8000 (docs at /docs)

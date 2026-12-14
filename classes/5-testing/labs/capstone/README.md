@@ -1,6 +1,6 @@
 # Capstone: the whole assistant, end to end
 
-**Goal:** start every part of the Field Diagnosis Assistant together, play one technician's visit through it, explain every green check, prove one new feature (verify one rack connection) with three photos, and run the full test suite · **Time:** 75 min, with the quiz and wrap-up · **Files you'll edit:** `tests/test_lab5_5_capstone.py`, copied in from `labs-extra/capstone/` (Step 5)
+**Goal:** start every part of the Field Diagnosis Assistant together, play one technician's visit through it, explain every green check, prove one new feature (verify one rack connection) with three photos, and run the full test suite · **Time:** 75 min, with the wrap-up · **Files you'll edit:** `tests/test_lab5_5_capstone.py`, copied in from `labs-extra/capstone/` (Step 5)
 
 ## What you'll run
 
@@ -53,7 +53,7 @@ In your run, work orders come from the API's built-in fake of the C# ACL, so you
 | Verify one connection: the model sees, Python decides, the wiring spec is cited | Capstone (given) | checks the Rx jack on two photos: one cabled, one empty |
 | Unit, contract, container and behavior tests, CI | Day 5 | `make test-all` and `make ci-local` prove all of the above |
 
-Only the API is published on your laptop. The other services talk by service name on the compose network (`pgvector:5432`, `redis:6379`), so their ports stay within this stack.
+Nothing is published on your laptop. The Dev Container reaches the API by name, `fielddx-e2e-api:8000`, and inside the stack the API reaches its own databases by service name (`pgvector:5432`, `redis:6379`).
 
 ## Steps
 
@@ -334,7 +334,7 @@ make test-all
   ✔ Lab 5.5   5/5 passing
 ```
 
-That's every test: `make check`'s 286, plus the 6 optional WebRTC tests (`make test-all` installs their packages). It takes about 35–40 s. The 5 skipped tests are Day 1's mock-ACL integration tests, which look for the ACL on `localhost:8080`; the end-to-end stack never publishes the ACL there. `make acl-up` first would run them too.
+That's every test: `make check`'s 286, plus the 6 optional WebRTC tests (`make test-all` installs their packages). It takes about 35–40 s. The 5 skipped tests are Day 1's mock-ACL integration tests: they look for the mock C# ACL at `mock-acl:8080`, and the end-to-end stack doesn't start that one. `make acl-up` first would run them too.
 
 `make test-all` sets `FIELDASSIST_REQUIRE_DOCKER=1`. Without Docker it doesn't go green by skipping. It fails, loudly:
 

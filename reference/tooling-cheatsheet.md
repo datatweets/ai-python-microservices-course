@@ -18,7 +18,7 @@
 | `make format` | `uv run ruff format . && uv run ruff check --fix .` | `dotnet format` |
 | `make openapi` | `uv run python -m app.export_openapi openapi.json` | Swashbuckle CLI `swagger tofile` |
 | `make docker-build` | `docker build -t fielddx-class1 .` | `dotnet publish -t:PublishContainer` |
-| `make docker-run` | `docker run --rm -p $(PORT):8000 fielddx-class1` | `docker run` |
+| `make docker-run` | `docker run --rm --name fielddx-class1 --network fielddx-course_default fielddx-class1` (reached as `fielddx-class1:8000` from the Dev Container) | `docker run` |
 | `make acl-up` | `docker compose -f ../../../docker-compose.yml up -d --build mock-acl` (reached as `mock-acl:8080` on the course network) | `dotnet run --project mock-acl` |
 | `make acl-down` | `docker compose -f ../../../docker-compose.yml stop mock-acl` | Ctrl+C on the mock |
 | `make acl-logs` | `docker compose -f ../../../docker-compose.yml logs -f mock-acl` | watching the console |

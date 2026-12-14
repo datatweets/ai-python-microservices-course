@@ -39,7 +39,7 @@ snapshot helpers, `scripts/ci_local.py`, `compose.e2e.yml`, `scripts/e2e_demo.py
 | `db` | Docker (a Testcontainers pgvector) | integration |
 | `redis` | Docker (a Testcontainers Redis 8) | integration |
 | `eval` | Docker: the golden-set gate | integration (and `make eval` in eval-gate) |
-| `integration` | the mock C# ACL on localhost:8080 (`make acl-up`); skipped otherwise | – |
+| `integration` | the mock C# ACL at mock-acl:8080 (`make acl-up`); skipped otherwise | – |
 | `webrtc` | `uv sync --group webrtc`; not in `make check` | – |
 | everything else | nothing | unit |
 

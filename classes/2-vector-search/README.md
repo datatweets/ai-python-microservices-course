@@ -179,7 +179,7 @@ In `start/`, stop what today started, so nothing keeps running on your laptop:
 docker compose -f ../../../docker-compose.yml down -v   # stop the mock ACL and Postgres; -v also deletes the index
 ```
 
-Your code and `.env` stay. Next time, `make db-up && make index` rebuilds the index in seconds.
+It ends with `Network fielddx-course_default Resource is still in use`: your Dev Container is still on that network, so it stays. That's expected. Your code and `.env` stay. Next time, `make db-up && make index` rebuilds the index in seconds.
 
 ## Reference
 

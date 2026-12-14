@@ -204,7 +204,7 @@ make e2e-down                                            # the end-to-end stack 
 docker compose -f ../../../docker-compose.yml down -v   # the mock ACL, Postgres and Redis of earlier classes, if still running
 ```
 
-Your code and `.env` stay. The Testcontainers containers are already gone: Ryuk removes them after every test run (check with `docker ps`).
+It ends with `Network fielddx-course_default Resource is still in use`: your Dev Container is still on that network, so it stays. That's expected. Your code and `.env` stay. The Testcontainers containers are already gone: Ryuk removes them after every test run (check with `docker ps`).
 
 ## Reference
 

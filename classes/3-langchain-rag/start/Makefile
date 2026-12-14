@@ -10,9 +10,14 @@ COMPOSE ?= docker compose -f $(COMPOSE_FILE)
 ARGS ?=
 # Which vectors `make index` writes: precomputed (default, no API calls) | local | gemini
 EMBEDDER ?= precomputed
-# Port for `make run` and `make docker-run`. Port busy? Try: make run PORT=8001
+# Port for `make run`. Port busy? Try: make run PORT=8001
 PORT ?= 8000
 BIND_HOST ?= 127.0.0.1
+# The course's Docker network (project fielddx-course in docker-compose.yml). `make docker-run`
+# joins it, so the Dev Container reaches the image by name.
+COURSE_NETWORK ?= fielddx-course_default
+# Where `make acl-up` waits for the mock C# ACL to answer.
+ACL_URL ?= $(or $(FIELDASSIST_ACL_BASE_URL),http://mock-acl:8080)
 
 .PHONY: help setup run check lab lint format openapi docker-build docker-run acl-up acl-down acl-logs \
 	db-up db-down db-psql index eval-retrieval eval record
@@ -44,11 +49,16 @@ openapi: ## Write the OpenAPI contract to openapi.json (used by the C# team)
 docker-build: ## Build this service as a Docker image
 	docker build -t fielddx-class$(CLASS) .
 
-docker-run: ## Run the Docker image on port 8000 (PORT=8001 to change)
-	docker run --rm -p $(BIND_HOST):$(PORT):8000 fielddx-class$(CLASS)
+docker-run: ## Run the image on the course network, as fielddx-class3:8000 (Ctrl+C stops it)
+	docker run --rm --name fielddx-class$(CLASS) --network $(COURSE_NETWORK) \
+		-e FIELDASSIST_DATABASE_URL -e FIELDASSIST_REDIS_URL -e FIELDASSIST_ACL_BASE_URL \
+		fielddx-class$(CLASS)
 
 acl-up: ## Start the mock C# ACL (mock-acl:8080 on the course network)
 	$(COMPOSE) up -d --build mock-acl
+	@for i in $$(seq 1 30); do curl -sf $(ACL_URL)/acl/v1/health >/dev/null \
+		&& echo "✔ The mock C# ACL answers at $(ACL_URL)" && exit 0; sleep 1; done; \
+	echo "✘ The mock C# ACL did not answer within 30 s. See make acl-logs"; exit 1
 
 acl-down: ## Stop the mock C# ACL
 	$(COMPOSE) stop mock-acl

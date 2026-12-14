@@ -58,10 +58,18 @@ device logs ──────redact─────┘          (471 chunks)    
 
 ### Step 0.1 · Check your setup · Try it · 8 min
 
+From the repo root, check what today needs:
+
+```bash
+bash scripts/check-setup.sh 2      # last line: All good. You're ready for Day 2.
+```
+
+Then, in today's folder:
+
 ```bash
 cd classes/2-vector-search/start
 make setup      # installs the packages
-make db-up      # starts Postgres with pgvector, in Docker, on port 5432
+make db-up      # starts Postgres with pgvector, next to your Dev Container (pgvector:5432)
 make check      # every test, and your progress
 ```
 
@@ -85,7 +93,7 @@ The 4 errors are tests that need your Lab 2.3 code to set up their data. They tu
 | You see | Do this |
 | --- | --- |
 | `Cannot connect to the Docker daemon` | Start Docker Desktop, then `make db-up` again |
-| `port is already allocated` on 5432 | Another Postgres is running. Stop it, then `make db-up` again |
+| `Can't reach the knowledge database` | Run `make db-up` first. Still there? `echo $FIELDASSIST_DATABASE_URL` should print `...@pgvector:5432/knowledge`; if it's empty, F1 → **Dev Containers: Rebuild Container** |
 | Lab 2.0, 2.3 and 2.4 lines say `[N skipped: start Docker]` | Docker isn't reachable from your terminal. Ask the trainer. |
 
 ### Step 0.2 · It costs nothing today · Read · 2 min

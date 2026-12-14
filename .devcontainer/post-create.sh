@@ -9,6 +9,8 @@ if ! command -v uv >/dev/null 2>&1 || [ "$(uv --version | awk '{print $2}')" != 
   curl -LsSf "https://astral.sh/uv/${UV_VERSION}/install.sh" | sh
 fi
 export PATH="$HOME/.local/bin:$PATH"
+# uv's cache and the projects are on different file systems: copy, without a warning.
+export UV_LINK_MODE=copy
 uv --version
 
 for project in classes/*/start; do

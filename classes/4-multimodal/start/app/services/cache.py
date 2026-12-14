@@ -361,7 +361,7 @@ def query_engine_problem(client: redis.Redis) -> str | None:
     """None if this Redis can do vector search; else e.g. "Redis 7.2.5 lacks vector search".
 
     The cache needs the Query Engine (FT.CREATE, FT.SEARCH), built into Redis 8. An older
-    Redis (often a Homebrew one on localhost:6379) answers PING but not FT.* commands.
+    Redis (for example one installed on a laptop) answers PING but not FT.* commands.
     """
     try:
         client.execute_command("FT._LIST")
@@ -396,9 +396,8 @@ def old_redis_hint(problem: str) -> str:
     if "lacks vector search" not in problem:
         return ""
     return (
-        " Is another Redis on this port (Homebrew: brew services stop redis)? Or run"
-        " ours on another port: REDIS_PORT=6380 make redis-up, with"
-        " FIELDASSIST_REDIS_URL=redis://localhost:6380/0."
+        " Point FIELDASSIST_REDIS_URL at the course's Redis 8, redis://redis:6379/0"
+        " (the Dev Container sets it), and restart it: make redis-down && make redis-up."
     )
 
 

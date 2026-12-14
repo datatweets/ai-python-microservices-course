@@ -1038,7 +1038,7 @@ Tomorrow you test all of it: the endpoints, the cache with a real Redis, the mod
 
 ## Bonus: receive a browser's microphone (Lab 4.4)
 
-For fast finishers only. It builds the server side of the trainer's first demo in Part 5: answer the browser's WebRTC offer, receive its audio, and resample it from 48 kHz stereo to the 16 kHz mono PCM16 your buffer expects.
+For fast finishers only. It builds the server side of the WebRTC demo in Part 5: answer the browser's WebRTC offer, receive its audio, and resample it from 48 kHz stereo to the 16 kHz mono PCM16 your buffer expects.
 
 Start with the [Lab 4.4 README](labs/lab-4-4-webrtc-optional/README.md). Its first command installs the extra packages:
 

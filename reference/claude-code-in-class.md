@@ -7,7 +7,7 @@
 
 You'll use an AI assistant at work. Two skills matter most: asking good questions, and checking the answers you get. This week you practice both while building a real service.
 
-If your organization has approved Claude Code, install its VS Code extension in the environment where you work. Open the course repo at its root so Claude can read `CLAUDE.md`. That file asks it to use your day's `BUILD-PATH.md`, give hints for **Build** steps, and explain the code for **Paste and explain** steps. You can follow the written hints and checks on your own.
+If your organization has approved Claude Code, sign in to it in the Dev Container window: its VS Code extension comes with the Dev Container. Open the course repo at its root so Claude can read `CLAUDE.md`. That file asks it to use your day's `BUILD-PATH.md`, give hints for **Build** steps, and explain the code for **Paste and explain** steps. You can follow the written hints and checks on your own.
 
 ## Four good ways to ask
 

@@ -33,7 +33,7 @@ Keep the [reference sheets](../reference/) open while you work. They're short si
 
 3. Every line should start with ✔. Each ✘ line prints a fix. If you're still stuck after trying the fix, contact your trainer *before* class day with the full output.
 
-> **No Docker? Use the fallback.** Any Python 3.12 install with `uv` works for the pre-work. Install `uv` (see [`../SETUP.md`](../SETUP.md)), then let it fetch Python for you:
+> **No Docker? Use the fallback.** Any Python 3.12 install with `uv` works for the pre-work. Install `uv` with its [official installer](https://docs.astral.sh/uv/getting-started/installation/) (on a Mac or in Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`), then let it fetch Python for you:
 >
 > ```bash
 > uv python install 3.12

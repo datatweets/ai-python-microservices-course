@@ -9,7 +9,7 @@ cited steps, checks the answer with guardrails, and declines when the evidence i
 make setup                    # install Python packages into .venv (uses uv)
 make check                    # run every test and show your lab progress (Docker for db tests)
 make lab N=2                  # run only Lab 3.2's tests
-make db-up                    # start Postgres + pgvector on localhost:5432
+make db-up                    # start Postgres + pgvector (pgvector:5432 on the course network)
 make index                    # load the shipped chunks and vectors (no API calls)
 make run                      # start the API on http://localhost:8000 (docs at /docs)
 make eval                     # golden-set report: answerable, abstention, injection, tokens, cost

@@ -181,7 +181,7 @@ def pgvector_url() -> Iterator[str]:
 
     scope="session" is like an xUnit collection fixture: started once, shared by all tests.
     Set FIELDASSIST_TEST_DATABASE_URL to use a database you already run instead, e.g.
-    postgresql://course:course@localhost:5432/knowledge_test (create it once with
+    postgresql://course:course@pgvector:5432/knowledge_test (create it once with
     `CREATE DATABASE knowledge_test;`). Its name must end in _test: the tests empty it.
     """
     existing = os.environ.get("FIELDASSIST_TEST_DATABASE_URL")

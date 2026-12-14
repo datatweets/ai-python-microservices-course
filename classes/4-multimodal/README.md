@@ -32,7 +32,7 @@ The [workbook](WORKBOOK.md) is the plan for the day:
 | *Lunch* | 60 min | |
 | 4. Answer repeats for free | 80 min | Lab 4.3 |
 | *Break* | 15 min | |
-| 5. Streaming, and a live voice | 25 min | Two trainer demos: a browser microphone over WebRTC, and Gemini Live |
+| 5. Streaming, and a live voice | 25 min | Two trainer demos: WebRTC with both sides in one test, and a live talk with Gemini |
 | 6. Show it works | 35 min | `make check`, your demo |
 | *Bonus* | if you finish early | Lab 4.4: the WebRTC receiver |
 
@@ -202,7 +202,7 @@ In `start/`, stop what today started, so nothing keeps running on your laptop:
 docker compose -f ../../../docker-compose.yml down -v   # stop the mock ACL, Postgres and Redis; -v also deletes the index
 ```
 
-Your code and `.env` stay. Next time, `make db-up && make index` rebuilds the index in seconds; the cache was only a cache.
+It ends with `Network fielddx-course_default Resource is still in use`: your Dev Container is still on that network, so it stays. That's expected. Your code and `.env` stay. Next time, `make db-up && make index` rebuilds the index in seconds; the cache was only a cache.
 
 ## Reference
 

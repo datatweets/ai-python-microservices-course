@@ -1,6 +1,6 @@
 """Integration tests against the real mock C# ACL (mock-acl/ in the course repo).
 
-Start it first:  make acl-up   (or: cd mock-acl && dotnet run --urls http://localhost:8080)
+Start it first:  make acl-up   (the mock runs next to the Dev Container, as mock-acl:8080)
 Run:             uv run pytest -m integration
 They skip themselves when the mock ACL can't be reached.
 """

@@ -214,7 +214,7 @@ You're ready. Before Day 1, also do the [pre-work](prework/README.md).
 | Day | Start what it needs | Good to know |
 | --- | --- | --- |
 | 1 · FastAPI | `make run`, open <http://localhost:8000/docs> | No Docker services. The C# ACL is a built-in fake |
-| 2 · Vector search | `make db-up`, `make index` | Postgres + pgvector, reached by name (`pgvector`). No paid calls |
+| 2 · Vector search | `make db-up` | Postgres + pgvector, reached by name (`pgvector`). You build the index yourself in Lab 2.3. No paid calls |
 | 3 · LangChain RAG | `make db-up`, `make index` | Model answers are recorded. No API key |
 | 4 · Photos, voice, cache | `make db-up`, `make index`, `make redis-up` | Redis 8, reached by name (`redis`) |
 | 5 · Testing | nothing: the tests start their own containers | Docker must be running all day |
@@ -245,7 +245,7 @@ your laptop's Docker
 The **mock ACL** is a small ASP.NET Core app that plays the company's C# work-order system. **The labs don't need it:** our API uses a built-in fake of it. The trainer runs the real mock on the projector. To run it yourself, in a class's `start/` folder:
 
 ```bash
-make acl-up       # build and start it (mock-acl:8080 on the course network)
+make acl-up       # build and start it, and wait until it answers at mock-acl:8080
 curl -s mock-acl:8080/acl/v1/health
 make acl-logs     # watch its one-line request log (Ctrl+C to stop watching)
 make acl-down     # stop it at the end of the day
@@ -313,10 +313,10 @@ Many company networks send traffic through a **proxy**, and some open and re-sig
 
 **1. Tell Docker about the proxy.** In Docker Desktop: Settings → Resources → Proxies. Install the root certificate in your laptop's certificate store, then restart Docker.
 
-**2. Let local traffic skip the proxy.** Calls between our API and the course services must *not* go to the proxy. Add this under `"remoteEnv"` in `.devcontainer/devcontainer.json`, then rebuild the container:
+**2. Let local traffic skip the proxy.** Calls between our API and the course services must *not* go to the proxy. Add this line under `"remoteEnv"` in `.devcontainer/devcontainer.json`, then rebuild the container:
 
-```bash
-NO_PROXY=localhost,127.0.0.1,host.docker.internal,mock-acl,pgvector,redis
+```json
+"NO_PROXY": "localhost,127.0.0.1,host.docker.internal,mock-acl,pgvector,redis,fielddx-e2e-api",
 ```
 
 Also add the same list as `noProxy` in `~/.docker/config.json` if IT set a proxy there.
