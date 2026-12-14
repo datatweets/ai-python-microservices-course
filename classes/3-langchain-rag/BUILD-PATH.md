@@ -228,7 +228,7 @@ The recorded scores are your baseline. Now the trainer calls the real model on t
 
 ## Final demo
 
-Cited steps, an out-of-scope question declined, the injected manual section ignored, and the `make eval` report. Finish with the [quiz](quiz.md).
+Cited steps, an out-of-scope question declined, the injected manual section ignored, and the `make eval` report.
 
 ### Bonus
 

@@ -12,6 +12,8 @@
 
 **Everyone follows the same path.** Each lab has a **catch-up point**. If you're behind at that minute, ask the trainer for the code of the nuggets you haven't finished, paste it, then carry on with the room. Pasting is never a fail: run the check and make sure you can explain the code.
 
+**Day 5 starts in the [workbook](WORKBOOK.md).** Its Part 1 is Lab 5.0, your first tests from zero (Steps 5.0.1 to 5.0.7, `make lab N=0`). It isn't split into nuggets here.
+
 **Claude Code** is your tutor, not your typist: see [using Claude Code in class](../../reference/claude-code-in-class.md). Today you write tests, so keep the [pytest vs xUnit cheat sheet](../../reference/pytest-vs-xunit.md) open.
 
 **By the end of the day, your app** has a layered test suite (unit, API, contract, real containers and AI behavior), a CI pipeline that runs it, and an end-to-end run where you can explain every green check.
@@ -275,7 +277,7 @@ Read the table in [Lab 5.4, Step 6](labs/lab-5-4-ci-pipeline/README.md#step-6-co
 
 ## Capstone: the whole assistant · 44 min
 
-[Full capstone](labs/capstone/README.md) · Everyone does all of this. It takes 44 minutes; then come your demos, the quiz, and the trainer's last demo: the same request going from Python into C#.
+[Full capstone](labs/capstone/README.md) · Everyone does all of this. It takes 44 minutes; then come your demos and the trainer's last demo: the same request going from Python into C#.
 
 ### C.1 Start everything and play one visit · See it · 10 min
 
@@ -319,9 +321,9 @@ make e2e-down      # stops the class stack and removes its data
 
 ---
 
-## Demos, quiz and wrap-up
+## Demos and wrap-up
 
-Each of you shows `make check` and one test you wrote, then the [quiz](quiz.md). The trainer closes with the architecture walkthrough and one request going from Python into the C# mock.
+Each of you shows `make check` and one test you wrote. The trainer closes with the architecture walkthrough and one request going from Python into the C# mock.
 
 ### Bonus
 

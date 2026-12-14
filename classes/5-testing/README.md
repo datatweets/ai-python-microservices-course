@@ -1,37 +1,57 @@
 # Day 5: Test the Assistant End to End
 
 > **At a glance**
-> - **When:** one full day, with four hands-on labs and an end-to-end capstone (with one short lab of its own). This is the last class of the course.
+> - **When:** one full day: your first tests from zero, then four labs and an end-to-end capstone (with one short lab of its own). This is the last class of the course.
 > - **You need:** Docker running and `bash scripts/check-setup.sh 5` all ✔ (see [SETUP.md](../../SETUP.md)). The earlier classes help but aren't required: this starter contains the **finished** assistant from Days 1–4. No API key all day.
 > - **You build:** tests, not features. A layered suite for the whole Field Diagnosis Assistant (unit → API and contract → real-container integration → AI behavior), and a CI pipeline that runs it on every pull request.
 > - **You leave with:** proof that the AI payloads are stable before the C# ACL bridge depends on them, a pipeline you can read like Azure DevOps, and an end-to-end run of the whole assistant where you can explain every green check.
 
 ## What you'll be able to do by the end of the day
 
-1. Use pytest the way an xUnit or NUnit user expects: fixtures and scopes (≈ class and collection fixtures), `parametrize` (≈ `[Theory]`), markers, `conftest.py`, `tmp_path` and `monkeypatch`.
-2. Test FastAPI services with `TestClient` and `dependency_overrides` (≈ `WebApplicationFactory`), fake outbound HTTP with `respx`, and write **contract tests**: the OpenAPI snapshot the C# team relies on, and proof that invalid payloads never reach the ACL.
-3. Run real pgvector and Redis in tests with Testcontainers: session-scoped containers, seeding, isolation per test, and Docker in the Dev Container.
-4. Test AI behavior deterministically with fakes, recordings and golden sets, asserting on **behavior** (cites ⊂ retrieved, declines, the cache skips the LLM) rather than wording.
-5. Build a CI pipeline in GitHub Actions (lint → unit → integration → eval gate), and read it like an Azure DevOps pipeline.
-6. Run the whole assistant end to end and explain every green check.
+1. Write tests from zero: `assert`, a table of cases, an expected error, a fixture, a fake clock, and tests that fail on broken code.
+2. Use pytest the way an xUnit or NUnit user expects: fixtures and scopes (≈ class and collection fixtures), `parametrize` (≈ `[Theory]`), markers, `conftest.py`, `tmp_path` and `monkeypatch`.
+3. Test FastAPI services with `TestClient` and `dependency_overrides` (≈ `WebApplicationFactory`), fake outbound HTTP with `respx`, and write **contract tests**: the OpenAPI snapshot the C# team relies on, and proof that invalid payloads never reach the ACL.
+4. Run real pgvector and Redis in tests with Testcontainers: session-scoped containers, seeding, isolation per test, and Docker in the Dev Container.
+5. Test AI behavior deterministically with fakes, recordings and golden sets, asserting on **behavior** (cites ⊂ retrieved, declines, the cache skips the LLM) rather than wording.
+6. Build a CI pipeline in GitHub Actions (lint → unit → integration → eval gate), and read it like an Azure DevOps pipeline.
+7. Run the whole assistant end to end and explain every green check.
 
-## Schedule
+**Start here:** follow the [Day 5 workbook](WORKBOOK.md) ([PDF](WORKBOOK.pdf)) from top to bottom. It has every step of the day, in order, with hints. The [pytest vs xUnit cheat sheet](../../reference/pytest-vs-xunit.md) is worth keeping open all day.
 
-| Time | Block | Lessons | Lab |
-| --- | --- | --- | --- |
-| 15 min | Welcome: a tour of the full assistant (all four earlier classes, already built) | | |
-| 75 min | **pytest for xUnit people & API tests** | [5.1 pytest vs xUnit: fixtures, scopes, parametrize, markers](lessons/01-pytest-for-xunit-people.md) · [5.2 Testing FastAPI: TestClient, overrides, respx](lessons/02-testing-fastapi.md) | [Lab 5.1: Unit and API tests](labs/lab-5-1-unit-api-tests/README.md) (40 min) |
-| 15 min | Break | | |
-| 105 min | **Contracts & real containers** | [5.3 Contract tests for the C# ACL bridge](lessons/03-contract-tests.md) · [5.4 Testcontainers: lifecycle, Ryuk, session fixtures, seeding, speed](lessons/04-testcontainers.md) | [Lab 5.2: Contract tests and real-container tests](labs/lab-5-2-contracts-containers/README.md) (65 min) |
-| 60 min | Lunch | | |
-| 75 min | **Testing AI behavior** | [5.5 Deterministic AI tests: fakes, recordings, golden sets, behavior not wording](lessons/05-deterministic-ai-tests.md) | [Lab 5.3: AI behavior tests](labs/lab-5-3-ai-behavior-tests/README.md) (50 min) |
-| 15 min | Break | | |
-| 45 min | **CI quality gates** | [5.6 A pipeline in stages; GitHub Actions ↔ Azure DevOps](lessons/06-ci-pipeline.md) | [Lab 5.4: CI workflow and a local dry run](labs/lab-5-4-ci-pipeline/README.md) (27 min) |
-| 75 min | **End-to-end capstone:** `make e2e-up` → an inspection, a rack photo and a voice question → a cited, spoken answer → a declined question → a cache hit → one rack connection checked against the wiring spec → `make test-all` → architecture walkthrough, the [quiz](quiz.md), course wrap-up | | [Capstone](labs/capstone/README.md), with Lab 5.5 (20 min) |
+## The day
 
-The [slides](slides/deck.md) follow the same blocks ([PDF](slides/deck.pdf)). The [pytest vs xUnit cheat sheet](../../reference/pytest-vs-xunit.md) is worth keeping open all day.
+The [workbook](WORKBOOK.md) is the plan for the day:
 
-**Work through the day step by step** with the [build path](BUILD-PATH.md). It splits every lab into small nuggets, each with its own check, and marks which ones you write yourself, which you build together with the trainer, and which you paste and explain.
+| Part | Time | What you do |
+| --- | --- | --- |
+| 0. Get ready | 15 min | Today's job, the setup check |
+| 1. Your first tests | 50 min | Lab 5.0: asserts, tables, errors, fixtures, a fake clock, and tests that catch bugs |
+| *Break* | 10 min | |
+| 2. Test the API | 50 min | Lab 5.1 |
+| *Break* | 10 min | |
+| 3. Contracts and real databases | 80 min | Lab 5.2 |
+| *Lunch* | 60 min | |
+| 4. Test what the AI does | 55 min | Lab 5.3 |
+| 5. A pipeline for every change | 35 min | Lab 5.4 |
+| *Break* | 15 min | |
+| 6. The whole assistant | 40 min | The capstone, with Lab 5.5 |
+| 7. Show it works | 35 min | `make check`, your demo, the trainer's C# demo |
+| *Bonus* | if you finish early | Lab 5.4, Step 7: the pipeline on GitHub for real |
+
+## Lessons and labs
+
+For reading before or after class. The minutes are each lab's own working time.
+
+| Topic | Lessons | Lab |
+| --- | --- | --- |
+| **First steps** | | Lab 5.0: Your first tests, in the [workbook](WORKBOOK.md#part-1-your-first-tests-50-min) (50 min) |
+| **pytest and API tests** | [5.1 pytest vs xUnit](lessons/01-pytest-for-xunit-people.md) · [5.2 Testing FastAPI](lessons/02-testing-fastapi.md) | [Lab 5.1: Unit and API tests](labs/lab-5-1-unit-api-tests/README.md) (40 min) |
+| **Contracts and real containers** | [5.3 Contract tests](lessons/03-contract-tests.md) · [5.4 Testcontainers](lessons/04-testcontainers.md) | [Lab 5.2: Contract tests and real-container tests](labs/lab-5-2-contracts-containers/README.md) (65 min) |
+| **Testing AI behavior** | [5.5 Deterministic AI tests](lessons/05-deterministic-ai-tests.md) | [Lab 5.3: AI behavior tests](labs/lab-5-3-ai-behavior-tests/README.md) (50 min) |
+| **CI quality gates** | [5.6 A pipeline in stages](lessons/06-ci-pipeline.md) | [Lab 5.4: CI workflow and a local dry run](labs/lab-5-4-ci-pipeline/README.md) (27 min) |
+| **End to end** | | [Capstone](labs/capstone/README.md), with Lab 5.5 |
+
+The [build path](BUILD-PATH.md) splits Labs 5.1 to 5.5 into small nuggets, with the same step numbers as the workbook. The trainer's [slides](slides/deck.pdf) follow the workbook.
 
 ## How to start
 
@@ -52,7 +72,7 @@ docker pull pgvector/pgvector:pg17 && docker pull redis:8.2
 The end of a fresh `make check`, with Docker running, looks like this:
 
 ```text
-======== 33 failed, 222 passed, 6 skipped, 1 xfailed, 6 errors in 6.48s ========
+======== 41 failed, 222 passed, 6 skipped, 1 xfailed, 8 errors in 6.70s ========
 ================================= Lab progress =================================
   ✔ Lab 1.3   15/15 passing
   ✔ Lab 1.4   14/14 passing
@@ -68,17 +88,16 @@ The end of a fresh `make check`, with Docker running, looks like this:
   ✔ Lab 4.1   14/14 passing
   ✔ Lab 4.2   12/12 passing
   ✔ Lab 4.3   13/13 passing
+  ✘ Lab 5.0   0/10 passing   (10 to go)
   ✘ Lab 5.1   0/4 passing   (4 to go)
   ✘ Lab 5.2   0/13 passing   (13 to go)
   ✘ Lab 5.3   0/11 passing   (11 to go)   [1 known bug (xfail)]
   ✘ Lab 5.4   0/11 passing   (11 to go)
 
   Not done yet (that's expected while you work through the labs):
-    • TODO(lab5.1): Check compute_priority for each row.
-    • TODO(lab5.1): Retry after a timeout, then succeed.
-    • TODO(lab5.1): Write the api_client factory fixture.
-    • TODO(lab5.2): Check what the C# client relies on.
-    ... (14 lines in all)
+    • TODO(lab5.0): Step 5.0.1: 32,000 bytes of PCM16 last one second.
+    • TODO(lab5.0): Step 5.0.3: pairs of questions that must get the same key.
+    ... (one line per unfinished TODO)
 ```
 
 The progress table and the "Not done yet" list come last, so you don't need to scroll. While tests still fail, `make` adds one final line, `make: *** [check] Error 1`. That just means "some tests failed", so you can ignore it.
@@ -87,7 +106,8 @@ That's the expected start, not a problem:
 
 - **Days 1–4 are all green.** The whole assistant is finished in this starter: intake, the knowledge index, cited RAG answers, vision, voice and the Redis cache. Today you don't change any app code.
 - **The Lab 5 tests fail with `NOT DONE YET`.** Each one points at a `TODO(lab5.N)` marker. Here the TODOs are mostly **test bodies and fixtures**, plus the CI jobs in a YAML file.
-- **6 errors** are expected too. Two Lab 5.1 tests need your `api_client` fixture, and four Lab 5.2 tests need your container fixtures. They fail in setup until you write those fixtures (Lab 5.1 Step 1, Lab 5.2 Steps 5 and 8).
+- **8 errors** are expected too. Two Lab 5.0 tests need your `clock` and `memo` fixtures, two Lab 5.1 tests need your `api_client` fixture, and four Lab 5.2 tests need your container fixtures. They fail in setup until you write those fixtures (Lab 5.0 Step 5, Lab 5.1 Step 1, Lab 5.2 Steps 5 and 8).
+- **Lab 5.0 shows 0/10, not 0/12.** Its table of questions starts with one row; you add the others.
 - **Lab 5.1 shows 0/4, not 0/12.** Its priority table has one placeholder row; you add the real rows, and the count grows to 12.
 - **1 xfailed** is a known bug, on purpose: on rack photo rack-02, the recorded model calls a BNC plug "N-type". Lab 5.3 explains `xfail`.
 - **6 tests are skipped:** Day 1's 5 integration tests, which need the mock C# ACL (`make acl-up`), and the optional WebRTC test file (`make webrtc-check`).
@@ -96,10 +116,11 @@ That's the expected start, not a problem:
 
 ## Where your work goes
 
-Search the code for `TODO(lab5.` to find every task. Each lab README walks you through its markers one at a time.
+Search the code for `TODO(lab5.` to find every task. The workbook walks you through them one step at a time; each lab README has the longer explanations.
 
 | Lab | Marker | Files you edit | Run its tests |
 | --- | --- | --- | --- |
+| 5.0 | `TODO(lab5.0)` | `tests/test_lab5_0_first_tests.py` (the code under test is `basics/tools.py`) | `make lab N=0` |
 | 5.1 | `TODO(lab5.1)` | `tests/test_lab5_1_unit_api.py`, `tests/conftest.py` (the `api_client` fixture) | `make lab N=1` |
 | 5.2 | `TODO(lab5.2)` | `tests/test_lab5_2_contracts.py`, `tests/containers.py`, `tests/test_lab5_2_containers.py` | `make lab N=2` |
 | 5.3 | `TODO(lab5.3)` | `tests/test_lab5_3_ai_behaviour.py` | `make lab N=3` |
@@ -168,11 +189,11 @@ The [capstone walkthrough](labs/capstone/README.md) starts the whole assistant (
 make e2e-up       # about 20–30 s once the images exist
 make e2e-demo     # ✔ 19/19 checks passed
 make lab N=5      # ✔ Lab 5.5   5/5 passing
-make test-all     # 280 passed, 5 skipped, 1 xfailed
+make test-all     # 292 passed, 5 skipped, 1 xfailed
 make e2e-down     # stop it all and delete its data
 ```
 
-With Labs 5.1–5.4 done, `make check` ends with `269 passed, 6 skipped, 1 xfailed` (about 10 s). With the capstone's Lab 5.5 too: `274 passed, 6 skipped, 1 xfailed`.
+With Labs 5.0–5.4 done, `make check` ends with `281 passed, 6 skipped, 1 xfailed` (about 10 s). With the capstone's Lab 5.5 too: `286 passed, 6 skipped, 1 xfailed`.
 
 ## Clean up (end of the day)
 

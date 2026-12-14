@@ -311,7 +311,7 @@ make lab N=5
 ```
 
 ```text
-5 passed, 1 skipped, 275 deselected in 0.42s
+5 passed, 1 skipped in 0.42s
 ================================= Lab progress =================================
   ✔ Lab 5.5   5/5 passing
 ```
@@ -325,7 +325,7 @@ make test-all
 ```
 
 ```text
-================== 280 passed, 5 skipped, 1 xfailed in 36.51s ==================
+================== 292 passed, 5 skipped, 1 xfailed in 32.14s ==================
 ================================= Lab progress =================================
   ...
   ✔ Lab 5.1   12/12 passing
@@ -335,7 +335,7 @@ make test-all
   ✔ Lab 5.5   5/5 passing
 ```
 
-That's every test: `make check`'s 274, plus the 6 optional WebRTC tests (`make test-all` installs their packages). It takes about 35–40 s. The 5 skipped tests are Day 1's mock-ACL integration tests, which look for the ACL on `localhost:8080`; the end-to-end stack never publishes the ACL there. `make acl-up` first would run them too.
+That's every test: `make check`'s 286, plus the 6 optional WebRTC tests (`make test-all` installs their packages). It takes about 35–40 s. The 5 skipped tests are Day 1's mock-ACL integration tests, which look for the ACL on `localhost:8080`; the end-to-end stack never publishes the ACL there. `make acl-up` first would run them too.
 
 `make test-all` sets `FIELDASSIST_REQUIRE_DOCKER=1`. Without Docker it doesn't go green by skipping. It fails, loudly:
 

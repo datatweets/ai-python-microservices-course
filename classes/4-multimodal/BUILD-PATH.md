@@ -206,7 +206,7 @@ Watch the trainer's demos: browser mic → WebRTC → speech-to-text, and Gemini
 
 ## Final demo
 
-A photo gives findings. A spoken question gives a cited spoken answer. The same question again is a cache hit. Finish with the [quiz](quiz.md).
+A photo gives findings. A spoken question gives a cited spoken answer. The same question again is a cache hit.
 
 ### Bonus
 

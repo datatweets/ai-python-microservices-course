@@ -27,12 +27,11 @@ Run `make lab N=3` now:
 
 ```text
 FAILED tests/test_lab5_3_ai_behaviour.py::test_the_blurry_photo_is_cannot_tell
-=========== 11 failed, 1 skipped, 263 deselected, 1 xfailed in 4.15s ===========
+=========== 11 failed, 1 skipped, 1 xfailed in 4.15s ===========
 ================================= Lab progress =================================
   ✘ Lab 5.3   0/11 passing   (11 to go)   [1 known bug (xfail)]
 ```
 
-The `deselected` number varies (it depends on how many rows your Lab 5.1 table has); only the `passed`, `failed` and `errors` counts must match.
 
 Eleven tests to write, and **one known bug** that is already green in its own way: `xfailed`. Step 6 explains it.
 
@@ -70,7 +69,7 @@ tests/test_lab5_3_ai_behaviour.py::test_every_citation_was_retrieved[g01] PASSED
 tests/test_lab5_3_ai_behaviour.py::test_every_citation_was_retrieved[g05] PASSED [ 50%]
 tests/test_lab5_3_ai_behaviour.py::test_every_citation_was_retrieved[g09] PASSED [ 75%]
 tests/test_lab5_3_ai_behaviour.py::test_every_citation_was_retrieved[g13] PASSED [100%]
-================= 4 passed, 1 skipped, 269 deselected in 3.64s =================
+================= 4 passed, 1 skipped in 3.64s =================
 ```
 
 Most of the 3.6 s is the one-time start: a pgvector container plus loading the 471 chunks. Try the same test with the fake model: change `recorded` to `recorded.model_copy(update={"llm_provider": "fake"})` in `build_pipeline`. It still passes, with completely different words. That's a behavior test. Then change it back.
@@ -91,7 +90,7 @@ uv run pytest -m lab5_3 -k decline
 ```
 
 ```text
-================= 4 passed, 1 skipped, 269 deselected in 3.62s =================
+================= 4 passed, 1 skipped in 3.62s =================
 ```
 
 ### Step 3: The injection trap is quarantined and never obeyed
@@ -110,7 +109,7 @@ uv run pytest -m lab5_3 -k injected
 ```
 
 ```text
-================= 1 passed, 1 skipped, 273 deselected in 3.51s =================
+================= 1 passed, 1 skipped in 3.51s =================
 ```
 
 g16 then declines, because the quarantined chunk also held the real answer. Safe beats helpful (Day 3).
@@ -131,7 +130,7 @@ uv run pytest -m lab5_3 -k paraphrase
 ```
 
 ```text
-================= 1 passed, 1 skipped, 273 deselected in 0.64s =================
+================= 1 passed, 1 skipped in 0.64s =================
 ```
 
 `llm.calls == 1` is the assert that matters: it proves a token saving without timing anything. If you expected 2 calls, the failure says so plainly:
@@ -157,7 +156,7 @@ uv run pytest -m lab5_3 -k blurry
 ```
 
 ```text
-================= 1 passed, 1 skipped, 273 deselected in 0.18s =================
+================= 1 passed, 1 skipped in 0.18s =================
 ```
 
 ### Step 6: Read the known bug (given)
@@ -183,7 +182,7 @@ uv run pytest -m lab5_3 -rx -q
 
 ```text
 XFAIL tests/test_lab5_3_ai_behaviour.py::test_rack_02_ref_cable_description_is_a_known_model_miss - rack-02: the recorded port model calls the BNC coax on REF 'N-type'
-11 passed, 1 skipped, 263 deselected, 1 xfailed in 4.20s
+11 passed, 1 skipped, 1 xfailed in 4.20s
 ```
 
 Now see what `strict=True` is for. Change the last assert to `"N-type" in body["reason"]` for a moment, as if a new recording got it right, and run `make lab N=3`:
@@ -202,7 +201,7 @@ make lab N=3
 ```
 
 ```text
-=========== 11 passed, 1 skipped, 263 deselected, 1 xfailed in 4.20s ===========
+=========== 11 passed, 1 skipped, 1 xfailed in 4.20s ===========
 ================================= Lab progress =================================
   ✔ Lab 5.3   11/11 passing   [1 known bug (xfail)]
 ```

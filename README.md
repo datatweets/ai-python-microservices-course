@@ -71,7 +71,7 @@ classes/
     README.md              the day at a glance, schedule, how to start, how to catch up
     lessons/               read before or during each lab block
     labs/                  step-by-step lab instructions
-    slides/                the day's deck (deck.pdf; Day 5 also has deck.md)
+    slides/                the day's deck (deck.pdf)
     BUILD-PATH.md          the day's labs as small steps, each with a check
     quiz.md                end-of-day quiz
     start/                 your project: code with TODO(labN.M) markers and tests

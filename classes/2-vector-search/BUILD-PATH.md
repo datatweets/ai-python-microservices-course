@@ -250,7 +250,7 @@ If there's time, the trainer shows the same index in Pinecone.
 
 ## Final demo
 
-`make index`, then a search answered with sources, then the quality report, then the container test green. Finish with the [quiz](quiz.md).
+`make index`, then a search answered with sources, then the quality report, then the container test green.
 
 ### Bonus
 

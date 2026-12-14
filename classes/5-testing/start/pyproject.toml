@@ -81,6 +81,7 @@ markers = [
     "redis: needs Docker: starts a real Redis 8 with Testcontainers (skipped without Docker)",
     "webrtc: needs the optional webrtc packages (uv sync --group webrtc); not in make check",
     "db: needs Docker: starts a real pgvector database with Testcontainers (skipped without Docker)",
+    "lab5_0: Lab 5.0 Your first tests (basics/tools.py)",
     "lab5_1: Lab 5.1 Unit and API tests",
     "lab5_2: Lab 5.2 Contract tests and real-container tests",
     "lab5_3: Lab 5.3 AI behavior tests",

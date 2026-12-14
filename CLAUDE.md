@@ -9,7 +9,7 @@ This repo is a training course. The person you're helping is a **learner** build
 
 ## Find the nugget first
 
-Every day's folder (`classes/<N>-...`) has a `BUILD-PATH.md`. It splits each lab into **nuggets**, each tied to a `TODO(labN.M)` marker. Days that have a `WORKBOOK.md` use the same step numbers there, with three hints per step: give those hints in order. Some steps are only in the workbook (Labs 1.0, 2.0, 3.0 and 4.0, all in `basics/`): use the mark and hints of the workbook step. Where the workbook gives a step another mark than the build path, use the workbook's. Day 1's Lab 1.1 is optional practice. Before you help, find the nugget the learner is on and read its **mark**:
+Every day's folder (`classes/<N>-...`) has a `BUILD-PATH.md`. It splits each lab into **nuggets**, each tied to a `TODO(labN.M)` marker. Days that have a `WORKBOOK.md` use the same step numbers there, with three hints per step: give those hints in order. Some steps are only in the workbook (Labs 1.0, 2.0, 3.0, 4.0 and 5.0; Lab 5.0's tests are in `tests/test_lab5_0_first_tests.py`): use the mark and hints of the workbook step. Where the workbook gives a step another mark than the build path, use the workbook's. Day 1's Lab 1.1 is optional practice. Before you help, find the nugget the learner is on and read its **mark**:
 
 | Mark | What you do |
 | --- | --- |
