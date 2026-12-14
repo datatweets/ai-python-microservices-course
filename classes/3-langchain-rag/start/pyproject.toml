@@ -60,6 +60,8 @@ markers = [
     "lab2_3: Lab 2.3 Knowledge index and search API",
     "lab2_4: Lab 2.4 Retrieval quality and a Testcontainers test",
     "integration: needs the mock C# ACL running (skipped if it is not)",
+    "bonus: optional step of a lab, for learners who finish early",
+    "lab3_0: Lab 3.0 A model, a prompt, and a tiny RAG",
     "lab3_1: Lab 3.1 First chains and splitters",
     "lab3_2: Lab 3.2 The /api/v1/diagnose RAG chain",
     "lab3_3: Lab 3.3 Guardrails",

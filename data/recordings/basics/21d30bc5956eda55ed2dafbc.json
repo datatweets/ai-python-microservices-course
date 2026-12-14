@@ -1,0 +1,8 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "system": "",
+  "prompt": "How many repeaters can I put in one cabinet, and how should they be spaced?",
+  "text": "To give you the most accurate answer, it helps to know what **type** of repeaters you are installing (e.g., Wi-Fi extenders, cellular/radio frequency (RF) boosters, serial/RS-485 repeaters, or PoE network repeaters). \n\nHowever, assuming you are talking about **RF/Cellular signal boosters** or active electronic hardware mounted in a standard server or NEMA cabinet, here are the general rules for capacity and spacing:\n\n---\n\n### 1. How many repeaters can you put in one cabinet?\nThere is no hard numerical limit, but capacity is strictly constrained by **Heat Dissipation (Thermal Limits)** and **Power Supply**.\n\n*   **Thermal Limits (The biggest factor):** Repeaters generate heat. If you pack too many into a closed space, the ambient temperature inside the cabinet will exceed the operating limits of the devices (usually 40°C / 104°F to 55°C / 131°F), leading to thermal throttling, hardware failure, or automatic shutdown.\n*   **Power Availability:** Ensure your cabinet’s PDU (Power Distribution Unit) or circuit breaker can handle the total wattage of all units combined.\n*   **Signal Isolation (For RF/Cellular):** If you put multiple cellular/RF boosters in the same box, their internal components can cause signal loop (oscillation) if",
+  "input_tokens": 19,
+  "output_tokens": 296
+}

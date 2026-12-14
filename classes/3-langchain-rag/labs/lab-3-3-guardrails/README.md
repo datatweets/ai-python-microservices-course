@@ -51,7 +51,7 @@ uv run pytest -m lab3_3 -k enforce_citations
 ```
 
 ```text
-3 passed, 151 deselected
+3 passed
 ```
 
 One test has a step citing `"1"`. That's the bug from Lesson 3.4's story: a model citing the source number instead of its id.
@@ -72,7 +72,7 @@ uv run pytest -m lab3_3 -k should_abstain
 ```
 
 ```text
-1 passed, 153 deselected
+1 passed
 ```
 
 The threshold comes from settings: `abstain_score_threshold` is 0.64 for Gemini vectors, and `abstain_local_score_threshold` is 0.12 when the question was embedded locally. `apply_guardrails` picks the right one.
@@ -95,7 +95,7 @@ uv run pytest -m lab3_3 -k "injection or quarantine"
 ```
 
 ```text
-5 passed, 149 deselected
+5 passed
 ```
 
 The fifth test is marked `db`. It retrieves the real chunks for g16 from a throwaway pgvector and proves the trap chunk is found and quarantined. Without Docker it's skipped, and you see `4 passed, 1 skipped`.
@@ -119,7 +119,7 @@ uv run pytest -m lab3_3 -k unsupported_claims
 ```
 
 ```text
-2 passed, 152 deselected
+2 passed
 ```
 
 ### Step 5: All together
@@ -131,7 +131,7 @@ uv run pytest -m lab3_3 -k apply_guardrails
 ```
 
 ```text
-1 passed, 153 deselected
+1 passed
 ```
 
 Its citation is dropped, the step goes with it, no steps are left, so the answer declines. Now see the real thing. Ask these three, and look at `status`, `provider` and `warnings`:
@@ -151,7 +151,7 @@ make lab N=3
 ```
 
 ```text
-====================== 12 passed, 142 deselected in 2.73s ======================
+12 passed
 ================================= Lab progress =================================
   ✔ Lab 3.3   12/12 passing
 ```

@@ -1,0 +1,8 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "system": "You teach beginners. Explain simply, with one everyday comparison, in at most three sentences.",
+  "prompt": "What does VSWR high mean?",
+  "text": "Think of a garden hose where a kink stops the water from flowing out smoothly, causing it to splash backward into the faucet. High VSWR means radio waves are getting \"blocked\" and bouncing backward instead of broadcasting out through the antenna. This can waste power and eventually damage your equipment.",
+  "input_tokens": 27,
+  "output_tokens": 57
+}

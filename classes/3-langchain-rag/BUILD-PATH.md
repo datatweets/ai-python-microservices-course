@@ -12,6 +12,8 @@
 
 **Everyone follows the same path.** Each lab has a **catch-up point**. If you're behind at that minute, ask the trainer for the code of the nuggets you haven't finished, paste it, then carry on with the room. Pasting is never a fail: run the check and make sure you can explain the code.
 
+**Day 3 starts in the [workbook](WORKBOOK.md).** Its Part 1 is Lab 3.0, a tiny RAG in plain Python (Steps 3.0.1 to 3.0.7, `make lab N=0`). It isn't split into nuggets here. Nuggets 3.1.3 and 3.1.4, the text splitters, are a bonus.
+
 **Claude Code** is your tutor, not your typist: see [using Claude Code in class](../../reference/claude-code-in-class.md).
 
 **By the end of the day, your app** answers `POST /api/v1/diagnose` with step-by-step guidance, and every step cites a manual or a past repair. It declines when the evidence is weak, ignores instructions hidden in documents, and has an eval that scores all of this.

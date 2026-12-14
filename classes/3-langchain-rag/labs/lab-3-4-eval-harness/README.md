@@ -52,7 +52,7 @@ uv run pytest -m lab3_4 -k "answerable or decline or version or injection"
 ```
 
 ```text
-5 passed, 149 deselected
+5 passed
 ```
 
 (Don't use `-k eval` to pick tests here: the module is `test_lab3_4_eval.py`, so it selects all 8.)
@@ -73,7 +73,7 @@ uv run pytest -m lab3_4 -k run_eval
 ```
 
 ```text
-2 passed, 152 deselected
+2 passed
 ```
 
 ### Step 3: Run the eval
@@ -151,7 +151,7 @@ uv run pytest -m eval
 ```
 
 ```text
-1 passed, 153 deselected
+1 passed
 ```
 
 It also fails if any golden question has no recording (`These prompts have no recording (did a prompt or chunk change?)`) and if a request averages 4,000 tokens or more. In CI, this is the test that stops a prompt change that makes the assistant worse. It isn't part of any lab's progress line, but `make check` runs it.
@@ -163,7 +163,7 @@ make lab N=4
 ```
 
 ```text
-====================== 8 passed, 146 deselected in 0.04s =======================
+8 passed
 ================================= Lab progress =================================
   ✔ Lab 3.4   8/8 passing
 ```
@@ -171,9 +171,11 @@ make lab N=4
 With all four labs done, the end of `make check` (Docker running) is:
 
 ```text
-======================== 149 passed, 5 skipped in 3.83s ========================
+======================== 160 passed, 5 skipped in 7.12s ========================
   ...
-  ✔ Lab 3.1   12/12 passing
+  ✔ Lab 3.0   11/11 passing
+  ✔ Lab 3.1   8/8 passing
+  ✔ Lab 3.1 bonus 4/4 passing   (optional practice)
   ✔ Lab 3.2   14/14 passing
   ✔ Lab 3.3   12/12 passing
   ✔ Lab 3.4   8/8 passing

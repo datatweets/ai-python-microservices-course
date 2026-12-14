@@ -1,0 +1,8 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "system": "",
+  "prompt": "Which technician fixed the fan alarm at SITE-0029?",
+  "text": "Based on the provided document, **Technician Marcus** fixed the fan alarm at SITE-0029.",
+  "input_tokens": 15,
+  "output_tokens": 23
+}

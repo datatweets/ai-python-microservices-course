@@ -59,7 +59,7 @@ uv run pytest -m lab3_2 -k shape_query
 ```
 
 ```text
-2 passed, 152 deselected
+2 passed
 ```
 
 ### Step 2: Format the sources (exactly)
@@ -102,7 +102,7 @@ uv run pytest -m lab3_2 -k "format_context or sources_back"
 ```
 
 ```text
-3 passed, 151 deselected
+3 passed
 ```
 
 ### Step 3: Compose the chain with LCEL
@@ -130,7 +130,7 @@ uv run pytest -m lab3_2 -k test_rag_chain
 ```
 
 ```text
-4 passed, 150 deselected
+4 passed
 ```
 
 Use `-k test_rag_chain`, not `-k rag_chain`: `-k` also matches the module name, and this file is `test_lab3_2_rag_chain.py`, so `-k rag_chain` selects all 14 tests.
@@ -161,7 +161,7 @@ uv run pytest -m lab3_2 -k diagnose
 ```
 
 ```text
-3 passed, 151 deselected
+3 passed
 ```
 
 ### Step 5: Ask the real index
@@ -199,7 +199,7 @@ uv run pytest -m lab3_2 -k real_index
 ```
 
 ```text
-2 passed, 152 deselected
+2 passed
 ```
 
 `test_real_index_recorded_gemini_answer_is_version_aware` asks g15 in recorded mode, checks that the data sheet is cited and that the answer says 0.22, and fails with `No recording matched, so the prompt differs from the shipped one` if your prompt isn't the reference one.
@@ -238,7 +238,7 @@ make lab N=2
 ```
 
 ```text
-====================== 14 passed, 140 deselected in 2.87s ======================
+14 passed
 ================================= Lab progress =================================
   ✔ Lab 3.2   14/14 passing
 ```

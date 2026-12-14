@@ -45,7 +45,7 @@ uv run pytest -m lab3_1 -k summary_chain
 ```
 
 ```text
-3 passed, 151 deselected
+3 passed
 ```
 
 One of the three tests uses a different chat model, LangChain's `FakeListChatModel`, to prove your chain works with any model.
@@ -68,7 +68,7 @@ uv run pytest -m lab3_1 -k triage
 ```
 
 ```text
-4 passed, 150 deselected
+4 passed
 ```
 
 The fake model picks the alarm by keyword (`fan` → `FAN_FAIL`, `reference` → `REF_LOSS`, nothing → `UNKNOWN`). Gemini would reason about it, but the chain is the same.
@@ -76,6 +76,8 @@ The fake model picks the alarm by keyword (`fan` → `FAN_FAIL`, `reference` →
 **Predict, then run.** What does `build_triage_chain(FakeDiagnosisLLM()).invoke(triage_inputs("SLR5500", []))` return? Write down your guess (the type and the alarm), then run it in a scratch file (`from app.services.fake_llm import FakeDiagnosisLLM`).
 
 ### Step 3: Split a manual by headings, then by size
+
+> **Bonus.** Steps 3 and 4 aren't in the timed day.
 
 In `app/rag/splitting.py`, find `# TODO(lab3.1): Split by headers, then by size; keep the metadata.` Two splitters, one after the other. A `MarkdownHeaderTextSplitter` built with `HEADERS_TO_SPLIT_ON` cuts the Markdown into one `Document` per section, with the headings in its metadata. Then a `RecursiveCharacterTextSplitter`, built with this function's `chunk_size` and `chunk_overlap`, cuts the long sections. Give it the section `Document`s, not plain text, so every piece keeps its section's metadata.
 
@@ -91,7 +93,7 @@ uv run pytest -m lab3_1 -k split_manual
 ```
 
 ```text
-4 passed, 150 deselected
+4 passed
 ```
 
 Now look at a real manual. Run the "See it" code of [Lesson 3.2](../../lessons/02-chunking-and-embeddings.md#see-it): `22 chunks, longest 1132 chars`, and the fan section's metadata holds both headings plus `doc_id`, `model`, `version` and `section`.
@@ -128,9 +130,9 @@ make lab N=1
 ```
 
 ```text
-====================== 12 passed, 142 deselected in 0.06s ======================
 ================================= Lab progress =================================
-  ✔ Lab 3.1   12/12 passing
+  ✔ Lab 3.1   8/8 passing
+  ✔ Lab 3.1 bonus 4/4 passing   (optional practice)
 ```
 
 Also try, in a scratch file: the "See it" code of [Lesson 3.1](../../lessons/01-langchain-building-blocks.md#see-it), which prints a `TriageHint` and `llm.calls == 2`.

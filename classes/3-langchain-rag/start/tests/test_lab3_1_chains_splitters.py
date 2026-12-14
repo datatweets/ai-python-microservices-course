@@ -90,6 +90,7 @@ def test_triage_chain_calls_the_model_once() -> None:
     assert llm.calls == 1, "One chain run = one model call"
 
 
+@pytest.mark.bonus
 def test_split_manual_keeps_the_headings_as_metadata() -> None:
     docs = split_manual(SMALL_MANUAL)
     sections = [section_path(doc.metadata) for doc in docs]
@@ -101,6 +102,7 @@ def test_split_manual_keeps_the_headings_as_metadata() -> None:
     assert docs[1].page_content == "Status LED solid red. Read the alarm log with RDAC."
 
 
+@pytest.mark.bonus
 def test_split_manual_cuts_long_sections_to_size(slr_manual: str) -> None:
     docs = split_manual(slr_manual, chunk_size=600, chunk_overlap=80)
     assert max(len(doc.page_content) for doc in docs) <= 600, (
@@ -115,6 +117,7 @@ def test_split_manual_cuts_long_sections_to_size(slr_manual: str) -> None:
     )
 
 
+@pytest.mark.bonus
 def test_split_manual_overlaps_neighbouring_pieces() -> None:
     words = " ".join(f"word{n}" for n in range(60))
     docs = split_manual(f"# 1. Long\n\n{words}\n", chunk_size=100, chunk_overlap=40)
@@ -125,6 +128,7 @@ def test_split_manual_overlaps_neighbouring_pieces() -> None:
     )
 
 
+@pytest.mark.bonus
 def test_split_manual_uses_the_default_sizes(slr_manual: str) -> None:
     docs = split_manual(slr_manual)
     assert max(len(doc.page_content) for doc in docs) <= 1200, "Default chunk_size is 1200"
