@@ -2,7 +2,7 @@
 
 > **Start here.** Five days, one app, for C#/.NET engineers who are new to Python.
 > Each day you add one slice to the same app: the **Field Diagnosis Assistant**.
-> **Before Day 1:** set up your laptop with the [lab setup guide for Windows and Mac](LAB-SETUP.md) (about 45 minutes), then do the [pre-work](prework/README.md) (3–4 hours). The short version, for all five days, is [on one page](SETUP-ONE-PAGE.md) ([PDF](SETUP-ONE-PAGE.pdf)).
+> **Before Day 1:** set up your laptop with the [setup guide for Windows and Mac](SETUP.md) ([PDF](SETUP.pdf), about 45 minutes), then do the [pre-work](prework/README.md) (3–4 hours).
 
 ## What you'll build
 
@@ -38,7 +38,7 @@ A day's folder appears in this repo shortly before that day runs. Run `git pull`
 ## Quick start
 
 ```bash
-# 1. Open this repo in the Dev Container (see LAB-SETUP.md), then check your setup
+# 1. Open this repo in the Dev Container (see SETUP.md), then check your setup
 #    (for a later day, add its number: bash scripts/check-setup.sh 4):
 bash scripts/check-setup.sh
 
@@ -62,8 +62,7 @@ Then open the class's `BUILD-PATH.md`. It takes you through the day one small st
 ```text
 README.md                  this page
 CLAUDE.md                  puts Claude Code in tutor mode for this course
-LAB-SETUP.md               step-by-step laptop setup for Windows and Mac
-SETUP.md                   setup details: Dev Container or local, proxies, ports, troubleshooting
+SETUP.md                   laptop setup for Windows and Mac, each morning, proxies, troubleshooting
 prework/                   Python for C# engineers: 6 short lessons, exercises, self-check
 reference/                 cheat sheets: Python vs C#, async, tooling, pytest vs xUnit, glossary
 classes/

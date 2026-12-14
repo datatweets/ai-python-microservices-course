@@ -1,38 +1,229 @@
-# Setup
+# Setup: Windows and Mac
 
-> **At a glance:** one setup for everyone, on macOS and Windows: the course's **Dev Container**. Plan 20–30 minutes, once, before your first class.
-> **Finish with:** `bash scripts/check-setup.sh` in the Dev Container's terminal, showing only ✔ lines.
-> **First time?** Follow the step-by-step [lab setup guide for Windows and Mac](LAB-SETUP.md). This page has the details behind it.
+> **At a glance**
+> - **Time:** about 45 minutes, most of it downloads. Do it once, before Day 1, at home or in the office.
+> - **You finish with:** the course open in VS Code's **Dev Container**, `bash scripts/check-setup.sh` showing only ✔ lines, four green smoke tests, and Claude Code answering in tutor mode.
+> - **Stuck?** Note the step and the exact message, and send them to the trainer *before* class day. [If something goes wrong](#if-something-goes-wrong) has the common fixes.
+> - **To print:** [SETUP.pdf](SETUP.pdf).
 
-## Why this matters
+You'll work in a **Dev Container**: VS Code opens the course inside a small Linux container that already has Python 3.12, `uv`, `make`, the Docker CLI and the right extensions, Claude Code included. Everyone gets the same setup, on Windows and Mac alike, so a lab that works on the trainer's screen works on yours. Nothing is installed on your laptop except Docker and VS Code.
 
-Each day is packed. A broken install costs you the morning. The setup check finds most problems in seconds, so run it at home and contact the trainer early if something stays red.
+Pick your system: [Windows](#windows) or [Mac](#mac). Then everyone does [the common steps](#common-steps-windows-and-mac).
 
-## The Dev Container
+## What you need
 
-A **Dev Container** is a Docker container that VS Code opens your folder inside. It comes with Python 3.12, `uv`, `make`, the Docker CLI and the right VS Code extensions. Everyone gets the same setup, whatever their laptop runs, and nothing is installed on the laptop itself except Docker and VS Code.
+| | |
+| --- | --- |
+| Memory | 16 GB recommended, 8 GB minimum (give Docker at least 6 GB) |
+| Free disk | about 30 GB (container images, packages, data) |
+| Admin rights | only to install the software below; not during class |
+| Accounts | a GitHub account is **not** needed, and no API key. For Claude Code: the account your company gives you |
 
-**You need:**
+Your company may require a licensed Docker Desktop, or a different container engine such as Rancher Desktop (set to **dockerd (moby)**). Use what your IT team provides: everything below works the same.
 
-- Docker Desktop. On Windows, enable WSL 2 first (`wsl --install`) and use Docker Desktop's WSL 2 engine.
-- VS Code with the **Dev Containers** extension (`ms-vscode-remote.remote-containers`).
-- At least 6 GB of memory for Docker, and about 30 GB of free disk for all five days.
+---
 
-**Steps:**
+## Windows
 
-1. Start Docker Desktop and wait until it says it's running.
-2. Clone the repo and open it in VS Code. **On Windows,** do this in an Ubuntu (WSL) terminal, so the repo lives inside WSL: it's faster, and Docker sees the same paths as the container.
+You'll use **WSL 2**: a real Linux (Ubuntu) inside Windows. The course files live in Ubuntu, and VS Code and Docker Desktop work with them from Windows.
 
-   ```bash
-   git clone <course-repo-url> ai-python-microservices-course
-   code ai-python-microservices-course
+### W1. Turn on WSL 2 and install Ubuntu
+
+Open **PowerShell as administrator** (Start → type *PowerShell* → *Run as administrator*):
+
+```powershell
+wsl --install
+```
+
+Restart when it asks. After the restart, Ubuntu opens and asks for a user name and password: pick any (this is your Linux user, not your Windows login). Check it in PowerShell:
+
+```powershell
+wsl -l -v
+```
+
+You should see `Ubuntu` with `VERSION 2`.
+
+### W2. Install Docker Desktop
+
+1. Install Docker Desktop for Windows (or your company's container engine).
+2. In Docker Desktop, open **Settings**:
+   - **General:** *Use the WSL 2 based engine* is on.
+   - **Resources → WSL integration:** turn on **Ubuntu**.
+3. Click **Apply & restart**, and wait until Docker Desktop says it's running.
+
+### W3. Install VS Code and two extensions
+
+Install VS Code for Windows. Then install two extensions (Extensions view, `Ctrl+Shift+X`):
+
+- **WSL** (`ms-vscode-remote.remote-wsl`)
+- **Dev Containers** (`ms-vscode-remote.remote-containers`)
+
+### W4. Get the course, inside Ubuntu
+
+Open **Ubuntu** from the Start menu (not PowerShell) and run:
+
+```bash
+mkdir -p ~/courses && cd ~/courses
+git clone https://github.com/datatweets/ai-python-microservices-course.git
+cd ai-python-microservices-course
+code .
+```
+
+`code .` opens VS Code connected to Ubuntu. The first time, it installs a small server in Ubuntu: wait for it. The bottom-left corner says **WSL: Ubuntu**.
+
+> **Why inside Ubuntu, not in `C:\`?** Files in Ubuntu's own folders are much faster for Docker than files on `C:`, and they keep Linux line endings, which the course's scripts need. If your trainer gave you a ZIP instead, unzip it into `~/courses` in Ubuntu: in File Explorer, Ubuntu's files are under **Linux → Ubuntu → home → *your user***.
+
+Now go to [the common steps](#common-steps-windows-and-mac).
+
+---
+
+## Mac
+
+Apple silicon (M1 and later) and Intel Macs both work.
+
+### M1. Install the command-line tools
+
+Open **Terminal** and run:
+
+```bash
+xcode-select --install
+```
+
+Click **Install** in the window that opens. This gives you `git`. If it says the tools are already installed, that's fine.
+
+### M2. Install Docker Desktop
+
+1. Install Docker Desktop for Mac, the version for your chip (or your company's container engine).
+2. Open **Settings → Resources** and give it at least **6 GB** of memory.
+3. Click **Apply & restart**, and wait until Docker Desktop says it's running.
+
+### M3. Install VS Code and one extension
+
+Install VS Code for Mac and move it to **Applications**. Then:
+
+- Install the **Dev Containers** extension (`ms-vscode-remote.remote-containers`) from the Extensions view (`Cmd+Shift+X`).
+- Press `Cmd+Shift+P` and run **Shell Command: Install 'code' command in PATH**, so `code .` works in Terminal.
+
+### M4. Get the course
+
+In Terminal:
+
+```bash
+mkdir -p ~/courses && cd ~/courses
+git clone https://github.com/datatweets/ai-python-microservices-course.git
+cd ai-python-microservices-course
+code .
+```
+
+If your trainer gave you a ZIP instead, unzip it into `~/courses` and open that folder in VS Code.
+
+Now go to the common steps below.
+
+---
+
+## Common steps (Windows and Mac)
+
+### C1. Open the course in the Dev Container
+
+1. Docker Desktop is running.
+2. In VS Code, a message offers **Reopen in Container**: click it. (No message? Press `F1` and run **Dev Containers: Reopen in Container**.)
+3. Wait for the first build: about 5–10 minutes. Click **show log** to watch it. It builds a small image, installs `uv`, and installs every day's packages. It ends with:
+
+   ```text
+   Done. Next: bash scripts/check-setup.sh
    ```
 
-3. When VS Code asks, choose **Reopen in Container**. (Or press F1 and run **Dev Containers: Reopen in Container**.)
-4. Wait for the first build. It builds a small image from `.devcontainer/Dockerfile`, installs `uv`, and runs `uv sync --locked` in every day's `start/` folder. The last line in the log is `Done. Next: bash scripts/check-setup.sh`.
-5. Open a terminal in VS Code (Terminal → New Terminal). It runs inside the container. Run the check below. Every command in the course runs in this terminal.
+The bottom-left corner now says **Dev Container: AI-Enabled Python Microservices**. Every terminal you open in VS Code (**Terminal → New Terminal**) now runs inside the container. That's where you type every course command.
 
-### How it fits together
+### C2. Run the setup check
+
+In the VS Code terminal, at the repo root:
+
+```bash
+bash scripts/check-setup.sh
+```
+
+Every line should start with ✔, and the last line says:
+
+```text
+All good. You're ready for Day 1.
+```
+
+A ✘ line prints a `fix:` line under it. Do that, then run the check again. The script changes nothing except installing that day's packages (`uv sync --locked`).
+
+### C3. Your first green check
+
+```bash
+cd classes/1-fastapi-pydantic/start
+uv run pytest tests/test_smoke.py
+```
+
+```text
+4 passed
+```
+
+Then start the API:
+
+```bash
+make run
+```
+
+Open <http://localhost:8000/docs> in your normal browser. You see the API's page, **Swagger UI**. Press `Ctrl+C` in the terminal to stop the API.
+
+### C4. Claude Code, your tutor
+
+Claude Code comes with the Dev Container: its extension is already installed inside it.
+
+1. Open it: press `F1` and type **Claude Code**, or click its icon in VS Code.
+2. Sign in when it asks, with the account your company gives you. Sign in **inside the Dev Container window**.
+3. Test tutor mode. Ask:
+
+   > I'm on Step 1.0.3 in the Day 1 workbook. Give me one hint.
+
+   It should give you a hint, not the finished code. The course's `CLAUDE.md` file asks it to work that way. [Using Claude Code in class](reference/claude-code-in-class.md) shows good ways to ask.
+
+No account yet, or your company hasn't approved it? Carry on: every step in the workbooks has written hints and checks.
+
+### C5. Save time on class day (optional)
+
+These images are needed from Day 2 on. Pull them now, at home, on a fast network:
+
+```bash
+docker pull pgvector/pgvector:pg17
+docker pull redis:8.2
+docker pull testcontainers/ryuk:0.8.1
+docker pull python:3.12-slim
+```
+
+You're ready. Before Day 1, also do the [pre-work](prework/README.md).
+
+---
+
+## Each morning
+
+1. Start Docker Desktop and open the course in VS Code (it reopens in the container).
+2. Get that day's files: in the VS Code terminal, at the repo root, run `git pull`.
+3. Check what that day needs, with its number:
+
+   ```bash
+   bash scripts/check-setup.sh 2      # before Day 2; use 3, 4 or 5 for the later days
+   ```
+
+4. Open that day's `WORKBOOK.md` and start at the top. In that day's `start/` folder:
+
+| Day | Start what it needs | Good to know |
+| --- | --- | --- |
+| 1 · FastAPI | `make run`, open <http://localhost:8000/docs> | No Docker services. The C# ACL is a built-in fake |
+| 2 · Vector search | `make db-up`, `make index` | Postgres + pgvector, reached by name (`pgvector`). No paid calls |
+| 3 · LangChain RAG | `make db-up`, `make index` | Model answers are recorded. No API key |
+| 4 · Photos, voice, cache | `make db-up`, `make index`, `make redis-up` | Redis 8, reached by name (`redis`) |
+| 5 · Testing | nothing: the tests start their own containers | Docker must be running all day |
+
+Each `start/` folder already holds the earlier days' finished code, so you begin every day level with everyone. At the end of the day: `make db-down` and `make redis-down`.
+
+---
+
+## How it fits together
 
 ```text
 your laptop's Docker
@@ -45,51 +236,9 @@ your laptop's Docker
 
 - **Services are reached by name:** `pgvector:5432`, `redis:6379`, `mock-acl:8080`. The Dev Container sets `FIELDASSIST_DATABASE_URL`, `FIELDASSIST_REDIS_URL` and `FIELDASSIST_ACL_BASE_URL` to those names for you.
 - **Nothing is published on your laptop.** Another Postgres or Redis installed there, or another project's containers, can't get in the way.
-- **One port is forwarded:** 8000, for `make run`. Open <http://localhost:8000/docs> in your normal browser.
+- **One port is forwarded:** 8000, for `make run`. Two `make run` at once? Start the second with `make run PORT=8001`; VS Code forwards that one too (see its **Ports** tab).
 - **The tests start their own throwaway databases** with Testcontainers, on random free ports, and remove them afterwards. The Dev Container sets `TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal`, the container's name for your laptop's Docker.
-
-## Check your setup
-
-From the repo root, in the Dev Container's terminal:
-
-```bash
-bash scripts/check-setup.sh        # Day 1 (the default)
-bash scripts/check-setup.sh 4      # before Day 4: any day number, 1 to 5
-```
-
-With a day number, the script checks what that day needs and installs its `start/` folder. From Day 2 on it also says whether Postgres is up, and from Day 4 on whether Redis 8 is. On a ready Dev Container you'll see this for Day 4:
-
-```text
-Checking your setup for AI-Enabled Python Microservices, Day 4 ...
-
-  ✔ running in the Dev Container
-  ✔ uv 0.13.10
-  ✔ Python 3.12.11
-  ✔ make
-  ✔ Docker CLI 29.10.1-1
-  ✔ Docker daemon is running
-  ✔ port 8000 is free (make run)
-  ✔ Postgres + pgvector: not started yet (make db-up starts it)
-  ✔ Redis: not started yet (make redis-up starts Redis 8)
-  ✔ classes/4-multimodal/start installs (uv sync --locked)
-
-All good. You're ready for Day 4.
-```
-
-Each ✘ line prints a `fix:` line under it. Do that, then run the script again. The script changes nothing except running `uv sync --locked` in that day's project.
-
-Then confirm the Day 1 project runs its smoke tests:
-
-```bash
-cd classes/1-fastapi-pydantic/start
-uv run pytest tests/test_smoke.py
-```
-
-```text
-tests/test_smoke.py ....                                                 [100%]
-
-============================== 4 passed in 0.02s ===============================
-```
+- **Changed `.env` or an exported variable?** Stop `make run` (Ctrl+C) and start it again. `fastapi dev` reloads only when a `.py` file changes.
 
 ## Optional: the mock C# ACL
 
@@ -185,27 +334,27 @@ export UV_NATIVE_TLS=true
 
 **4. From Day 2 on,** the app loads the operating system's certificate store when it starts, so the Gemini and Pinecone libraries trust your company certificate too. If a live Gemini call still fails with a certificate error, tell the trainer. Fake mode always works.
 
-## Port 8000
+## If something goes wrong
 
-`make run` serves on port 8000 inside the container, and VS Code forwards it to <http://localhost:8000> on your laptop. Two `make run` at once? Start the second with `make run PORT=8001`; VS Code forwards that one too (see the **Ports** tab).
-
-**Changed `.env` or an exported variable?** Stop `make run` (Ctrl+C) and start it again. `fastapi dev` reloads only when a `.py` file changes.
-
-## Troubleshooting
-
-| Symptom | Likely cause | Fix |
+| What you see | What it means | What to do |
 | --- | --- | --- |
-| `✘ this terminal is not in the Dev Container` | The terminal runs on your laptop | F1 → **Dev Containers: Reopen in Container**, then use the terminal VS Code opens inside it |
-| The Dev Container build stops with `Feature … failed to install` and `NO_PUBKEY 62D54FD4003F6525` | The base image ships an expired Yarn package source | Our `.devcontainer/Dockerfile` removes it. `git pull` for the latest repo, then F1 → **Dev Containers: Rebuild Container** |
-| `✘ Docker daemon not reachable from the Dev Container` | Docker Desktop stopped after the container was built | Start Docker Desktop, then F1 → **Dev Containers: Rebuild Container** |
-| `✘ port 8000 is in use in the Dev Container` | Another `make run` is running | Stop it (Ctrl+C in its terminal), or `make run PORT=8001` |
-| `✘ uv sync failed` with `CERTIFICATE_VERIFY_FAILED` or `invalid peer certificate: UnknownIssuer` | TLS inspection by a company proxy | See [Corporate proxy and TLS inspection](#corporate-proxy-and-tls-inspection), step 3 |
-| `uv sync` hangs or times out | The proxy isn't set, or PyPI is blocked | Set the proxy (step 1), or ask IT to allow `pypi.org` and `files.pythonhosted.org` |
+| VS Code never offers **Reopen in Container** | The Dev Containers extension is missing | Install it, then `F1` → **Dev Containers: Reopen in Container** |
+| `✘ this terminal is not in the Dev Container` | The terminal runs on your laptop | `F1` → **Dev Containers: Reopen in Container**, then use the terminal VS Code opens inside it |
+| `Cannot connect to the Docker daemon`, or the build stops at once | Docker Desktop isn't running | Start it, wait until it's ready, then **Dev Containers: Rebuild Container** |
+| `✘ Docker daemon not reachable from the Dev Container` | Docker Desktop stopped after the container was built | Start Docker Desktop, then **Dev Containers: Rebuild Container** |
+| The build stops with `Feature … failed to install` and `NO_PUBKEY 62D54FD4003F6525` | The base image ships an expired package source | Our `.devcontainer/Dockerfile` removes it: `git pull`, then **Dev Containers: Rebuild Container** |
+| Windows: `docker: command not found` in Ubuntu | WSL integration is off | Docker Desktop → **Settings → Resources → WSL integration** → turn on Ubuntu |
+| Windows: the build is very slow | The course is on `C:` | Clone it again inside Ubuntu (step W4) |
+| `$'\r': command not found` or `bad interpreter` | Windows line endings got into the files | Clone again inside Ubuntu (step W4); don't copy the folder from `C:` |
+| `✘ port 8000 is in use in the Dev Container` | Another `make run` is running | Stop it (Ctrl+C in its terminal), or use `make run PORT=8001` and open <http://localhost:8001/docs> |
 | `✘ Can't reach the knowledge database. Start it with make db-up.`, or a 503 that says `Could not connect to the knowledge database at postgresql://course:***@pgvector:5432/knowledge` | Postgres isn't started | `make db-up` |
 | `/health/ready` says `"cache":"fail: Redis not reachable ..."` | Redis isn't started | `make redis-up`. The cache comes back within 15 seconds |
 | `/health/ready` says `"acl":"fail"` | `FIELDASSIST_ACL_MODE=http`, but the mock is down | `make acl-up`, then restart `make run` |
-| Calls to the services time out only on the company network | Local traffic goes to the proxy | Set `NO_PROXY` as in step 2 |
-| `echo $FIELDASSIST_DATABASE_URL` prints nothing | The container was built before this setup | F1 → **Dev Containers: Rebuild Container** |
-| VS Code shows import errors in red, but `make check` works | VS Code picked the wrong Python | F1 → **Python: Select Interpreter** → the day's `start/.venv/bin/python` |
+| `echo $FIELDASSIST_DATABASE_URL` prints nothing | The container was built before this setup | **Dev Containers: Rebuild Container** |
+| `CERTIFICATE_VERIFY_FAILED` or `invalid peer certificate: UnknownIssuer` | TLS inspection by a company proxy | [Corporate proxy and TLS inspection](#corporate-proxy-and-tls-inspection), step 3 |
+| `uv sync` or downloads hang | The proxy isn't set, or PyPI is blocked | Set the proxy (step 1), or ask IT to allow `pypi.org` and `files.pythonhosted.org` |
+| Calls to the services time out only on the company network | Local traffic goes to the proxy | Set `NO_PROXY` (step 2) |
+| VS Code shows import errors in red, but `make check` works | VS Code picked the wrong Python | `F1` → **Python: Select Interpreter** → the day's `start/.venv/bin/python` |
+| Claude Code asks you to sign in again | You signed in outside the container | Sign in again inside the Dev Container window |
 
-Still stuck? Send the trainer the full output of `bash scripts/check-setup.sh` and the command that failed.
+Still stuck? Send the trainer the full output of `bash scripts/check-setup.sh` and the step you were on, before class day.
