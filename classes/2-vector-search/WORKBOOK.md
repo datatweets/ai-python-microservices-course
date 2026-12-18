@@ -544,7 +544,7 @@ PASSWORD.subn(r"\g<key>: [SECRET]", note)
 
 `(?i)` ignores case, `(?P<key>...)` names a group, and `\g<key>` puts the original label back. Always write patterns as raw strings, `r"..."`, so `\b` stays a word boundary.
 
-**Order matters.** A secret like `pwd=10.0.0.1x` contains something that looks like an IP. Run the IP rule first, and half the password survives. So secrets go first. And an IP has exactly four numbers: firmware `R02.07.00` has three, so it must survive.
+**Order matters.** Each rule only sees what the rules before it left behind. Take `ops@10.20.30.40`, an email address whose domain is an IP. The email rule runs first and replaces all of it with `[EMAIL]`. If the IP rule ran first, you'd get `ops@[IP]`: the email rule would no longer see an email, and the name `ops` would leak. Secrets go first so that each one is removed whole and counted once, as a secret, even when it contains an email, a phone number or an IP. And an IP has exactly four numbers: firmware `R02.07.00` has three, so it must survive.
 
 ### Build it: Lab 2.1, flatten and sanitize
 
@@ -670,6 +670,7 @@ from app.ingest.chunking import make_chunk_id, overlap_tail, split_table
 table = "| Pin | Assignment |\n|---|---|\n| 7 | Rx Audio 1 |\n| 9 | Ground |\n| 20 | Fused B+ |"
 for piece in split_table(table, max_chars=60):
     print(piece, end="\n---\n")
+
 print(repr(overlap_tail("Push the fan module in until both tabs snap, then connect its fan cable.", 40)))
 print(make_chunk_id("slr5500-bsim-aa", "1. SLR 5000 Series Repeater > 1.9 Model chart", 0))
 ```
@@ -700,6 +701,7 @@ shipped = PrecomputedEmbedder(Path("../../../data/embeddings"))
 ref = shipped.cached_query("Reference LED off")
 for other in ["REF_LOSS", "external 10 MHz reference", "fan alarm"]:
     print(f"{other!r:30} {float(ref @ shipped.cached_query(other)):.2f}")
+
 print(shipped.cached_query("why is my radio beeping"))
 ```
 
@@ -909,6 +911,7 @@ scores = {}
 for ranked in (semantic, full_text):
     for rank, chunk_id in enumerate(ranked, start=1):
         scores[chunk_id] = scores.get(chunk_id, 0.0) + 1 / (60 + rank)
+
 [(chunk_id, round(score, 4)) for chunk_id, score in sorted(scores.items(), key=lambda item: -item[1])]
 # [('model-chart', 0.0323), ('aux-pinout#3', 0.0164), ('aux-pinout#2', 0.0161)]
 ```

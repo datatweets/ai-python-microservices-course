@@ -28,7 +28,7 @@ Our denylist runs in this order, because the order matters:
 | 6 | `ADDRESS` | `1450 Quarry Road` | `[ADDRESS]` |
 | 7 | `NAME` | `Dana Whitfield` (from the technician list) | `[NAME]` |
 
-Secrets go first: a password like `pwd=10.0.0.1x` must become `[SECRET]` before the IP rule turns part of it into `[IP]`. Secrets also keep their label (`password: [SECRET]`), so the note still reads well. Names come last and use a lookup list, because no pattern can tell a name from other capitalized words.
+Each rule only sees what the rules before it left behind. Emails go before IPs: in `ops@10.20.30.40` the email rule must see the whole address, or the IP rule leaves `ops@[IP]` and the name leaks. Secrets go first, so a password is removed whole and counted once, as a secret, not also as an IP or an email. Secrets also keep their label (`password: [SECRET]`), so the note still reads well. Names come last and use a lookup list, because no pattern can tell a name from other capitalized words.
 
 `pattern.subn(replacement, text)` replaces every match and also returns how many it replaced. We add those numbers up per tag and print them on every `make index` run. If a run suddenly redacts zero phone numbers, something changed.
 

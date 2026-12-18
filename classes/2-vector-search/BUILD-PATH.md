@@ -53,7 +53,7 @@ A list of `(tag, regex, replacement)` rules for secrets, emails, IPs, phone numb
 - **Check:** the tests need 2.1.4 too, so check both together there.
 - **Paste:** the trainer shares the code.
 
-**Explain it back:** why must the secret rules run before the IP rule?
+**Explain it back:** why must the email rule run before the IP rule?
 
 ### 2.1.4 Apply the rules, then the names · Build · 8 min
 
