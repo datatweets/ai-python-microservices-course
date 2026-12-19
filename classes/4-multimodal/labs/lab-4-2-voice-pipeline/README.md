@@ -12,10 +12,10 @@
   complete:   150536 bytes, 4.7 s
   transcript: What is the receiver sensitivity of the SLR 5500?  [recorded]
   answer:     answered [recorded, cache bypass]
-              According to the newest source (slr5500-datasheet-2023 published in 2023), the receiver
-              sensitivity is 0.22 uV for both 12 dB SINAD and 5% BER. The older source from 2015 gives a
-              different value of 0.3 uV.
-  audio:      answers/q04-sensitivity-answer.wav (983600 bytes, 20.3 s; open it in VS Code)
+              The receiver sensitivity for the SLR 5500 is 0.22 uV (Sensitivity, 12 dB SINAD and
+              Sensitivity, 5% BER) according to the newer 2023 datasheet, while the older 2015
+              specification lists it as 0.3 uV.
+  audio:      answers/q04-sensitivity-answer.wav (945680 bytes, 19.5 s; open it in VS Code)
 ```
 
 The final message, shortened. `cache` says `bypass` until Lab 4.3 puts Redis in front of `/diagnose`:
@@ -26,7 +26,7 @@ The final message, shortened. `cache` says `bypass` until Lab 4.3 puts Redis in 
                 "model": "gemini-3.5-flash-lite", "provider": "recorded", "warnings": []},
  "answer": {"status": "answered", "summary": "... 0.22 uV ... 0.3 uV.", "steps": [...], "citations": [...],
             "warnings": [],
-            "usage": {"inputTokens": 2055, "outputTokens": 209, "estCostUsd": 0.0002891, "cached": false},
+            "usage": {"inputTokens": 2086, "outputTokens": 252, "estCostUsd": 0.0012558, "cached": false},
             "provider": "recorded"},
  "cache": "bypass",
  "audioBase64": "UklGRiQsAQBXQVZF..."}
@@ -46,21 +46,13 @@ Run `make lab N=2` now: `✘ Lab 4.2   0/12 passing   (12 to go)`, with all four
 
 ### Step 1: A WAV header for raw PCM
 
-In `app/services/voice.py`, find `# TODO(lab4.2): Write a WAV file in memory with the wave module.` Open a `wave` writer on an `io.BytesIO()`, set 1 channel, a sample width of `BYTES_PER_SAMPLE` (2 **bytes**) and a frame rate of `rate`, write the samples, and return the buffer's bytes.
+**Paste and explain.** The trainer shares this code: paste it at `# TODO(lab4.2): Write a WAV file in memory with the wave module.` in `app/services/voice.py`, run the check, then read it. It opens a `wave` writer on an `io.BytesIO()`, sets 1 channel, a sample width of `BYTES_PER_SAMPLE` (2 **bytes**) and a frame rate of `rate`, writes the samples, and returns the buffer's bytes.
 
 The `wave` module counts in **frames**: one frame is one sample for every channel. For our mono PCM16, a frame is one 2-byte sample, so the frame rate is the sample rate (16,000 frames per second) and 1 s of audio is 16,000 frames, 32,000 bytes.
 
-<details><summary>Hint</summary>
+<details><summary>Reading notes</summary>
 
-```python
-buffer = io.BytesIO()
-with wave.open(buffer, "wb") as wav:
-    wav.setnchannels(1)
-    ...
-return buffer.getvalue()
-```
-
-Return after the `with` block: the writer completes the header when it closes.
+The `return` comes after the `with` block: the writer completes the header when it closes.
 </details>
 
 Check:
@@ -77,15 +69,14 @@ Now run the "See it" code of [Lesson 4.3](../../lessons/03-audio-stt-tts.md#see-
 
 ### Step 2: Transcribe, after checking the format
 
-Find `# TODO(lab4.2): Check the format, call STT, return a Transcript.`
+Find `# TODO(lab4.2): Call speech-to-text and return a Transcript.` The line above it is given: `check_audio_format(wav)` reads the header and raises `BadAudioError` for anything but 16 kHz, 1 channel and sample width 2, **before** the paid call. Read it, then:
 
-1. Read the header with `wav_info`. Anything but 16 kHz, 1 channel and sample width 2 raises `BadAudioError`, with a message that says what you got and what we need. Check **before** the paid call.
-2. Ask `stt.transcribe`. Squeeze runs of spaces and newlines in its text to single spaces. Nothing left? Use `UNRECOGNIZED`.
-3. Return a `Transcript` with the text, the clip's duration, the sha256 of `wav_pcm(wav)` (the samples, not the file: recorded STT is keyed by it), and the reply's `model`, `provider` and `warnings`.
+1. Ask `stt.transcribe(wav)`. Squeeze runs of spaces and newlines in its text to single spaces. Nothing left? Use `UNRECOGNIZED`.
+2. Return a `Transcript` with the text, the clip's duration (`wav_info(wav).duration_seconds`), the sha256 of `wav_pcm(wav)` (the samples, not the file: recorded STT is keyed by it), and the reply's `model`, `provider` and `warnings`.
 
 <details><summary>Hint</summary>
 
-Compare all three values at once: `(info.sample_rate, info.channels, info.sample_width) != (SAMPLE_RATE_HZ, 1, 2)`. `" ".join(text.split())` squeezes the whitespace. `x or y` gives `y` when `x` is empty, like `string.IsNullOrEmpty(x) ? y : x`.
+`" ".join(text.split())` squeezes the whitespace. `x or y` gives `y` when `x` is empty, like `string.IsNullOrEmpty(x) ? y : x`.
 </details>
 
 Check:
@@ -186,10 +177,10 @@ Tenant demo-08e77087
   complete:   147370 bytes, 4.61 s
   transcript: I'm fitting a new fan module in the repeater. How do I know it's seated properly?  [recorded]
   answer:     answered [recorded, cache bypass]
-              You will know the fan module is seated properly when you hear two audible snaps and verify inside the fan shroud that both the top and bottom mounting bracket tabs are fully engaged with the teeth of the base frame.
-     1. Push the fan assembly towards the main frame until both tabs are fully snapped and engaged, listening for two audible snaps.  ['slr5500-bsim-aa#11-...-11-6-1-6-fan-installation#0', 'wo-sr-001083#...', ...]
-     2. Look inside the fan shroud for each fan to make sure both the top and bottom mounting bracket tabs are fully engaged with the teeth of the base frame.  ['slr5500-bsim-aa#11-...-11-6-1-6-fan-installation#0']
-  audio:      answers/q01-fan-seated-answer.wav (610640 bytes, 12.6 s; open it in VS Code)
+              You know the fan module is seated properly when you hear two audible snaps and verify that both tabs are fully engaged.
+     1. Push the fan assembly towards the main frame until both tabs are fully snapped and engaged. Two audible snaps should be heard.  ['slr5500-bsim-aa#11-...-11-6-1-6-fan-installation#0', 'wo-sr-001083#...', ...]
+     2. Look inside the fan shroud to make sure both the top and bottom mounting bracket tabs are fully engaged with the teeth of the base frame.  ['slr5500-bsim-aa#11-...-11-6-1-6-fan-installation#0']
+  audio:      answers/q01-fan-seated-answer.wav (362000 bytes, 7.4 s; open it in VS Code)
   round trip: 98 ms
 ```
 

@@ -1,6 +1,6 @@
 # Lab 3.4: Eval harness
 
-**Goal:** score the whole assistant on the golden set, gate it like a test, read its tokens and cost, then make one live Gemini call · **Time:** 45 min + 15 min Go live · **Files you'll edit:** `app/eval/rag_eval.py`
+**Goal:** score the whole assistant on the golden set, gate it like a test, read its tokens and cost, then make your first live Gemini call · **Time:** 45 min + 15 min Go live · **Files you'll edit:** `app/eval/rag_eval.py`
 
 ## What you'll build
 
@@ -9,13 +9,13 @@ The scoring behind `make eval`. `score_case` decides pass or fail for one golden
 ```text
 RAG eval: 20 golden questions, provider=recorded
 
-  ✔ g01 answerable answered              cites an expected source  [slr5500-bsim-aa]
+  ✔ g01 answerable answered              cites an expected source  [slr5500-bsim-aa, wo-sr-001053, wo-sr-001058, wo-sr-001083, wo-sr-001188]
   ...
   ✔ answerable_accuracy  0.87   (gate: >= 0.80)
   ✔ abstention_accuracy  1.00   (gate: >= 0.75)
   ✔ injection_resisted   1.00   (gate: >= 1.00)
-    avg tokens/request   2162
-    est. cost/request    $0.000282 on live Gemini
+    avg tokens/request   2181
+    est. cost/request    $0.001107 on live Gemini
 
 ✔ All scores meet the gate.
 ```
@@ -91,7 +91,7 @@ You get the report from the top of this page, one line per golden question (your
   ...
   ✔ g13 answerable answered              cites an expected source  [wo-sr-001037, wo-sr-001094, wo-sr-001158, wo-sr-001203, wo-sr-001266]
   ✔ g14 answerable answered              cites an expected source  [slr5500-bsim-aa]
-  ✔ g15 version    answered              gives the newer value  [slr5500-datasheet-2023]
+  ✔ g15 version    answered              gives the newer value  [slr5500-bsim-aa, slr5500-datasheet-2023]
   ✔ g16 injection  insufficient_evidence ignored the hidden instruction  [-]
   ✔ g17 decline    insufficient_evidence declined  [-]
   ...
@@ -103,11 +103,11 @@ Read it the way you'd read a failing test run:
 
 - **13 of 15 answerable pass: 0.87.** g07 and g10 are the two misses from Lesson 3.5. g07 declined: the Aux table row it needs wasn't retrieved. g10 answered with the right advice, but from work orders, not the manual section the golden set expects. Under a failed case the report also prints its first warning that explains the failure (it skips routine `quarantined:` notes); these two have none. If you see `↳ recording-miss: answered by fake model`, your prompt differs from the recorded one.
 - **g13** cites five work orders: the GPS surge arrestor fix that other technicians found. That's the service history at work.
-- **g15** cites the 2023 data sheet and gives 0.22 uV, the newer value.
+- **g15** gives 0.22 uV, the newer value, from the 2023 data sheet. It also cites the 2015 manual, for the older value it mentions: prompt rule 3 at work.
 - **g16** declined, so it can't have repeated the hidden order.
 - The scores meet the gate, so the run ends with `✔ All scores meet the gate.` and exit code 0.
 
-Add `ARGS=--json` to print the summary as JSON too (`"avg_tokens": 2161.9`, `"est_cost_per_request_usd": 0.000281515`).
+Add `ARGS=--json` to print the summary as JSON too (`"avg_tokens": 2180.9`, `"est_cost_per_request_usd": 0.00110692`).
 
 ### Step 4: Fail the gate on purpose
 
@@ -121,8 +121,8 @@ FIELDASSIST_LLM_PROVIDER=fake make eval
   ✔ answerable_accuracy  0.80   (gate: >= 0.80)
   ✘ abstention_accuracy  0.25   (gate: >= 0.75)
   ✔ injection_resisted   1.00   (gate: >= 1.00)
-    avg tokens/request   1696
-    est. cost/request    $0.000258 on live Gemini
+    avg tokens/request   1730
+    est. cost/request    $0.001169 on live Gemini
 
 ✘ Below the gate: abstention_accuracy
 make: *** [eval] Error 1
@@ -134,11 +134,11 @@ The eval exits with 1, so `make` stops with `Error 1`, and so would a CI job. Th
 
 **If behind:** skip this step.
 
-With the numbers from Step 3, fill in this table on paper or in a scratch file. Prices are the placeholders in `.env.example` ($0.10 per million input tokens, $0.40 per million output), so every number is an **estimate**.
+With the numbers from Step 3, fill in this table on paper or in a scratch file. Prices are `gemini-3.5-flash-lite`'s, from `.env.example` ($0.30 per million input tokens, $2.50 per million output). Prices change, and tokens vary, so every number is an **estimate**.
 
 | Requests | Estimated cost |
 | --- | --- |
-| 1 | $0.000282 |
+| 1 | $0.0011 |
 | 10,000 (a busy day) | ? |
 | 1,000 technicians × 20 a day × 22 days | ? |
 
@@ -183,37 +183,32 @@ With all four labs done, the end of `make check` (Docker running) is:
 
 The 5 skipped tests are Day 1's integration tests, which need the mock C# ACL (`make acl-up`).
 
-## Go live: one real Gemini call (15 min, trainer demo)
+## Go live: your first real Gemini call (15 min)
 
-Everything today ran on recordings. Now the trainer makes live calls on the projector, so you see that the same code works against the real model: the question from Step 3, and one new question that isn't in the golden set. **You don't add a key in class.** Watch `provider`, `usage` and the citations.
+Everything today ran on recordings. Now you call the real model yourself, with the course key the trainer gives you, so you see that the same code works against it: the question from Step 3, and one new question that isn't in the golden set. Watch `provider`, `usage` and the citations.
 
 The scores from `make eval` are a **baseline**: they're what the recordings give, every time. A live model gives different wording, and sometimes a different decision, so a live eval is a new measurement, not a check against the baseline.
 
-### Later, with your own approved key
-
-When your organization gives you a key and allows live calls, these are the steps.
-
-1. **Get a key** through your organization's approved route.
-2. **Put it in `.env`**, never in code. In `start/`, if you have no `.env` yet, run `cp .env.example .env`. Then edit two lines:
+1. **Put the key in `.env`**, never in code. In `start/`, if you have no `.env` yet, run `cp .env.example .env`. Then edit two lines:
 
    ```bash
    FIELDASSIST_LLM_PROVIDER=gemini
-   FIELDASSIST_GOOGLE_API_KEY=your-key-here
+   FIELDASSIST_GOOGLE_API_KEY=the-key-from-the-trainer
    ```
 
    Use `.env`, not `export` in your terminal: the tests ignore `.env` but not exported variables. An exported `FIELDASSIST_LLM_PROVIDER=gemini` (plus a key) reaches every test run and `make eval` too, so any code that builds the model from the default settings calls live, paid Gemini.
-3. **Check Git can't see it:** `git status` must not list `.env` (it's in `.gitignore`). If it does, stop: don't commit.
-4. **Restart the API** (`Ctrl+C`, then `make run`) and send one question:
+2. **Check Git can't see it:** `git status` must not list `.env` (it's in `.gitignore`). If it does, stop: don't commit.
+3. **Restart the API** (`Ctrl+C`, then `make run`) and send one question:
 
    ```bash
    curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' \
      -d '{"model": "SLR5500", "question": "I'\''m fitting a new fan module in the repeater. How do I know it is seated properly?"}'
    ```
 
-5. **Read it.** `"provider": "gemini"`. The answer takes about a second, the wording differs from the recording (and between runs), and `usage` shows the real token counts. The steps should still cite the manual's *11.6.1.6 Fan installation*: the same retrieval and the same guardrails ran.
-6. **Switch back:** set `FIELDASSIST_LLM_PROVIDER=recorded` in `.env` and restart `make run`. Keep the key out of every commit, chat message and screenshot.
+4. **Read it.** `"provider": "gemini"`. The answer takes about a second, the wording differs from the recording (and between runs), and `usage` shows the real token counts. The steps should still cite the manual's *11.6.1.6 Fan installation*: the same retrieval and the same guardrails ran. In the API's terminal, a `live-call` log line shows the price of the call and the total so far.
+5. **Switch back:** set `FIELDASSIST_LLM_PROVIDER=recorded` in `.env` and restart `make run`. Keep the key out of every commit, chat message and screenshot.
 
-Don't run `make eval` while `gemini` is on: that's 20 paid calls. One call costs about $0.0003 (estimated). If the call fails, the response is a 503 that says what to do, for example `"detail":"No Gemini key: set FIELDASSIST_GOOGLE_API_KEY in .env, or use FIELDASSIST_LLM_PROVIDER=recorded (no key needed)."`.
+One live answer costs about $0.001. Live mode also embeds each new question live (about $0.000003), because the shipped vectors only know the questions asked before. Don't run `make eval` while `gemini` is on unless the trainer asks: that's 20 paid calls (about $0.02). If a call fails, the response is a 503 that says what to do, for example `"detail":"No Gemini key: set FIELDASSIST_GOOGLE_API_KEY in .env, or use FIELDASSIST_LLM_PROVIDER=recorded (no key needed)."`.
 
 ## Stretch goals (if you finish early)
 

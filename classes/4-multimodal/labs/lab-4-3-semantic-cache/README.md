@@ -13,12 +13,12 @@ make demo-cache
 ```text
 Tenant demo-3500c7ec
   Q: I'm fitting a new fan module in the repeater. How do I know it is seated properly?
-     X-Cache: miss             83.3 ms   tokens 1894+275   cached=False   provider=recorded
-     You can verify the fan module is properly seated by listening for two audible snaps and visually checking insi
+     X-Cache: miss             83.3 ms   tokens 1925+402   cached=False   provider=recorded
+     You can verify the fan module is seated properly by listening for two audible snaps as you push it into place,
   Q: I'm putting a new fan module into the repeater. How can I tell it's seated correctly?
      X-Cache: hit-semantic     25.1 ms   tokens 0+0   cached=True   provider=recorded
-     X-Cache-Distance: 0.0156   X-Cache-Saved-Tokens: 2169
-     You can verify the fan module is properly seated by listening for two audible snaps and visually checking insi
+     X-Cache-Distance: 0.0156   X-Cache-Saved-Tokens: 2327
+     You can verify the fan module is seated properly by listening for two audible snaps as you push it into place,
   Q: I'm fitting a new fan module in the repeater. How do I know it is seated properly?
      X-Cache: hit-exact        22.8 ms   tokens 0+0   cached=True   provider=recorded
 ```
@@ -84,19 +84,22 @@ uv run pytest -m lab4_3 -k answer_with_cache
 
 ### Step 3: Look up and store in Redis
 
-Two TODOs in `SemanticCache`. Do `store` first (it's simpler), then `lookup`.
+Two TODOs in `SemanticCache`. Do `store` first (it's simpler), then `lookup`. The Redis details are given in two helpers just above them; read them, but you don't type them:
 
-**`store`**, at `# TODO(lab4.3): Write both keys in one pipeline, each with the TTL.` Write the response JSON under the exact key with `ex=self.ttl_seconds`, and a hash under `f"{key}:vec"` with the fields the TODO lists. Then `expire` the hash. A Redis **pipeline** sends all commands in one round trip.
+- `self.nearest(req, embedding)` runs the vector search (a KNN 1 query inside `self.prefilter(...)`) and returns the nearest stored answer's JSON and its distance, or `None`.
+- `self.index_fields(req, embedding, payload)` returns the fields the search index reads.
 
-**`lookup`**, at `# TODO(lab4.3): Look up the exact key first, then do a KNN 1 vector search.`
+**`store`**, at `# TODO(lab4.3): Write both keys in one pipeline, each with the TTL.` Write the response JSON under the exact key with `ex=self.ttl_seconds`, and a hash under `f"{key}:vec"` with `self.index_fields(...)`. Then `expire` the hash. A Redis **pipeline** sends all commands in one round trip.
+
+**`lookup`**, at `# TODO(lab4.3): Look up the exact key first, then the nearest question.`
 
 1. A response JSON under the exact key? Parse it (`DiagnosisResponse.model_validate_json`) and return a `"hit-exact"` `CacheHit`.
-2. Otherwise a KNN 1 search inside `self.prefilter(req, embedding)`, with the query vector as raw float32 bytes (`vector_bytes`). The TODO gives the exact `Query(...)`.
-3. No document, or `float(doc.distance) > self.threshold`: return `None`. Otherwise return a `"hit-semantic"` `CacheHit` with the distance.
+2. Otherwise ask `self.nearest(req, embedding)`.
+3. Nothing, or a distance above `self.threshold`: return `None`. Otherwise return a `"hit-semantic"` `CacheHit` with the parsed response and the distance.
 
 <details><summary>Hint</summary>
 
-`with self.client.pipeline() as pipe:` queues commands; nothing reaches Redis until `pipe.execute()`. Hash fields must be strings, numbers or bytes: `str(self.source_version)`, and `vector_bytes(embedding.vector)` for the embedding. In the search result, `result.docs` is a list, and each doc has the fields you asked for as attributes: `doc.distance` (a string, so `float(...)`) and `doc.response`.
+`with self.client.pipeline() as pipe:` queues commands; nothing reaches Redis until `pipe.execute()`. `pipe.hset(f"{key}:vec", mapping=...)` writes the hash. `self.nearest(...)` gives a pair: `response_json, distance = found`.
 </details>
 
 Check (real Redis, so Docker must be running):
@@ -154,7 +157,7 @@ server-timing: app;dur=12.3
 
 ```text
 x-cache: hit-exact
-x-cache-saved-tokens: 2169
+x-cache-saved-tokens: 2327
 server-timing: app;dur=0.4
 ```
 
@@ -225,10 +228,10 @@ make lab N=3
 And the whole class:
 
 ```bash
-make check     # 219 passed, 6 skipped
+make check     # 226 passed, 6 skipped
 ```
 
-After the optional Lab 4.4 (`make webrtc-check` installs aiortc), the same command says `219 passed, 5 skipped, 6 deselected`: the WebRTC tests are collected and left out, not skipped. `uv sync` removes aiortc again.
+After the optional Lab 4.4 (`make webrtc-check` installs aiortc), the same command says `226 passed, 5 skipped, 6 deselected`: the WebRTC tests are collected and left out, not skipped. `uv sync` removes aiortc again.
 
 ## Stretch goals (if you finish early)
 

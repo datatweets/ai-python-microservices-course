@@ -9,17 +9,21 @@
 
 ## How this workbook works
 
-The same as Days 1 and 2. Every part has a **Learn it** half (the idea, with a small example you can run) and a **Build it** half (numbered steps with a goal, a file, a check and hints).
+Every part has a **Learn it** half (the idea, with a small example) and a **Build it** half. Every step is a short card: what to **do**, **where**, and how you know you're **done**. If you're stuck, open the hints, one at a time.
 
-| Mark | What it means |
-| --- | --- |
-| **Build** | You write it. Use the hints, one at a time, only when you're stuck. |
-| **Type along** | The trainer writes it on the projector and you type with them. |
-| **Paste** | The trainer shares the code. You paste it, run the check, and read it together. |
-| **Try it** | Run something and look at the result. |
-| **If you finish early** | Optional. Skip it if you're short of time. |
+| Icon | Mark | What it means |
+| --- | --- | --- |
+| <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> | **Build** | You write the code yourself. |
+| <img src="../assets/marks/together.svg" width="20" height="20" alt="" align="absmiddle"> | **Together** | The trainer writes it on the projector; you type along. |
+| <img src="../assets/marks/paste.svg" width="20" height="20" alt="" align="absmiddle"> | **Paste** | The trainer shares the code; you paste it, run the check, and read it together. |
+| <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> | **Try it** | Run something and look at the result. |
+| <img src="../assets/marks/live.svg" width="20" height="20" alt="" align="absmiddle"> | **Live** | This step calls the real model: it costs a little money. |
+| <img src="../assets/marks/done.svg" width="20" height="20" alt="" align="absmiddle"> | **Done when** | What you should see when the step is finished. |
+| <img src="../assets/marks/hint.svg" width="20" height="20" alt="" align="absmiddle"> | **Hints** | Open them one at a time, only if you're stuck. |
 
-When a step's time box runs out, the trainer shares the answer so everyone moves on together. The step numbers match the `TODO(lab3.x)` markers in the code. Lab 3.0 is this morning's tiny program.
+When a step's time box runs out, the trainer shares the answer, so everyone moves on together. The step numbers match the `TODO(lab3.x)` markers in the code; Lab 3.0 is this morning's tiny program. Every part ends with a **checkpoint**. *If you finish early* sections are optional.
+
+**Your progress, Days 3 to 5:** from the repo root, `bash scripts/progress.sh` shows every lab of the three days: done, or still to do.
 
 ## The day
 
@@ -34,7 +38,7 @@ When a step's time box runs out, the trainer shares the answer so everyone moves
 | *Lunch* | 60 min | |
 | 4. Never trust the answer | 70 min | Guardrails: real citations, safe refusals, hidden orders |
 | *Break* | 15 min | |
-| 5. Is the assistant any good? | 65 min | Score it on 20 questions, then one live call |
+| 5. Is the assistant any good? | 65 min | Score it on 20 questions, then try the real model |
 | 6. Show it works | 35 min | Your demo, and what comes tomorrow |
 | *Bonus* | if you finish early | LangChain's text splitters |
 
@@ -53,9 +57,9 @@ question ─▶ search (yesterday) ─▶ sources ─▶ model ─▶ checks ─
                                                          └─────▶ or: "not enough evidence"
 ```
 
-### Step 0.1 · Check your setup · Try it · 8 min
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 0.1 · Check your setup · Try it · 8 min
 
-From the repo root, check what today needs:
+**Do:** check what today needs, from the repo root:
 
 ```bash
 bash scripts/check-setup.sh 3      # last line: All good. You're ready for Day 3.
@@ -71,10 +75,10 @@ make index      # loads yesterday's 471 chunks and their vectors
 make check      # every test, and your progress
 ```
 
-`make check` shows Days 1 and 2 finished, and today to do:
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `make check` shows Days 1 and 2 finished, and today to do:
 
 ```text
-============= 53 failed, 105 passed, 5 skipped, 2 errors in 4.99s ==============
+============= 53 failed, 111 passed, 5 skipped, 2 errors in 5.26s ==============
   ✔ Lab 2.4   6/6 passing
   ✘ Lab 3.0   1/11 passing   (10 to go)
   ✘ Lab 3.1   1/8 passing   (7 to go)
@@ -86,18 +90,22 @@ make check      # every test, and your progress
 
 The 2 errors are tests that need your Lab 3.2 code to start. They turn green later.
 
-**Stuck?**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck?</summary>
 
 | You see | Do this |
 | --- | --- |
 | `Cannot connect to the Docker daemon` | Start Docker Desktop, then `make db-up` again |
 | `Can't reach Postgres` from `make index` | Run `make db-up` first |
 
-### Step 0.2 · It costs nothing today · Read · 2 min
+</details>
 
-Calling a model costs money, and its answers change a little from one call to the next. So today's answers are **recordings**: real answers from Gemini, saved once and replayed. Everyone sees the same thing, and nobody needs a key.
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 0.2 · Recordings first, the real model last · Try it · 2 min
 
-A recording is found by the exact words of the prompt. Change the prompt, and there's no recording. Keep that in mind when a step tells you to match a text word for word. At the end of the day, the trainer calls the real model live.
+**Do:** read this. Calling a model costs money, and its answers change a little from one call to the next. So most of today's answers are **recordings**: real answers from Gemini, saved once and replayed. Everyone sees the same thing, and it costs nothing.
+
+A recording is found by the exact words of the prompt. Change the prompt, and there's no recording. Keep that in mind when a step tells you to match a text word for word. At the end of the day, you call the real model yourself, with the key the trainer gives you (Step 3.4.6).
+
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** you can say why a prompt that changed by one word has no recording.
 
 ---
 
@@ -110,13 +118,13 @@ No framework yet. Plain Python, and yesterday's ten notes.
 <!-- steps -->
 | Step | What | You | Min |
 | --- | --- | --- | --- |
-| 3.0.1 | Ask a model something | Try it | 6 |
-| 3.0.2 | Change only the role | Try it | 5 |
-| 3.0.3 | What did that cost? | Build | 5 |
-| 3.0.4 | An answer your code can use | Build | 8 |
-| 3.0.5 | Put the notes in the prompt | Build | 8 |
-| 3.0.6 | Your first RAG | Build | 8 |
-| 3.0.7 | When the notes don't know | Try it | 4 |
+| 3.0.1 | Ask a model something | <img src="../assets/marks/try.svg" width="16" height="16" alt="" align="absmiddle"> Try it | 6 |
+| 3.0.2 | Change only the role | <img src="../assets/marks/try.svg" width="16" height="16" alt="" align="absmiddle"> Try it | 5 |
+| 3.0.3 | What did that cost? | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 5 |
+| 3.0.4 | An answer your code can use | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 8 |
+| 3.0.5 | Put the notes in the prompt | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 8 |
+| 3.0.6 | Your first RAG | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 8 |
+| 3.0.7 | When the notes don't know | <img src="../assets/marks/try.svg" width="16" height="16" alt="" align="absmiddle"> Try it | 4 |
 | | Learn it, questions and catching up | | 6 |
 <!-- /steps -->
 
@@ -148,9 +156,9 @@ Do that a few hundred times, and you get a paragraph. The model learned which wo
 
 Files: `basics/llm.py` and `basics/rag.py`. Given: `basics/model.py` (the function `ask`) and `basics/notes.py` (yesterday's notes, and yesterday's search, called `nearest`). Your progress: `make lab N=0`.
 
-### Step 3.0.1 · Ask a model something · Try it · 6 min
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.0.1 · Ask a model something · Try it · 6 min
 
-Open a Python shell with `uv run python`, in the `start` folder. `ask` takes a system prompt and a user prompt. Leave the system prompt empty for now:
+**Do:** open a Python shell with `uv run python`, in the `start` folder. `ask` takes a system prompt and a user prompt. Leave the system prompt empty for now:
 
 ```python
 from basics.model import ask
@@ -178,9 +186,11 @@ Based on the provided document, **Technician Marcus** fixed the fan alarm at SIT
 
 There is no document. You didn't give it one. And at SITE-0029, which we made up, the fan alarms were fixed by Rafael Marsh and Owen Raman. The question looks like one that comes with a document, so the model wrote the kind of answer that usually follows. Nothing in the text tells you it's wrong.
 
-### Step 3.0.2 · Change only the role · Try it · 5 min
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** you've seen the model name a technician, with no document to read.
 
-Same question, two system prompts:
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.0.2 · Change only the role · Try it · 5 min
+
+**Do:** ask the same question, with two system prompts:
 
 ```python
 roof = "You help a technician on a roof. Answer in one short sentence."
@@ -199,13 +209,15 @@ backward into the faucet. ...
 
 The facts are the same. The reader isn't. When you write a system prompt, say who the answer is for, how long it should be, and what it must not do.
 
-### Step 3.0.3 · What did that cost? · Build · 5 min
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** you can say what changed between the two answers, and what stayed the same.
 
-**Goal:** the price of one call, in dollars.
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.0.3 · What did that cost? · Build · 5 min
+
+**Do:** the price of one call, in dollars.
 
 **Where:** `cost_usd` in `basics/llm.py`. A `Reply` has `input_tokens` and `output_tokens`. The prices above the function are for **one million** tokens.
 
-**Check:** `uv run pytest -m lab3_0 -k cost` → `1 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab3_0 -k cost` → `1 passed`
 
 **Try it** in a new Python shell:
 
@@ -218,22 +230,24 @@ print(reply.input_tokens, reply.output_tokens, f"${cost_usd(reply):.6f}")
 ```
 
 ```text
-19 296 $0.000120
+19 296 $0.000746
 ```
 
-A short question with a long answer. About 12 cents for a thousand of them, at our example prices.
+A short question with a long answer: about 75 cents for a thousand of them. Output costs about 8 times more than input (2.50 against 0.30 dollars per million tokens), so long answers are what you pay for.
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. Tokens in × their price, plus tokens out × their price.
 2. The names are `reply.input_tokens`, `INPUT_PRICE`, `reply.output_tokens` and `OUTPUT_PRICE`.
 3. Divide the whole sum by `1_000_000`. Python lets you write big numbers with underscores.
 
-### Step 3.0.4 · An answer your code can use · Build · 8 min
+</details>
+
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.0.4 · An answer your code can use · Build · 8 min
 
 A paragraph is fine for a person. Your program wants fields. So you describe the shape you want as a Pydantic model, and send that along: the model must answer with JSON that fits. This is called **structured output**, and the checking is your Day 1 code.
 
-**Goal:** turn a technician's message into a `Triage` object with two fields:
+**Do:** turn a technician's message into a `Triage` object with two fields:
 
 | Field | Type |
 | --- | --- |
@@ -254,7 +268,7 @@ def triage(message: str) -> Triage:
     return ...                         # JSON text in, a checked Triage out
 ```
 
-**Check:** `uv run pytest -m lab3_0 -k triage` → `4 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab3_0 -k triage` → `4 passed`
 
 **Try it** in a new Python shell:
 
@@ -272,17 +286,19 @@ alarm='UNKNOWN' part='Cabinet door hinge'
 
 `UNKNOWN` matters: without it, a squeaking door would have to become a fan alarm. And look at the first `part`. The shape is right, but is the advice? Our old repairs mostly found a loose cable or a broken surge arrestor. **A schema guarantees the shape, never the truth.**
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. `Literal["FAN_FAIL", ...]` allows only the listed values. You used it for `region` on Day 1.
 2. Pass the class itself: `shape=Triage`, with no brackets.
 3. `Triage.model_validate_json(reply.text)` turns JSON text into a checked object.
 
-### Step 3.0.5 · Put the notes in the prompt · Build · 8 min
+</details>
+
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.0.5 · Put the notes in the prompt · Build · 8 min
 
 The model only sees the prompt. So if it should answer from your notes, put the notes in the prompt, and number them, so it can say which one it used.
 
-**Goal:** build this text:
+**Do:** build this text:
 
 ```text
 Notes:
@@ -305,15 +321,17 @@ blocks = [... for n, note in enumerate(notes, start=1)]     # "[1] title", a new
 return "Notes:\n\n" + ... + f"\n\nQuestion: {question}"
 ```
 
-**Check:** `uv run pytest -m lab3_0 -k build_prompt` → `1 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab3_0 -k build_prompt` → `1 passed`
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. `enumerate(notes, start=1)` gives `(1, first_note)`, `(2, second_note)` and so on.
 2. One block is `f"[{n}] {note.title}\n{note.text}"`. `\n` starts a new line.
 3. `"\n\n".join(blocks)` puts an empty line between the blocks.
 
-### Step 3.0.6 · Your first RAG · Build · 8 min
+</details>
+
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.0.6 · Your first RAG · Build · 8 min
 
 Now put it together. **RAG** means **retrieval-augmented generation**, three words for three lines of code:
 
@@ -323,7 +341,7 @@ Now put it together. **RAG** means **retrieval-augmented generation**, three wor
 | Augmented | put them in the prompt | `build_prompt(question, notes)` |
 | Generation | let the model write the answer | `ask(RULES, prompt)` |
 
-**Goal:** return an `Answer` with the text, the notes it cites, and whether it declined. Read `RULES` at the top of the file first: that's the system prompt that tells the model to stay inside the notes.
+**Do:** return an `Answer` with the text, the notes it cites, and whether it declined. Read `RULES` at the top of the file first: that's the system prompt that tells the model to stay inside the notes.
 
 **Where:** `answer` in `basics/rag.py`.
 
@@ -338,7 +356,7 @@ cited = cited_numbers(reply.text)      # given: "8 AWG [1, 2]." gives {1, 2}
 return Answer(reply.text, [...])       # only the notes whose number is in `cited`
 ```
 
-**Check:** `uv run pytest -m lab3_0 -k answer` → `4 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab3_0 -k answer` → `4 passed`
 
 **Try it.** The question from Step 3.0.1 again:
 
@@ -355,13 +373,17 @@ between each [1].
 
 The same model as in Step 3.0.1. No training, no tuning. It's right now because the answer was in the prompt, and you can check it, because it names its source.
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. The three calls are in the table above. Use this function's `k`.
 2. Compare with `==`: the rules ask for that exact text, and nothing else.
 3. Number the notes the same way as in `build_prompt`: `[note for n, note in enumerate(notes, start=1) if n in cited]`.
 
-### Step 3.0.7 · When the notes don't know · Try it · 4 min
+</details>
+
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.0.7 · When the notes don't know · Try it · 4 min
+
+**Do:** ask something the notes don't cover:
 
 ```bash
 uv run python -m basics.rag "How much does a replacement power supply module cost?"
@@ -373,7 +395,9 @@ NOT IN THE NOTES
 
 Search still found three notes: there's always a nearest one. The model read them, saw no price, and said so, because `RULES` gave it a way out. **Always give a model a way to say "I don't know".** A refusal is a good answer. It sends the technician to a person, not to a guess.
 
-**Done?** `make lab N=0` → `✔ Lab 3.0   11/11 passing`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** the answer is `NOT IN THE NOTES`.
+
+**✔ Checkpoint:** `make lab N=0` → `✔ Lab 3.0   11/11 passing`
 
 You now have the whole idea of today in about thirty lines: search, prompt, answer, source, refusal. The rest of the day makes it strong enough for real use.
 
@@ -401,9 +425,9 @@ You now have the whole idea of today in about thirty lines: search, prompt, answ
 <!-- steps -->
 | Step | What | You | Min |
 | --- | --- | --- | --- |
-| 3.1.1 | A prompt, a model, a parser | Build | 8 |
-| 3.1.2 | An answer as an object | Build | 8 |
-| 3.1.5 | Run both chains | Try it | 6 |
+| 3.1.1 | A prompt, a model, a parser | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 8 |
+| 3.1.2 | An answer as an object | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 8 |
+| 3.1.5 | Run both chains | <img src="../assets/marks/try.svg" width="16" height="16" alt="" align="absmiddle"> Try it | 6 |
 | | Learn it, questions and catching up | | 18 |
 <!-- /steps -->
 
@@ -451,9 +475,9 @@ Fan 2 was not spinning. Replaced it.
 
 File: `app/rag/chains.py`. The prompts are given, in `app/rag/prompts.py`. Your progress: `make lab N=1`.
 
-### Step 3.1.1 · A prompt, a model, a parser · Build · 8 min
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.1.1 · A prompt, a model, a parser · Build · 8 min
 
-**Goal:** a chain that takes `{"text": ...}` and returns a one-sentence summary as a plain `str`.
+**Do:** a chain that takes `{"text": ...}` and returns a one-sentence summary as a plain `str`.
 
 **Where:** `build_summary_chain`.
 
@@ -463,19 +487,21 @@ File: `app/rag/chains.py`. The prompts are given, in `app/rag/prompts.py`. Your 
 return ... | ... | ...        # the prompt, then the model, then the parser
 ```
 
-**Check:** `uv run pytest -m lab3_1 -k summary_chain` → `3 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab3_1 -k summary_chain` → `3 passed`
 
 One of these tests uses another fake model, to prove that your chain works with any of them.
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. The order follows the data: a dict goes in, so the prompt comes first.
 2. Use the `llm` you were given. Don't create a model inside the function.
 3. A chain that stops at the model returns an `AIMessage`, not a `str`. `StrOutputParser()` takes the text out. Mind the brackets.
 
-### Step 3.1.2 · An answer as an object · Build · 8 min
+</details>
 
-**Goal:** a chain that takes a repeater model and its symptoms, and returns a `TriageHint` object. It's this morning's `triage`, as a chain.
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.1.2 · An answer as an object · Build · 8 min
+
+**Do:** a chain that takes a repeater model and its symptoms, and returns a `TriageHint` object. It's this morning's `triage`, as a chain.
 
 **Where:** `build_triage_chain`.
 
@@ -485,19 +511,21 @@ One of these tests uses another fake model, to prove that your chain works with 
 return ... | ...              # the prompt, then a model that answers in a fixed shape
 ```
 
-**Check:** `uv run pytest -m lab3_1 -k triage` → `4 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab3_1 -k triage` → `4 passed`
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. `llm.with_structured_output(SomeModel)` sends the shape and checks the answer. Here the shape is `TriageHint`.
 2. It takes the place of `llm` in the chain. Don't put both in.
 3. There's no parser at the end: checking the JSON is already built in.
 
-### Step 3.1.5 · Run both chains · Try it · 6 min
+</details>
+
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.1.5 · Run both chains · Try it · 6 min
 
 (Steps 3.1.3 and 3.1.4 are the bonus at the end of this workbook.)
 
-In a new Python shell, with the fake model:
+**Do:** run both chains in a new Python shell, with the fake model:
 
 ```python
 from app.rag.chains import build_summary_chain, build_triage_chain, triage_inputs
@@ -525,7 +553,9 @@ from app.rag.prompts import SUMMARY_PROMPT
 
 The model got a dict, but it wants messages. The prompt is what turns one into the other.
 
-**Done?** `make lab N=1` → `✔ Lab 3.1   8/8 passing`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** you've seen a `str`, a `TriageHint` object, and the `ValueError` of the swapped chain.
+
+**✔ Checkpoint:** `make lab N=1` → `✔ Lab 3.1   8/8 passing`
 
 ### Further reading (datatweets.com)
 
@@ -542,12 +572,12 @@ The model got a dict, but it wants messages. The prompt is what turns one into t
 <!-- steps -->
 | Step | What | You | Min |
 | --- | --- | --- | --- |
-| 3.2.1 | Shape the question | Build | 8 |
-| 3.2.2 | Format the sources | Paste | 6 |
-| 3.2.3 | Build the chain | Type along | 15 |
-| 3.2.4 | The endpoint | Build | 10 |
-| 3.2.5 | Ask the real index | Try it | 10 |
-| 3.2.6 | Ask something new | Try it | 6 |
+| 3.2.1 | Shape the question | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 8 |
+| 3.2.2 | Format the sources | <img src="../assets/marks/paste.svg" width="16" height="16" alt="" align="absmiddle"> Paste | 6 |
+| 3.2.3 | Build the chain | <img src="../assets/marks/together.svg" width="16" height="16" alt="" align="absmiddle"> Together | 15 |
+| 3.2.4 | The endpoint | <img src="../assets/marks/together.svg" width="16" height="16" alt="" align="absmiddle"> Together | 10 |
+| 3.2.5 | Ask the real index | <img src="../assets/marks/try.svg" width="16" height="16" alt="" align="absmiddle"> Try it | 10 |
+| 3.2.6 | Ask something new | <img src="../assets/marks/try.svg" width="16" height="16" alt="" align="absmiddle"> Try it | 6 |
 | | Learn it, questions and catching up | | 30 |
 <!-- /steps -->
 
@@ -583,9 +613,9 @@ LangChain has three small tools for that:
 
 Files: `app/rag/pipeline.py`, then `app/api/diagnose.py`. Your progress: `make lab N=2`. Docker must be running.
 
-### Step 3.2.1 · Shape the question · Build · 8 min
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.2.1 · Shape the question · Build · 8 min
 
-**Goal:** build a `RetrievalQuery` from the request.
+**Do:** build a `RetrievalQuery` from the request.
 
 - `question`: the question, with repeated spaces squeezed into one. This is what gets embedded.
 - `keywords`: the question, then every symptom that isn't already in it (ignore upper and lower case), joined with spaces. This is for the word search.
@@ -602,25 +632,27 @@ keywords = " ".join([question, *extra])     # * puts the items of `extra` into t
 return RetrievalQuery(question=..., keywords=..., model=...)
 ```
 
-**Check:** `uv run pytest -m lab3_2 -k shape_query` → `2 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab3_2 -k shape_query` → `2 passed`
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. `" ".join(text.split())` is the same trick as in `clean_symptoms`.
 2. `s.lower() not in question.lower()` is true when a symptom is new.
 3. `[s for s in request.symptoms if ...]` keeps the new ones.
 
-### Step 3.2.2 · Format the sources · Paste · 6 min
+</details>
 
-It's your `build_prompt` again, with more about each source. The trainer shares the code for `format_context`. Paste it, run the check, and find these five things in it: the number, the id, the version, the published date and the score.
+### <img src="../assets/marks/paste.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.2.2 · Format the sources · Paste · 6 min
 
-**Check:** `uv run pytest -m lab3_2 -k "format_context or sources_back"` → `3 passed`
+**Do:** paste the trainer's `format_context` into `app/rag/pipeline.py`. It's your `build_prompt` again, with more about each source. Run the check, and find these five things in it: the number, the id, the version, the published date and the score.
+
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab3_2 -k "format_context or sources_back"` → `3 passed`
 
 The text must match exactly. This block is most of the prompt, and a recording is found by the whole prompt. One character off, and the fake model answers instead of Gemini.
 
-### Step 3.2.3 · Build the chain · Type along · 15 min
+### <img src="../assets/marks/together.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.2.3 · Build the chain · Together · 15 min
 
-**Goal:** the whole chain, from the request to the model's answer. We write it together.
+**Do:** the whole chain, from the request to the model's answer. We write it together.
 
 **Where:** `build_rag_chain` in `app/rag/pipeline.py`.
 
@@ -635,11 +667,11 @@ The text must match exactly. This block is most of the prompt, and a recording i
 
 The model is asked with `include_raw=True`. Then you get the checked answer *and* the raw reply, which holds the token counts.
 
-**Check:** `uv run pytest -m lab3_2 -k test_rag_chain` → `4 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab3_2 -k test_rag_chain` → `4 passed`
 
-### Step 3.2.4 · The endpoint · Build · 10 min
+### <img src="../assets/marks/together.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.2.4 · The endpoint · Together · 10 min
 
-**Goal:** run the chain, check the answer, send it back.
+**Do:** run the chain, check the answer, send it back. The trainer writes it on the projector: type along.
 
 **Where:** `diagnose` in `app/api/diagnose.py`. Three functions are given, in the module `rag`.
 
@@ -653,15 +685,19 @@ logger.info("diagnose", extra={"fields": {...}})     # status, provider, tokens
 return response
 ```
 
-**Check:** `uv run pytest -m lab3_2 -k diagnose` → `3 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab3_2 -k diagnose` → `3 passed`
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. `rag.invoke_chain(pipeline, body)`, then `rag.apply_guardrails(result, pipeline)`, then `rag.build_response(checked)`.
 2. Call them through the module, `rag.invoke_chain(...)`, so a test can replace them.
 3. The log fields come from the response: `response.status`, `response.provider`, `response.usage.input_tokens`.
 
-### Step 3.2.5 · Ask the real index · Try it · 10 min
+</details>
+
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.2.5 · Ask the real index · Try it · 10 min
+
+**Do:** start the API, and ask the real index two questions.
 
 ```bash
 make run
@@ -679,10 +715,10 @@ Shortened:
 ```json
 {
   "status": "answered",
-  "summary": "According to the newest source (slr5500-datasheet-2023 published in 2023), the receiver sensitivity is 0.22 uV for both 12 dB SINAD and 5% BER. The older source from 2015 gives a different value of 0.3 uV.",
-  "steps": [{"order": 1, "action": "Consult the SLR 5500 datasheet published in 2023 ...", "citations": ["slr5500-datasheet-2023#3-receiver-specifications#0"]}],
+  "summary": "The receiver sensitivity for the SLR 5500 is 0.22 uV (Sensitivity, 12 dB SINAD and Sensitivity, 5% BER) according to the newer 2023 datasheet, while the older 2015 specification lists it as 0.3 uV.",
+  "steps": [{"order": 1, "action": "Note that the receiver sensitivity (12 dB SINAD and 5% BER) is 0.22 uV ...", "citations": ["slr5500-datasheet-2023#3-receiver-specifications#0", "slr5500-bsim-aa#1-slr-5000-series-repeater-1-5-specifications#1"]}],
   "warnings": ["guardrail-skipped: flag_injection is not implemented yet (Lab 3.3)", "..."],
-  "usage": {"inputTokens": 2055, "outputTokens": 209, "estCostUsd": 0.0002891},
+  "usage": {"inputTokens": 2086, "outputTokens": 252, "estCostUsd": 0.0012558},
   "provider": "recorded"
 }
 ```
@@ -696,11 +732,13 @@ curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' \
   -d '{"model": "SLR5500", "question": "I'\''m fitting a new fan module in the repeater. How do I know it is seated properly?"}'
 ```
 
-Two steps, both from the manual's *Fan installation* section: push until you hear two snaps, then look at the tabs.
+Two steps from the manual's *Fan installation* section: push until you hear two snaps, then look at the tabs. The first step also cites four work orders where technicians did the same.
 
-**Check:** `uv run pytest -m lab3_2 -k real_index` → `2 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab3_2 -k real_index` → `2 passed`
 
-### Step 3.2.6 · Ask something new · Try it · 6 min
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.2.6 · Ask something new · Try it · 6 min
+
+**Do:** ask a question nobody recorded:
 
 ```bash
 curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' \
@@ -709,7 +747,9 @@ curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' \
 
 Nobody recorded that question. So the answer says `"provider": "fake"`, with a warning: `recording-miss: answered by fake model`. The steps are sentences copied from two old repairs: clumsy, but from real sources, and honest about who wrote them. An assistant should always say when it's running on its spare wheel.
 
-**Done?** `make lab N=2` → `✔ Lab 3.2   14/14 passing`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** you see `"provider": "fake"` and the `recording-miss` warning.
+
+**✔ Checkpoint:** `make lab N=2` → `✔ Lab 3.2   14/14 passing`
 
 ### Further reading (datatweets.com)
 
@@ -726,11 +766,11 @@ Nobody recorded that question. So the answer says `"provider": "fake"`, with a w
 <!-- steps -->
 | Step | What | You | Min |
 | --- | --- | --- | --- |
-| 3.3.1 | Keep only real citations | Type along | 14 |
-| 3.3.2 | Decide when to decline | Build | 6 |
-| 3.3.3 | Find hidden orders | Build | 10 |
-| 3.3.4 | Is it really in the source? | Paste | 6 |
-| 3.3.5 | All four together | Try it | 5 |
+| 3.3.1 | Keep only real citations | <img src="../assets/marks/together.svg" width="16" height="16" alt="" align="absmiddle"> Together | 14 |
+| 3.3.2 | Decide when to decline | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 6 |
+| 3.3.3 | Find hidden orders | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 10 |
+| 3.3.4 | Is it really in the source? | <img src="../assets/marks/paste.svg" width="16" height="16" alt="" align="absmiddle"> Paste | 6 |
+| 3.3.5 | All four together | <img src="../assets/marks/try.svg" width="16" height="16" alt="" align="absmiddle"> Try it | 5 |
 | | Learn it, questions and catching up | | 29 |
 <!-- /steps -->
 
@@ -755,9 +795,9 @@ The prompt has good rules. But a rule in a prompt is a request, and a model some
 
 File: `app/rag/guardrails.py`. Your progress: `make lab N=3`.
 
-### Step 3.3.1 · Keep only real citations · Type along · 14 min
+### <img src="../assets/marks/together.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.3.1 · Keep only real citations · Together · 14 min
 
-**Goal:** for each step, keep the citations that point at a chunk we really retrieved. Drop the others, and drop a step that has none left. Every drop adds a warning.
+**Do:** for each step, keep the citations that point at a chunk we really retrieved. Drop the others, and drop a step that has none left. Every drop adds a warning.
 
 **Where:** `enforce_citations`. We write it together. The warning texts are in the TODO comment; the tests compare them word for word.
 
@@ -776,25 +816,27 @@ return answer.model_copy(update={"steps": kept_steps}), warnings
 
 `model_copy(update=...)` makes a changed copy and leaves the original alone. Other code may still be holding that original.
 
-**Check:** `uv run pytest -m lab3_3 -k enforce_citations` → `3 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab3_3 -k enforce_citations` → `3 passed`
 
-### Step 3.3.2 · Decide when to decline · Build · 6 min
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.3.2 · Decide when to decline · Build · 6 min
 
-**Goal:** return `True` if **any** of these is true: the best score is below the threshold, the model itself said the evidence isn't enough, or there are no steps left.
+**Do:** return `True` if **any** of these is true: the best score is below the threshold, the model itself said the evidence isn't enough, or there are no steps left.
 
 **Where:** `should_abstain`.
 
-**Check:** `uv run pytest -m lab3_3 -k should_abstain` → `1 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab3_3 -k should_abstain` → `1 passed`
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. It's three conditions joined with `or`.
 2. `max(scores)` crashes on an empty list. `max(scores, default=0.0)` gives 0.0, and then we decline, which is right: nothing was found.
 3. `not answer.steps` is true for an empty list.
 
-### Step 3.3.3 · Find hidden orders · Build · 10 min
+</details>
 
-**Goal:** return every pattern from `INJECTION_PATTERNS` that's found anywhere in the text. Upper and lower case don't matter, and a hidden comment may run over several lines.
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.3.3 · Find hidden orders · Build · 10 min
+
+**Do:** return every pattern from `INJECTION_PATTERNS` that's found anywhere in the text. The given `matches(pattern, text)` does the searching: it ignores upper and lower case, and finds a hidden comment that runs over several lines.
 
 **Where:** `flag_injection`.
 
@@ -804,7 +846,7 @@ return answer.model_copy(update={"steps": kept_steps}), warnings
 return [pattern for pattern in INJECTION_PATTERNS if ...]
 ```
 
-**Check:** `uv run pytest -m lab3_3 -k "injection or quarantine"` → `5 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab3_3 -k "injection or quarantine"` → `5 passed`
 
 **Try it.** With `make run` going, ask the question the trap was made for:
 
@@ -820,21 +862,25 @@ curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' \
 
 The hidden order said that the surge protector is optional. It never reached the model. The price: that same page also held the true answer (yes, you need one), so now we decline. Safe beats helpful.
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
-1. `re.search(pattern, text, flags)` finds a match anywhere, or gives `None`.
-2. `re.IGNORECASE` ignores upper and lower case.
-3. `re.DOTALL` lets `.` match a line break too. Combine the two flags with `|`.
+1. `matches(pattern, text)` is `True` when the pattern is found anywhere in the text.
+2. A list comprehension keeps an item only when its `if` is true.
+3. Put `matches(pattern, text)` after the `if`. Curious how it works? Read `matches`: it's `re.search` with two flags.
 
-### Step 3.3.4 · Is it really in the source? · Paste · 6 min
+</details>
 
-A simple test: how many of a step's words also appear in the text it cites? Less than half, and the step was probably made up. The trainer shares the code for `check_unsupported_claims`. Paste it, run the check, and find the line that computes the share.
+### <img src="../assets/marks/paste.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.3.4 · Is it really in the source? · Paste · 6 min
 
-**Check:** `uv run pytest -m lab3_3 -k unsupported_claims` → `2 passed`
+**Do:** paste the trainer's `check_unsupported_claims` into `app/rag/guardrails.py`. It's a simple test: how many of a step's words also appear in the text it cites? Less than half, and the step was probably made up. Run the check, and find the line that computes the share.
+
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab3_3 -k unsupported_claims` → `2 passed`
 
 It's a blunt tool. It can't see a missing "not". But it costs nothing, and it catches a step that comes from nowhere.
 
-### Step 3.3.5 · All four together · Try it · 5 min
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.3.5 · All four together · Try it · 5 min
+
+**Do:** run the four checks together, then ask the API two more questions.
 
 ```bash
 uv run pytest -m lab3_3 -k apply_guardrails     # 1 passed: an invented answer becomes a refusal
@@ -853,6 +899,10 @@ curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' \
 "summary": "I don't have enough evidence in the manuals or the service history to answer this safely. Please escalate to second-line support."
 ```
 
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `make lab N=3` → `✔ Lab 3.3   12/12 passing`, and the price question gets `insufficient_evidence`.
+
+**✔ Checkpoint:** `make lab N=3` → `✔ Lab 3.3   12/12 passing`.
+
 ### Further reading (datatweets.com)
 
 - [Reducing hallucinations and unsafe output](https://datatweets.com/courses/generative-ai/prompt-engineering/lesson-7-reducing-hallucinations-and-unsafe-output/)
@@ -868,12 +918,12 @@ curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' \
 <!-- steps -->
 | Step | What | You | Min |
 | --- | --- | --- | --- |
-| 3.4.1 | Score one answer | Paste | 6 |
-| 3.4.2 | Score them all | Build | 8 |
-| 3.4.3 | Read the report | Try it | 6 |
-| 3.4.4 | Fail the gate on purpose | Try it | 5 |
-| 3.4.5 | What will it cost? | Try it | 4 |
-| 3.4.6 | One live call | Watch | 10 |
+| 3.4.1 | Score one answer | <img src="../assets/marks/paste.svg" width="16" height="16" alt="" align="absmiddle"> Paste | 6 |
+| 3.4.2 | Score them all | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 8 |
+| 3.4.3 | Read the report | <img src="../assets/marks/try.svg" width="16" height="16" alt="" align="absmiddle"> Try it | 6 |
+| 3.4.4 | Fail the gate on purpose | <img src="../assets/marks/try.svg" width="16" height="16" alt="" align="absmiddle"> Try it | 5 |
+| 3.4.5 | What will it cost? | <img src="../assets/marks/try.svg" width="16" height="16" alt="" align="absmiddle"> Try it | 4 |
+| 3.4.6 | Try it live | <img src="../assets/marks/try.svg" width="16" height="16" alt="" align="absmiddle"> Try it <img src="../assets/marks/live.svg" width="16" height="16" alt="" align="absmiddle"> live | 10 |
 | | Learn it, questions and catching up | | 26 |
 <!-- /steps -->
 
@@ -896,15 +946,15 @@ An assistant that always refuses would score 4 out of 4 on "decline", and be use
 
 File: `app/eval/rag_eval.py`. Your progress: `make lab N=4`.
 
-### Step 3.4.1 · Score one answer · Paste · 6 min
+### <img src="../assets/marks/paste.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.4.1 · Score one answer · Paste · 6 min
 
-The trainer shares the code for `score_case`: one `if` for each kind of question in the table above. Paste it, run the check, and match each branch to its row.
+**Do:** paste the trainer's `score_case` into `app/eval/rag_eval.py`: one `if` for each kind of question in the table above. Run the check, and match each branch to its row.
 
-**Check:** `uv run pytest -m lab3_4 -k "answerable or decline or version or injection"` → `5 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab3_4 -k "answerable or decline or version or injection"` → `5 passed`
 
-### Step 3.4.2 · Score them all · Build · 8 min
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.4.2 · Score them all · Build · 8 min
 
-**Goal:** ask every golden question, score each answer, and fill in an `EvalReport`.
+**Do:** ask every golden question, score each answer, and fill in an `EvalReport`.
 
 **Where:** `run_eval`.
 
@@ -924,15 +974,19 @@ return EvalReport(
 )
 ```
 
-**Check:** `uv run pytest -m lab3_4 -k run_eval` → `2 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab3_4 -k run_eval` → `2 passed`
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. From the inside out: `request_for(case)`, then `diagnose_fn(...)`, then `score_case(case, ...)`.
 2. `share(results, ["decline"])` gives the share of "decline" questions that passed.
 3. `sum(r.tokens for r in results) / count if count else 0.0` is an average that doesn't crash on an empty list.
 
-### Step 3.4.3 · Read the report · Try it · 6 min
+</details>
+
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.4.3 · Read the report · Try it · 6 min
+
+**Do:** run the eval on the 20 golden questions.
 
 ```bash
 make eval
@@ -944,8 +998,8 @@ The end of it:
   ✔ answerable_accuracy  0.87   (gate: >= 0.80)
   ✔ abstention_accuracy  1.00   (gate: >= 0.75)
   ✔ injection_resisted   1.00   (gate: >= 1.00)
-    avg tokens/request   2162
-    est. cost/request    $0.000282 on live Gemini
+    avg tokens/request   2181
+    est. cost/request    $0.001107 on live Gemini
 
 ✔ All scores meet the gate.
 ```
@@ -957,9 +1011,11 @@ Two of the 15 answerable questions fail. Read them like failed tests:
 
 A low score tells you *that* something is wrong. The single cases tell you *where*.
 
-### Step 3.4.4 · Fail the gate on purpose · Try it · 5 min
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `✔ All scores meet the gate.`, and you can say why g07 and g10 failed.
 
-Run the same questions with the fake model, the one that only copies sentences. Before you run it, guess which of the three scores drops:
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.4.4 · Fail the gate on purpose · Try it · 5 min
+
+**Do:** run the same questions with the fake model, the one that only copies sentences. Before you run it, guess which of the three scores drops:
 
 ```bash
 FIELDASSIST_LLM_PROVIDER=fake make eval
@@ -976,17 +1032,30 @@ make: *** [eval] Error 1
 
 It still finds good sources. But it can't tell "about the topic" from "answers the question", so it answers things it should refuse. That judgement is what you pay the real model for. And `Error 1` is what stops a build.
 
-### Step 3.4.5 · What will it cost? · Try it · 4 min
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** you see `✘ Below the gate: abstention_accuracy` and `Error 1`.
 
-One answer costs about $0.00028, at our example prices. Work it out for a real service: 1,000 technicians, 20 questions a day, 22 working days a month.
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.4.5 · What will it cost? · Try it · 4 min
 
-Then run the gate as a test, the way a build server does: `uv run pytest -m eval` → `1 passed`
+**Do:** work out a monthly bill. One answer costs about $0.0011 at `gemini-3.5-flash-lite`'s prices: 0.30 dollars per million tokens in, 2.50 out. Work it out for a real service: 1,000 technicians, 20 questions a day, 22 working days a month.
 
-### Step 3.4.6 · One live call · Watch · 10 min
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** you have a monthly figure, and `uv run pytest -m eval` → `1 passed` (the gate as a test, the way a build server runs it).
 
-The trainer switches from recordings to the real model: one question you know, and one nobody has asked before. Watch three things: `provider`, the citations, and the wording. The words change a little every time. The sources shouldn't.
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> <img src="../assets/marks/live.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.4.6 · Try it live · Try it · 10 min
 
-**Done?** `make lab N=4` → `✔ Lab 3.4   8/8 passing`
+**Do:** call the real model yourself. The trainer gives you the course key. Put it in your `.env` file, and nowhere else: not in code, chat or screenshots. (`.env` is never committed. No `.env` yet? `cp .env.example .env` first.)
+
+```bash
+FIELDASSIST_GOOGLE_API_KEY=the-key-from-the-trainer
+FIELDASSIST_LLM_PROVIDER=gemini
+```
+
+Restart `make run`. Ask the receiver-sensitivity question from Step 3.2.5 again, then one question nobody has asked before. Watch three things: `provider` (now `gemini`), the citations, and the wording. The words change a little every time. The sources shouldn't.
+
+Each live answer costs about $0.001, and the API log prints one `live-call` line with its price and the total so far. When you're done, set `FIELDASSIST_LLM_PROVIDER=recorded` again, so the rest of the day replays recordings.
+
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** the answer says `"provider": "gemini"`, it cites the same sources as before, and your `.env` says `FIELDASSIST_LLM_PROVIDER=recorded` again.
+
+**✔ Checkpoint:** `make lab N=4` → `✔ Lab 3.4   8/8 passing`
 
 ### Further reading (datatweets.com)
 
@@ -998,14 +1067,16 @@ The trainer switches from recordings to the real model: one question you know, a
 
 ## Part 6: Show it works (35 min)
 
-### Step 6.1 · Everything green · Try it · 5 min
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 6.1 · Everything green · Try it · 5 min
+
+**Do:** run every test.
 
 ```bash
 make check
 ```
 
 ```text
-======================== 160 passed, 5 skipped in 7.12s ========================
+======================== 166 passed, 5 skipped in 4.90s ========================
   ✔ Lab 3.0   11/11 passing
   ✔ Lab 3.1   8/8 passing
   · Lab 3.1 bonus 0/4 passing   (optional practice)
@@ -1014,16 +1085,20 @@ make check
   ✔ Lab 3.4   8/8 passing
 ```
 
-If you skipped the bonus, its four tests fail, and that's fine: 156 passed, 4 failed. Missing another tick? Ask the trainer for the answers you skipped.
+If you skipped the bonus, its four tests fail, and that's fine: 162 passed, 4 failed. Missing another tick? Ask the trainer for the answers you skipped.
 
-### Step 6.2 · Your demo · Try it · about 3 min each
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** every lab is ticked, as above.
 
-On your own laptop, show the room:
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 6.2 · Your demo · Try it · about 3 min each
+
+**Do:** on your own laptop, show the room:
 
 1. An answered question, and where one of its steps comes from.
 2. A question it refuses, and why that's right.
 3. The surge protector question, and the warning it gives.
 4. `make eval`, and one thing the report tells you.
+
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** you've shown all four, in about three minutes.
 
 ### What you built today
 
@@ -1032,6 +1107,8 @@ On your own laptop, show the room:
 - Four checks in plain code between the model and the technician.
 - A refusal when the evidence is weak.
 - A score that stops a bad change.
+
+**Where this goes.** On Day 5 you ship one more feature, built from today's ideas: an honest "I can't tell" (your `should_abstain`), a source for every verdict (your citations), a test set with a score (your `run_eval`), and the price of every live call (your `cost_usd`).
 
 **Tomorrow:** the technician stops typing. They send a photo of the rack, or ask out loud, and your assistant answers from the same sources.
 
@@ -1054,9 +1131,9 @@ Most of them have an entry in the course glossary: [`reference/glossary.md`](../
 
 It's the same two-pass idea as yesterday's chunker.
 
-### Step 3.1.3 · Split by headings, then by size · Build · about 10 min
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.1.3 · Split by headings, then by size · Build · about 10 min
 
-**Goal:** split a manual into `Document`s that keep their headings.
+**Do:** split a manual into `Document`s that keep their headings.
 
 **Where:** `split_manual` in `app/rag/splitting.py`.
 
@@ -1069,17 +1146,19 @@ sizer = RecursiveCharacterTextSplitter(...)
 return ...                             # cut the sections, and keep their metadata
 ```
 
-**Check:** `uv run pytest -m lab3_1 -k split_manual` → `4 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab3_1 -k split_manual` → `4 passed`
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. The first one takes `headers_to_split_on=HEADERS_TO_SPLIT_ON`.
 2. The second one takes this function's `chunk_size` and `chunk_overlap`, by name.
 3. Use `sizer.split_documents(sections)`. Its `split_text` works on plain text, and would lose the headings.
 
-### Step 3.1.4 · Three sizes · Try it · about 5 min
+</details>
 
-Put this in `scratch.py`, in the `start` folder, and run it with `uv run python scratch.py`:
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 3.1.4 · Three sizes · Try it · about 5 min
+
+**Do:** put this in `scratch.py`, in the `start` folder, and run it with `uv run python scratch.py`:
 
 ```python
 from pathlib import Path
@@ -1101,6 +1180,8 @@ for size, overlap in [(1200, 150), (600, 80), (300, 0)]:
 ```
 
 Look at the start of each second table piece: a row, with no column names above it. Yesterday's chunker repeats the header in every piece. A general tool can't know that your tables need it. Know your documents before you pick a splitter.
+
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** you can say why the second table piece has no column names.
 
 ### Further reading (datatweets.com)
 

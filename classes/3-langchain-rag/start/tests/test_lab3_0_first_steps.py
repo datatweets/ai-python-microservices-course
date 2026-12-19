@@ -31,9 +31,9 @@ def need_fields() -> None:
 
 
 def test_cost_uses_both_prices() -> None:
-    assert cost_usd(Reply("", 1_000_000, 0)) == pytest.approx(0.10), "A million tokens in: $0.10"
-    assert cost_usd(Reply("", 0, 1_000_000)) == pytest.approx(0.40), "A million tokens out: $0.40"
-    assert cost_usd(Reply("", 917, 51)) == pytest.approx(0.0001121)
+    assert cost_usd(Reply("", 1_000_000, 0)) == pytest.approx(0.30), "A million tokens in: $0.30"
+    assert cost_usd(Reply("", 0, 1_000_000)) == pytest.approx(2.50), "A million tokens out: $2.50"
+    assert cost_usd(Reply("", 917, 51)) == pytest.approx(0.0004026)
 
 
 # ---- Step 3.0.4: a fixed shape ----

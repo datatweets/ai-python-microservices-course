@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from functools import lru_cache
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import SecretStr
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -56,12 +56,18 @@ class Settings(BaseSettings):
     # fake = FakeDiagnosisLLM, deterministic and extractive; gemini = live calls (costs money).
     llm_provider: Literal["fake", "recorded", "gemini"] = "recorded"
     llm_model: str = "gemini-3.5-flash-lite"
-    llm_max_output_tokens: int = 512
+    llm_max_output_tokens: int = 1024  # live answers with long citation ids reach about 500
     llm_timeout_seconds: float = 20.0
-    # Price per million tokens, for the estCostUsd number. PLACEHOLDERS, NOT CONFIRMED: these
-    # are Gemini 2.5 Flash-Lite list prices. Confirm gemini-3.5-flash-lite's price before quoting.
-    llm_input_usd_per_million: float = 0.10
-    llm_output_usd_per_million: float = 0.40
+    # Dollars per million tokens, for estCostUsd and the live-call log. gemini-3.5-flash-lite,
+    # paid tier (Google AI Studio pricing page, checked 2026-12-19). The same price covers
+    # text, image and audio input, so vision and speech-to-text use it too. Output includes
+    # thinking tokens. Prices change: check before you quote them.
+    llm_input_usd_per_million: float = 0.30
+    llm_output_usd_per_million: float = 2.50
+    # gemini-3.8-flash-lite-tts from 1 January 2027 (until then $0.50 and $6.00): text in,
+    # audio out. 10 s of speech is about 250 output tokens, so about $0.003.
+    tts_input_usd_per_million: float = 1.00
+    tts_output_usd_per_million: float = 12.00
     # How many chunks the retriever hands to the model.
     rag_top_k: int = 5
     # Abstain when no retrieved chunk is at least this similar to the question (cosine
@@ -71,6 +77,18 @@ class Settings(BaseSettings):
     abstain_local_score_threshold: float = 0.12
     # Where recordings live. None = data/recordings/rag in the course data folder.
     recordings_dir: str | None = None
+
+    @model_validator(mode="after")
+    def live_questions_get_live_embeddings(self) -> Self:
+        """Live mode embeds each new question live too (about $0.000003 a question).
+
+        The shipped vectors only know the questions asked before. A new question would fall
+        back to rough local vectors and find worse sources. Set FIELDASSIST_EMBEDDING_PROVIDER
+        yourself to choose otherwise.
+        """
+        if self.llm_provider == "gemini" and "embedding_provider" not in self.model_fields_set:
+            self.embedding_provider = "gemini"
+        return self
 
 
 @lru_cache

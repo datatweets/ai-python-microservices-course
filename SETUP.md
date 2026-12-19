@@ -291,21 +291,23 @@ Our Redis keeps nothing on disk (`docker-compose.yml` starts it with `--save "" 
 
 ## Recorded, fake and live model responses
 
-Retrieval uses the shipped embeddings. From the diagnosis day, `recorded` replays shipped model responses and reports when it falls back to a fake. `fake` generates deterministic responses for tests. `gemini` makes live calls and needs an approved account. The labs use local data and need no model key.
+Retrieval uses the shipped embeddings. From Day 3, `recorded` replays shipped model responses and reports when it falls back to a fake. `fake` generates deterministic responses for tests. `gemini` makes live calls and needs the course key. The labs use local data and need no key; the "Try it live" steps at the end of Days 3 and 4, and Day 5, use the key.
 
-To try live answers, when your trainer says your company allows it:
+To go live:
 
-1. Get an API key from your trainer (or from Google AI Studio, if your company approves it).
-2. Put it in the `.env` file of the day's `start/` folder, never in code:
+1. Get the course key from your trainer.
+2. Put it in the `.env` file of the day's `start/` folder, never in code. No `.env` yet? `cp .env.example .env` first. Then:
 
    ```bash
    FIELDASSIST_LLM_PROVIDER=gemini
-   FIELDASSIST_GOOGLE_API_KEY=your-key-here
+   FIELDASSIST_GOOGLE_API_KEY=the-key-from-the-trainer
    ```
 
 3. Restart the API (`make run`).
 
-> **Never commit your key.** `.env` is listed in `.gitignore`, so `git status` shouldn't show it. If it ever does, stop and ask the trainer. Never paste company data into a lab: send only the course's synthetic data.
+Live mode also embeds each new question live, because the shipped vectors only know the questions asked before. Each live call writes one `live-call` line to the API log with its price and the total so far. To go back, set `FIELDASSIST_LLM_PROVIDER=recorded` and restart.
+
+> **Never commit or share the key.** `.env` is listed in `.gitignore`, so `git status` shouldn't show it. If it ever does, stop and ask the trainer. Don't paste the key into code, chat, slides or screenshots, Never paste company data into a lab: send only the course's synthetic data.
 
 ## Corporate proxy and TLS inspection
 

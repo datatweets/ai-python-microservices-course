@@ -14,13 +14,13 @@ curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' \
 ```json
 {
   "status": "answered",
-  "summary": "According to the newest source (slr5500-datasheet-2023 published in 2023), the receiver sensitivity is 0.22 uV for both 12 dB SINAD and 5% BER. The older source from 2015 gives a different value of 0.3 uV.",
-  "steps": [{"order": 1, "action": "Consult the SLR 5500 datasheet published in 2023 for the latest receiver sensitivity values, which are 0.22 uV for 12 dB SINAD and 0.22 uV for 5% BER.",
-             "citations": ["slr5500-datasheet-2023#3-receiver-specifications#0"]}],
+  "summary": "The receiver sensitivity for the SLR 5500 is 0.22 uV (Sensitivity, 12 dB SINAD and Sensitivity, 5% BER) according to the newer 2023 datasheet, while the older 2015 specification lists it as 0.3 uV.",
+  "steps": [{"order": 1, "action": "Note that the receiver sensitivity (12 dB SINAD and 5% BER) is 0.22 uV according to slr5500-datasheet-2023, whereas the older source slr5500-bsim-aa gives 0.3 uV.",
+             "citations": ["slr5500-datasheet-2023#3-receiver-specifications#0", "slr5500-bsim-aa#1-slr-5000-series-repeater-1-5-specifications#1"]}],
   "citations": [{"chunkId": "slr5500-datasheet-2023#3-receiver-specifications#0", "docId": "slr5500-datasheet-2023",
-                 "section": "3. Receiver specifications", "version": "06-23", "source": "manual"}],
+                 "section": "3. Receiver specifications", "version": "06-23", "source": "manual"}, "..."],
   "warnings": ["guardrail-skipped: flag_injection is not implemented yet (Lab 3.3)", "..."],
-  "usage": {"inputTokens": 2055, "outputTokens": 209, "estCostUsd": 0.0002891},
+  "usage": {"inputTokens": 2086, "outputTokens": 252, "estCostUsd": 0.0012558},
   "provider": "recorded"
 }
 ```

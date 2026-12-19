@@ -39,19 +39,19 @@ So `answerable_accuracy` is out of 15 cases. The report also gives the average t
 
 A **token** is the unit a model reads and writes: a word or part of a word, about 4 characters of English. You pay per token, and the limits are in tokens. Over the 20 golden questions, the recordings average:
 
-| | Tokens per request | Price per million (placeholder) | Cost per request |
+| | Tokens per request | Price per million | Cost per request |
 | --- | --- | --- | --- |
-| Input (rules + question + 5 sources) | about 1944 | $0.10 | about $0.000194 |
-| Output (the JSON answer) | about 218 | $0.40 | about $0.000087 |
-| **Total** | **about 2160** | | **about $0.000282** |
+| Input (rules + question + 5 sources) | about 1975 | $0.30 | about $0.00059 |
+| Output (the JSON answer) | about 206 | $2.50 | about $0.00051 |
+| **Total** | **about 2180** | | **about $0.0011** |
 
-Two things to notice. Input is 90% of the tokens: the five sources are most of the prompt, so `rag_top_k` and chunk size drive the cost. And an output token costs 4 times an input token here. These prices are **placeholders** (`FIELDASSIST_LLM_*_USD_PER_MILLION`) that haven't been confirmed for `gemini-3.5-flash-lite`, so every cost in this course is an **estimate**.
+Two things to notice. Input is 91% of the tokens, but only about half the cost: an output token costs about 8 times an input token. So both matter: the five sources (`rag_top_k` and chunk size) and the length of the answer. These are `gemini-3.5-flash-lite`'s published prices (checked 2026-12-19), set in `FIELDASSIST_LLM_*_USD_PER_MILLION`. Prices change and token counts vary, so every cost in this course is an **estimate**.
 
 ### The token budget
 
-Every live call has `max_output_tokens=512`, so a runaway answer can't run up a bill or hang a request. Gemini 3 models also "think" before they answer, and thinking counts against the same budget, so we set the thinking level to `minimal`.
+Every live call has `max_output_tokens=1024`, so a runaway answer can't run up a bill or hang a request. Gemini 3 models also "think" before they answer, and thinking counts against the same budget, so we set the thinking level to `minimal`.
 
-No golden answer hits the cap today, but one comes close: g12's four steps (how many repeaters fit in one cabinet) took 467 output tokens. A six-step procedure would be cut off, often in the middle of a citation id. That isn't valid JSON, so `parsed` is `None`, the warning is `model-output-invalid: the model's reply did not match DiagnosisAnswer`, and the assistant declines. It fails safe, but it fails. The fix is a trade-off: a bigger cap (more cost and latency), fewer or shorter steps in the prompt, or shorter citation ids.
+The longest recorded answer, g03's three steps, took 481 output tokens: long citation ids add up. Live, the same question sometimes needs a little more. With the course's old cap of 512, some live replies were cut off in the middle of a citation id. That isn't valid JSON, so `parsed` is `None`, the warning is `model-output-invalid: the model's reply did not match DiagnosisAnswer`, and the assistant declines. It fails safe, but it fails. So the cap is now 1024. You pay only for the tokens the model really writes, so a higher cap costs nothing on a normal answer: it only stops a runaway one.
 
 ### The two misses: g07 and g10
 
@@ -83,40 +83,40 @@ from app.services.llm import cost_usd
 from app.services.recordings import recording_key
 
 settings = get_settings()
-print(f"${cost_usd(1894, 275, settings):.7f}")       # g01: input, output tokens
-print(f"${cost_usd(1894, 275, settings) * 10_000:.2f} per 10,000 requests")
+print(f"${cost_usd(1925, 402, settings):.7f}")       # g01: input, output tokens
+print(f"${cost_usd(1925, 402, settings) * 10_000:.2f} per 10,000 requests")
 a = recording_key("gemini-3.5-flash-lite", [HumanMessage('score="0.71"')])
 b = recording_key("gemini-3.5-flash-lite", [HumanMessage('score="0.7149"')])
 print(a, b, a == b)
 ```
 
 ```text
-$0.0002994
-$2.99 per 10,000 requests
+$0.0015825
+$15.83 per 10,000 requests
 3e37568885da5a82fbacde72 8ecdbaac413598a92450d6f0 False
 ```
 
-g01's real answer is estimated at under three hundredths of a cent. And two prompts that differ only in how a score is printed get different recording keys, which is why `format_context` must be exact.
+g01's real answer is estimated at about a sixth of a cent, and more than half of that is its 402 output tokens. And two prompts that differ only in how a score is printed get different recording keys, which is why `format_context` must be exact.
 
 ## Try it
 
-1. Open the g12 recording (search `../../../data/recordings/rag/` for `"label": "g12"`). Find `"output_tokens"`: how close is it to the 512 cap?
-2. Work out the estimated cost of 1,000 technicians asking 20 questions a day for a month (22 working days), at about $0.000282 per request. (About $124.)
+1. Open the g03 recording (search `../../../data/recordings/rag/` for `"label": "g03"`). Find `"output_tokens"`: how close is it to the 1024 cap?
+2. Work out the estimated cost of 1,000 technicians asking 20 questions a day for a month (22 working days), at about $0.0011 per request. (About $490.)
 3. Which golden questions would get cheaper with `FIELDASSIST_RAG_TOP_K=3`? Which might start to fail? (Fewer sources: less input, but maybe the right chunk is gone. Changing it also changes every prompt, so recorded mode would miss everywhere.)
 
 ## Watch out
 
 - **Reading 0.87 as "87% correct for users".** It's 13 of 15 golden questions. The two misses are a safe decline and a right answer from the wrong kind of source, not invented answers.
 - **Running the eval live "to be sure".** In `gemini` mode `make eval` makes 20 paid calls, and the words differ each run. Use recordings in CI.
-- **Quoting the cost as a fact.** The prices are placeholders. Say "estimated".
-- **Raising `max_output_tokens` when an answer gets cut off.** It works, but every answer may now get longer and dearer. Change the prompt or the steps first.
+- **Quoting the cost as a fact.** Prices change and token counts vary. Say "estimated".
+- **Changing `max_output_tokens` without measuring.** Look at the real `output_tokens` of live answers first, as we did before raising the cap to 1024. Too low, and long answers decline; the cap itself costs nothing.
 
 ## Recap
 
 - An eval scores the whole assistant on a golden set: answerable (with the right source), declines, injection.
 - `make eval` exits with 1 below the gate, and the same eval runs as a CI test.
 - Recordings make it real, free and repeatable. The fake fails the gate; live calls cost money and vary.
-- About 2160 tokens per request, 90% of them input; about $0.000282 per request, estimated.
-- The misses are g07 (a table row that wasn't retrieved) and g10 (the right advice, but from work orders). The 512-token cap would make a long answer decline safely.
+- About 2180 tokens per request, 91% of them input but only half the cost; about $0.0011 per request, estimated.
+- The misses are g07 (a table row that wasn't retrieved) and g10 (the right advice, but from work orders). A cut-off answer declines safely, which is why the cap is 1024 tokens.
 
 **Next:** [Lab 3.4: Eval harness](../labs/lab-3-4-eval-harness/README.md)

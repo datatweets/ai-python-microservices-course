@@ -31,7 +31,7 @@ Run `make lab N=1` now: `✘ Lab 4.1   0/14 passing   (14 to go)`. The "Not done
 
 ### Step 1: Prepare the photo
 
-In `app/services/vision.py`, find `# TODO(lab4.1): Prepare the photo for the vision model with Pillow.` The comment lists five steps. In words:
+**Paste and explain.** The trainer shares this code: paste it at `# TODO(lab4.1): Prepare the photo for the vision model with Pillow.` in `app/services/vision.py`, run the check, then read it with these five points. It's this morning's `shrink`, made safe for real uploads:
 
 1. Open the bytes with `Image.open(io.BytesIO(data))`. A file Pillow can't read raises `UnidentifiedImageError` or `OSError`: turn both into `UnsupportedMediaTypeError`, so the client gets a 415.
 2. `ImageOps.exif_transpose(image)`: turn it upright while the EXIF orientation is still there.
@@ -39,9 +39,9 @@ In `app/services/vision.py`, find `# TODO(lab4.1): Prepare the photo for the vis
 4. Save into a **new** `io.BytesIO()` as `"JPEG"` with `quality=JPEG_QUALITY`. Don't pass `exif=`: the new file has none.
 5. Return a `PreparedImage`. `sha256` is of the **original** `data`.
 
-<details><summary>Hint</summary>
+<details><summary>Reading notes</summary>
 
-`with Image.open(io.BytesIO(data)) as opened:` closes the file for you, like `using` in C#. Put only the open and the transpose inside `try`, so a bug in your own code later isn't reported as "not an image". `image.thumbnail(...)` changes `image` and returns `None`: don't assign its result. `buffer.getvalue()` gives the bytes back.
+`with Image.open(io.BytesIO(data)) as opened:` closes the file for you, like `using` in C#. Only the open and the transpose are inside `try`, so a bug later isn't reported as "not an image". `image.thumbnail(...)` changes `image` and returns `None`. `buffer.getvalue()` gives the bytes back.
 </details>
 
 Check:

@@ -62,18 +62,26 @@ def pcm_to_wav(pcm: bytes, rate: int = SAMPLE_RATE_HZ) -> bytes:
     raise NotImplementedError("TODO(lab4.2): Write a WAV file in memory with the wave module.")
 
 
+def check_audio_format(wav: bytes) -> None:
+    """Refuse anything but 16 kHz, mono, 16-bit PCM, before the paid call. Given."""
+    info = wav_info(wav)
+    if (info.sample_rate, info.channels, info.sample_width) != (SAMPLE_RATE_HZ, 1, 2):
+        raise BadAudioError(
+            f"Got {info.sample_rate} Hz, {info.channels} channel(s), "
+            f"{info.sample_width * 8}-bit audio; we need 16000 Hz, mono, 16-bit PCM."
+        )
+
+
 def transcribe(wav: bytes, stt: SpeechToText) -> Transcript:
     """Check the audio format, send it to speech-to-text, and tidy up what came back."""
-    # TODO(lab4.2): Check the format, call STT, return a Transcript.
-    # 1. Read the header with wav_info. Anything but 16 kHz (SAMPLE_RATE_HZ), mono and
-    #    2-byte samples: raise BadAudioError that says what you got and what we need.
-    #    Check BEFORE the paid call.
-    # 2. Ask stt.transcribe. Squeeze the text's whitespace to single spaces; if nothing is
-    #    left, use UNRECOGNIZED.
-    # 3. Return a Transcript: the text, the clip's duration, the sha256 of the SAMPLES (wav_pcm,
-    #    not the whole file: recorded STT is keyed by it), and the reply's model, provider and
-    #    warnings.
-    raise NotImplementedError("TODO(lab4.2): Check the format, call STT, return a Transcript.")
+    check_audio_format(wav)  # given: a wrong format is refused before we pay for a call
+    # TODO(lab4.2): Call speech-to-text and return a Transcript.
+    # 1. Ask stt.transcribe(wav). Squeeze the text's whitespace to single spaces; if nothing
+    #    is left, use UNRECOGNIZED.
+    # 2. Return a Transcript: the text, the clip's duration (wav_info(wav).duration_seconds),
+    #    the sha256 of the SAMPLES (wav_pcm, not the whole file: recorded STT is keyed by
+    #    it), and the reply's model, provider and warnings.
+    raise NotImplementedError("TODO(lab4.2): Call speech-to-text and return a Transcript.")
 
 
 def speech_text(answer: DiagnosisResponse | None) -> str:

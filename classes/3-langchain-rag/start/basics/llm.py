@@ -8,9 +8,10 @@ from pydantic import BaseModel, Field  # noqa: F401 (used in a TODO)
 
 from basics.model import Reply, ask  # noqa: F401 (used in a TODO)
 
-# Example prices, in dollars per million tokens. Real prices change: check before you budget.
-INPUT_PRICE = 0.10
-OUTPUT_PRICE = 0.40
+# gemini-3.5-flash-lite's prices, in dollars per million tokens (checked 2026-12-19).
+# Real prices change: check before you budget.
+INPUT_PRICE = 0.30
+OUTPUT_PRICE = 2.50
 
 TRIAGE_ROLE = (
     "You triage alarms on Motorola SLR 5500 repeaters. Pick the alarm that fits the message "

@@ -51,7 +51,7 @@ import redis
 from fastapi import Depends
 from redis.commands.search.field import Field, TagField, VectorField
 from redis.commands.search.index_definition import IndexDefinition, IndexType
-from redis.commands.search.query import Query  # noqa: F401 (used in a TODO)
+from redis.commands.search.query import Query
 from starlette.requests import HTTPConnection
 
 from app.config import Settings, get_settings
@@ -214,19 +214,50 @@ class SemanticCache:
         }
         return "(" + " ".join(f"@{name}:{{{escape_tag(v)}}}" for name, v in tags.items()) + ")"
 
+    def nearest(self, req: DiagnosisRequest, embedding: QueryVector) -> tuple[str, float] | None:
+        """Given: the stored answer whose question is nearest to this one, and its distance.
+
+        A Redis Query Engine KNN 1 search, inside this tenant's prefilter. None if the cache
+        holds no question in the same filter.
+        """
+        query = (
+            Query(f"{self.prefilter(req, embedding)}=>[KNN 1 @embedding $vec AS distance]")
+            .return_fields("response", "distance")
+            .dialect(2)  # dialect 2 is needed for the $vec parameter
+        )
+        result = self.client.ft(INDEX_NAME).search(
+            query, query_params={"vec": vector_bytes(embedding.vector)}
+        )
+        if not result.docs:
+            return None
+        doc = result.docs[0]
+        return doc.response, float(doc.distance)
+
+    def index_fields(
+        self, req: DiagnosisRequest, embedding: QueryVector, payload: str
+    ) -> dict[str, Any]:
+        """Given: the fields of the searchable hash (the index reads these names)."""
+        return {
+            "tenant": self.tenant,
+            "version": str(self.source_version),
+            "model": req.model.value,
+            "symptoms": symptoms_key(req.symptoms),
+            "space": space_of(embedding),
+            "embedding": vector_bytes(embedding.vector),
+            "question": req.question,
+            "response": payload,
+        }
+
     def lookup(self, req: DiagnosisRequest, embedding: QueryVector) -> CacheHit | None:
         """An exact hit, else the nearest cached question within the threshold, else None."""
-        # TODO(lab4.3): Look up the exact key first, then do a KNN 1 vector search.
+        # TODO(lab4.3): Look up the exact key first, then the nearest question.
         # 1. A response JSON under the exact key (with self.tenant and self.source_version)?
         #    Return CacheHit("hit-exact", <that JSON parsed as a DiagnosisResponse>).
-        # 2. Else search INDEX_NAME for the nearest stored question inside the prefilter:
-        #      Query(f"{self.prefilter(req, embedding)}=>[KNN 1 @embedding $vec AS distance]")
-        #    returning "response" and "distance", in dialect 2 (needed for $vec), with
-        #    query_params={"vec": vector_bytes(embedding.vector)}.
-        # 3. No document, or its distance (a string) is above self.threshold: return None.
+        # 2. Else ask self.nearest(req, embedding) for the nearest stored question.
+        # 3. Nothing, or its distance is above self.threshold: return None.
         #    Else return CacheHit("hit-semantic", <the parsed response>, distance).
         raise NotImplementedError(
-            "TODO(lab4.3): Look up the exact key first, then do a KNN 1 vector search."
+            "TODO(lab4.3): Look up the exact key first, then the nearest question."
         )
 
     def store(
@@ -236,9 +267,7 @@ class SemanticCache:
         # TODO(lab4.3): Write both keys in one pipeline, each with the TTL.
         # In ONE Redis pipeline (one round trip):
         #   - the response JSON under the exact key, expiring after self.ttl_seconds;
-        #   - a hash under f"{key}:vec" with these fields (the index reads them): tenant,
-        #     version (as a str), model (its value), symptoms (symptoms_key), space (space_of),
-        #     embedding (vector_bytes of the vector), question, and response (the same JSON);
+        #   - a hash under f"{key}:vec" with self.index_fields(req, embedding, the same JSON);
         #   - the same TTL on the hash (hset can't set one).
         raise NotImplementedError(
             "TODO(lab4.3): Write both keys in one pipeline, each with the TTL."

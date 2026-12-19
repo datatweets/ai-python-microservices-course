@@ -1,0 +1,15 @@
+{
+  "key": "f68a122f32d1f21954d835a3",
+  "model": "gemini-3.5-flash-lite",
+  "file": "harder/rack-10-slr5500-tiny-rx-on-ref.jpg",
+  "sha256": "ab66d66948184319f878bd80a3b2e63518383193fc9b82dac1a0bf97215fa970",
+  "prompt": "You are reading a photo of the rear panel of a Motorola SLR 5500 repeater in a radio-site rack.\nReport only what you see. Don't judge whether the wiring is correct.\n- cables: every cable plugged into a port from the list below. Look at the connector\n  itself, where the plug meets the jack, not where the cable runs. Give the printed label\n  of that port at one end (for example \"Rx\" or \"Ethernet 1\"), and the label at the other\n  end if you can see it. Use null for an end that leaves the photo or can't be read.\n- emptyPorts: the ports from the list below with nothing plugged in. A port is empty only\n  if you can see the open socket; a plug seated in it is a cable end.\n- portBoxes: each port from the list below that you can see, with its box_2d as\n  [ymin, xmin, ymax, xmax] normalized to 0-1000.\nphotoReadable is false if the photo is too blurry, dark or partial to read the labels.\nPorts: Tx, Rx, REF, AUX, Ethernet 1, Ethernet 2, AC",
+  "recordedAt": "2026-12-19T07:48:18+00:00",
+  "response": {
+    "content": "{\n  \"photoReadable\": true,\n  \"cables\": [\n    {\n      \"cable\": \"AC power cable with black molded plug\",\n      \"endA\": \"AC\",\n      \"endB\": null\n    },\n    {\n      \"cable\": \"blue ethernet cable\",\n      \"endA\": \"Ethernet 1\",\n      \"endB\": null\n    },\n    {\n      \"cable\": \"thin black coax cable with BNC connector\",\n      \"endA\": \"Rx\",\n      \"endB\": null\n    },\n    {\n      \"cable\": \"thick black coax cable with N-type connector\",\n      \"endA\": \"Tx\",\n      \"endB\": null\n    }\n  ],\n  \"emptyPorts\": [\n    \"Ethernet 2\",\n    \"AUX\",\n    \"REF\"\n  ],\n  \"portBoxes\": [\n    {\n      \"port\": \"AC\",\n      \"box_2d\": [461, 75, 529, 212]\n    },\n    {\n      \"port\": \"Ethernet 2\",\n      \"box_2d\": [453, 363, 513, 401]\n    },\n    {\n      \"port\": \"Ethernet 1\",\n      \"box_2d\": [453, 417, 517, 452]\n    },\n    {\n      \"port\": \"AUX\",\n      \"box_2d\": [453, 477, 517, 584]\n    },\n    {\n      \"port\": \"REF\",\n      \"box_2d\": [457, 597, 520, 631]\n    },\n    {\n      \"port\": \"Rx\",\n      \"box_2d\": [459, 642, 517, 679]\n    },\n    {\n      \"port\": \"Tx\",\n      \"box_2d\": [457, 831, 524, 881]\n    }\n  ]\n}",
+    "usage": {
+      "input_tokens": 1365,
+      "output_tokens": 505
+    }
+  }
+}

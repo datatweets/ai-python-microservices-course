@@ -42,6 +42,7 @@ from app.models.diagnosis import Provider
 from app.paths import DataDirNotFoundError, find_data_dir
 from app.services.audio import tone_wav, wav_file, wav_pcm
 from app.services.recordings import RECORDING_MISS_WARNING
+from app.services.usage import PriceKind, record_live_call
 
 logger = get_logger(__name__)
 
@@ -169,11 +170,16 @@ def usage_numbers(response: Any) -> tuple[int, int]:
     return meta.prompt_token_count or 0, output
 
 
-def call_gemini[T](what: str, call: Callable[[], T]) -> T:
-    """Run one live call; on a 429 or 5xx wait a moment and retry once (visibly)."""
+def call_gemini[T](what: str, call: Callable[[], T], *, model: str, kind: PriceKind = "llm") -> T:
+    """Run one live call; on a 429 or 5xx wait a moment and retry once (visibly).
+
+    The call's tokens are priced and logged after (app/services/usage.py).
+    """
     for attempt in (1, 2):
         try:
-            return call()
+            response = call()
+            record_live_call(what, model, *usage_numbers(response), kind=kind)
+            return response
         except genai_errors.APIError as exc:
             if exc.code in RETRY_CODES and attempt == 1:
                 logger.warning(f"Gemini {what} failed ({exc.code}); retrying once")
@@ -288,6 +294,7 @@ class GeminiVisionModel:
             lambda: self.client.models.generate_content(
                 model=self.model, contents=parts, config=config
             ),
+            model=self.model,
         )
         input_tokens, output_tokens = usage_numbers(response)
         return ModelReply(response.text or "", "gemini", self.model, input_tokens, output_tokens)
@@ -370,6 +377,7 @@ class GeminiSpeechToText:
             lambda: self.client.models.generate_content(
                 model=self.model, contents=contents, config=config
             ),
+            model=self.model,
         )
         input_tokens, output_tokens = usage_numbers(response)
         return ModelReply(
@@ -456,6 +464,8 @@ class GeminiTextToSpeech:
             lambda: self.client.models.generate_content(
                 model=self.model, contents=text, config=config
             ),
+            model=self.model,
+            kind="tts",
         )
         try:
             blob = response.candidates[0].content.parts[0].inline_data

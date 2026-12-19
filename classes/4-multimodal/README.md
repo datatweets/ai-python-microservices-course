@@ -1,8 +1,8 @@
 # Day 4: Add Photos, Voice, and Caching
 
 > **At a glance**
-> - **When:** one full day: a photo, a sound and a cache in plain Python first, then three labs on the real app, two trainer demos, and an optional lab.
-> - **You need:** Day 3, or just its ideas: this starter already contains the finished code of Days 1–3. Docker running, and `bash scripts/check-setup.sh 4` all ✔ (see [SETUP.md](../../SETUP.md)). No API key: everything replays real Gemini answers for free.
+> - **When:** one full day: a photo, a sound and a cache in plain Python first, then three labs on the real app, two trainer demos, your own try on the live model, and an optional lab.
+> - **You need:** Day 3, or just its ideas: this starter already contains the finished code of Days 1–3. Docker running, and `bash scripts/check-setup.sh 4` all ✔ (see [SETUP.md](../../SETUP.md)). Labs replay real Gemini answers for free; for the live step at the end you reuse the key the trainer gave you on Day 3.
 > - **You build:** `POST /api/v1/inspections/{id}/rack-check` (a vision model checks a rack photo), `WS /ws/v1/inspections/{id}/voice` (a spoken question in, a cited answer and speech out), and a Redis semantic cache in front of `/api/v1/diagnose`.
 > - **You leave with:** an assistant that checks a rack photo, takes a spoken question, answers (optionally as speech), and skips the model when a similar question comes back, with the latency and tokens saved in the headers.
 
@@ -68,7 +68,7 @@ make redis-up  # start Redis 8 (needed from Lab 4.3, Step 5)
 The end of a fresh `make check`, with Docker running, looks like this:
 
 ```text
-================== 54 failed, 165 passed, 6 skipped in 7.41s ===================
+================== 53 failed, 173 passed, 6 skipped in 7.67s ===================
 ================================= Lab progress =================================
   ✔ Lab 1.3   15/15 passing
   ✔ Lab 1.4   14/14 passing
@@ -83,7 +83,7 @@ The end of a fresh `make check`, with Docker running, looks like this:
   ✔ Lab 3.4   8/8 passing
   ✘ Lab 4.0   1/16 passing   (15 to go)
   ✘ Lab 4.1   0/14 passing   (14 to go)
-  ✘ Lab 4.2   0/12 passing   (12 to go)
+  ✘ Lab 4.2   1/12 passing   (11 to go)
   ✘ Lab 4.3   0/13 passing   (13 to go)
 
   Not done yet (that's expected while you work through the labs):
@@ -143,7 +143,7 @@ The other commands you'll use today:
 
 **How the labs depend on each other.** They don't: Lab 4.0 uses only the shipped files, and each lab's tests use fakes, so you can do them in any order or skip one. The real stack connects them, though. The voice socket calls `/diagnose` through Lab 4.3's cache (it says `cache: bypass` until that lab is done), and the final demo needs all three.
 
-## The model costs nothing today
+## Recordings all day, the real model at the end
 
 One setting, `FIELDASSIST_LLM_PROVIDER`, picks who answers for **everything**: the RAG answers (Day 3), vision, speech-to-text and text-to-speech.
 
@@ -151,11 +151,13 @@ One setting, `FIELDASSIST_LLM_PROVIDER`, picks who answers for **everything**: t
 | --- | --- | --- | --- | --- |
 | `recorded` (default) | real Gemini answers by the photo's sha256 (`data/recordings/vision/`) | real transcripts by the sha256 of the PCM samples (`data/audio/transcripts.json`) | 7 real spoken answers by exact text (`data/recordings/tts/`) | all day |
 | `fake` | the label from `labels.json`; `cannot_tell` for unknown photos | always `[unrecognized audio]` | a short sine tone | the unit tests, and experiments |
-| `gemini` | live `gemini-3.5-flash-lite` | live `gemini-3.5-flash-lite` | live `gemini-3.8-flash-lite-tts` (API `v1beta`) | only if your trainer runs a live moment; not part of the labs |
+| `gemini` | live `gemini-3.5-flash-lite` | live `gemini-3.5-flash-lite` | live `gemini-3.8-flash-lite-tts` (API `v1beta`) | Step 6.2, "Try it live", with the trainer's key |
 
 As in Day 3, `provider` in every response says who **really** answered. A recording miss isn't an error: the fake answers, and the warnings say `recording-miss: answered by fake model`. For speech, a miss plays the fake tone instead of a voice. Every shipped clip has a recorded spoken answer; a sentence nobody recorded gets the tone.
 
 ## Catch up
+
+**Your progress, Days 3 to 5:** from the repo root, `bash scripts/progress.sh` lists every lab of the three days, done or still to do.
 
 Every lab can be skipped. Here's how to get back on track.
 
@@ -166,7 +168,7 @@ Every lab can be skipped. Here's how to get back on track.
 - **If the class is behind,** the trainer may share Lab 4.3's invalidation step instead of you writing it, and use `TTS=0` (text only) in Lab 4.2's demo.
 - Ask the trainer. Skipping a lab to stay with the group is a good choice; you can come back to it later.
 
-**At the end of the day,** the trainer publishes the finished project. Get it with `git pull` (see the [repo README](../../README.md#how-solutions-arrive)). It appears next to your work as `classes/4-multimodal/solution/`. To catch up on one lab, copy that lab's files over yours. Run this from your `start/` folder:
+**At 17:00 that day,** the finished project is published. Get it with `git pull` (see the [repo README](../../README.md#how-solutions-arrive)). It appears next to your work as `classes/4-multimodal/solution/`. To catch up on one lab, copy that lab's files over yours. Run this from your `start/` folder:
 
 ```bash
 # Example: take the finished Lab 4.3 file and check it
@@ -187,12 +189,12 @@ curl -s -F file=@../../../data/images/rack-02-slr5500-rx-on-ref.jpg \
 make demo-vision          # 4/4 verdicts match labels.json
 # 2. A spoken question -> a cited, spoken answer (0.22 uV, 2023 data sheet); asked again -> from the cache
 make demo-voice CLIPS="q04-sensitivity q04-sensitivity"    # cache miss, then cache hit-exact
-# 3. Typed, paraphrased, repeated: miss -> hit-semantic (distance 0.0156) -> hit-exact, 2169 tokens saved
+# 3. Typed, paraphrased, repeated: miss -> hit-semantic (distance 0.0156) -> hit-exact, 2327 tokens saved
 make demo-cache
-make check                # 219 passed, 6 skipped
+make check                # 226 passed, 6 skipped
 ```
 
-Did Lab 4.4? Then `make check` says `219 passed, 5 skipped, 6 deselected`: `make webrtc-check` installed aiortc, so pytest now collects the WebRTC tests and leaves them out instead of skipping the file. `uv sync` (or `make setup`) removes aiortc again.
+Did Lab 4.4? Then `make check` says `226 passed, 5 skipped, 6 deselected`: `make webrtc-check` installed aiortc, so pytest now collects the WebRTC tests and leaves them out instead of skipping the file. `uv sync` (or `make setup`) removes aiortc again.
 
 ## Clean up (end of the day)
 

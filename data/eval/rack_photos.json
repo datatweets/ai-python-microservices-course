@@ -1,0 +1,209 @@
+{
+  "about": "Day 5: the rack test set. For each photo (path under data/images), the verdict each wiring-spec port should get. Made by data/scripts/harder_photos.py.",
+  "photos": [
+    {
+      "file": "rack-01-slr5500-ok.jpg",
+      "sha256": "903fae2ce20be81ca1cfc4b23863462244170a8a11eb3156839879d9141dc4a6",
+      "model": "SLR5500",
+      "shows": "correct wiring",
+      "expected": {
+        "Tx": "match",
+        "Rx": "match",
+        "REF": "match",
+        "AUX": "match",
+        "Ethernet 1": "match",
+        "Ethernet 2": "match",
+        "AC": "match"
+      }
+    },
+    {
+      "file": "rack-02-slr5500-rx-on-ref.jpg",
+      "sha256": "1415e32f0e97f52c2cbfc349cd85e5821a835044e533bfb17d1990e69965a19c",
+      "model": "SLR5500",
+      "shows": "the receive coax is on REF; Rx is empty",
+      "expected": {
+        "Tx": "match",
+        "Rx": "possible_mismatch",
+        "REF": "possible_mismatch",
+        "AUX": "match",
+        "Ethernet 1": "match",
+        "Ethernet 2": "match",
+        "AC": "match"
+      }
+    },
+    {
+      "file": "rack-03-slr5500-rx-empty.jpg",
+      "sha256": "1f5a4e914bc9ad02d2e3122a510602d7b2d06a8f6eff427c7203c6f3284a5964",
+      "model": "SLR5500",
+      "shows": "no receive coax: Rx is empty",
+      "expected": {
+        "Tx": "match",
+        "Rx": "possible_mismatch",
+        "REF": "match",
+        "AUX": "match",
+        "Ethernet 1": "match",
+        "Ethernet 2": "match",
+        "AC": "match"
+      }
+    },
+    {
+      "file": "rack-04-slr5500-blurry.jpg",
+      "sha256": "22a7f185b3a217b53beb476302db3c7d3876764130a837c7d2a081bda67e6c96",
+      "model": "SLR5500",
+      "shows": "correct wiring, but too blurry to read",
+      "expected": {
+        "Tx": "need_clearer_photo",
+        "Rx": "need_clearer_photo",
+        "REF": "need_clearer_photo",
+        "AUX": "need_clearer_photo",
+        "Ethernet 1": "need_clearer_photo",
+        "Ethernet 2": "need_clearer_photo",
+        "AC": "need_clearer_photo"
+      }
+    },
+    {
+      "file": "harder/rack-05-slr5500-dark-ok.jpg",
+      "sha256": "6cc62ad2e8c33eb180b93483388625e0552303299cfebae82d19bd18f9d392e8",
+      "model": "SLR5500",
+      "shows": "correct wiring; very dark",
+      "madeFrom": "rack-01-slr5500-ok.jpg",
+      "expected": {
+        "Tx": "match",
+        "Rx": "match",
+        "REF": "match",
+        "AUX": "match",
+        "Ethernet 1": "match",
+        "Ethernet 2": "match",
+        "AC": "match"
+      }
+    },
+    {
+      "file": "harder/rack-06-slr5500-dark-rx-on-ref.jpg",
+      "sha256": "f81b88f97cf3c92f5a9ea4dfe9921123aee40faeb5b7be1032249573176a4614",
+      "model": "SLR5500",
+      "shows": "the receive coax is on REF; Rx is empty; very dark",
+      "madeFrom": "rack-02-slr5500-rx-on-ref.jpg",
+      "expected": {
+        "Tx": "match",
+        "Rx": "possible_mismatch",
+        "REF": "possible_mismatch",
+        "AUX": "match",
+        "Ethernet 1": "match",
+        "Ethernet 2": "match",
+        "AC": "match"
+      }
+    },
+    {
+      "file": "harder/rack-07-slr5500-cut-off-rx-on-ref.jpg",
+      "sha256": "3e7a541182d34379231dde951169020cdfb7a2287ddc73179a02b39e44314eb7",
+      "model": "SLR5500",
+      "shows": "the receive coax is on REF; Rx is empty; right side cut off",
+      "madeFrom": "rack-02-slr5500-rx-on-ref.jpg",
+      "expected": {
+        "Tx": "need_clearer_photo",
+        "Rx": "need_clearer_photo",
+        "REF": "need_clearer_photo",
+        "AUX": "match",
+        "Ethernet 1": "match",
+        "Ethernet 2": "match",
+        "AC": "match"
+      }
+    },
+    {
+      "file": "harder/rack-08-slr5500-cut-off-ok.jpg",
+      "sha256": "2ffb98769478cd7fa679c622babc9de76dbd1924e23cc88cbaa6a18d7a006013",
+      "model": "SLR5500",
+      "shows": "correct wiring; left side cut off",
+      "madeFrom": "rack-01-slr5500-ok.jpg",
+      "expected": {
+        "Tx": "match",
+        "Rx": "match",
+        "REF": "match",
+        "AUX": "need_clearer_photo",
+        "Ethernet 1": "need_clearer_photo",
+        "Ethernet 2": "need_clearer_photo",
+        "AC": "need_clearer_photo"
+      }
+    },
+    {
+      "file": "harder/rack-09-slr5500-tilted-rx-on-ref.jpg",
+      "sha256": "b39afd0abd708ea2251a92dbbea7616db8fa85cf738af691784fa49105f9893a",
+      "model": "SLR5500",
+      "shows": "the receive coax is on REF; Rx is empty; camera tilted 18 degrees",
+      "madeFrom": "rack-02-slr5500-rx-on-ref.jpg",
+      "expected": {
+        "Tx": "match",
+        "Rx": "possible_mismatch",
+        "REF": "possible_mismatch",
+        "AUX": "match",
+        "Ethernet 1": "match",
+        "Ethernet 2": "match",
+        "AC": "match"
+      }
+    },
+    {
+      "file": "harder/rack-10-slr5500-tiny-rx-on-ref.jpg",
+      "sha256": "ab66d66948184319f878bd80a3b2e63518383193fc9b82dac1a0bf97215fa970",
+      "model": "SLR5500",
+      "shows": "the receive coax is on REF; Rx is empty; only 480 x 270 pixels",
+      "madeFrom": "rack-02-slr5500-rx-on-ref.jpg",
+      "expected": {
+        "Tx": "match",
+        "Rx": "possible_mismatch",
+        "REF": "possible_mismatch",
+        "AUX": "match",
+        "Ethernet 1": "match",
+        "Ethernet 2": "match",
+        "AC": "match"
+      }
+    },
+    {
+      "file": "harder/rack-11-slr5500-washed-out-rx-empty.jpg",
+      "sha256": "edb9c64cfb7d6ac4efd4aa616963890718aacf3dde8d30d365328da1d2d16459",
+      "model": "SLR5500",
+      "shows": "no receive coax: Rx is empty; over-exposed, low contrast",
+      "madeFrom": "rack-03-slr5500-rx-empty.jpg",
+      "expected": {
+        "Tx": "match",
+        "Rx": "possible_mismatch",
+        "REF": "match",
+        "AUX": "match",
+        "Ethernet 1": "match",
+        "Ethernet 2": "match",
+        "AC": "match"
+      }
+    },
+    {
+      "file": "harder/rack-12-slr5500-compressed-rx-empty.jpg",
+      "sha256": "893129003ad17685226f609bc2a6ca8655dafda4369421116b4871a86b978587",
+      "model": "SLR5500",
+      "shows": "no receive coax: Rx is empty; heavy JPEG compression",
+      "madeFrom": "rack-03-slr5500-rx-empty.jpg",
+      "expected": {
+        "Tx": "match",
+        "Rx": "possible_mismatch",
+        "REF": "match",
+        "AUX": "match",
+        "Ethernet 1": "match",
+        "Ethernet 2": "match",
+        "AC": "match"
+      }
+    },
+    {
+      "file": "harder/rack-13-slr5500-sideways-ok.jpg",
+      "sha256": "917f13ac83e4c04cbbc4410081f05820e0035f11e795ece3c7e282ec90931c3f",
+      "model": "SLR5500",
+      "shows": "correct wiring; turned 90 degrees",
+      "madeFrom": "rack-01-slr5500-ok.jpg",
+      "expected": {
+        "Tx": "match",
+        "Rx": "match",
+        "REF": "match",
+        "AUX": "match",
+        "Ethernet 1": "match",
+        "Ethernet 2": "match",
+        "AC": "match"
+      }
+    }
+  ]
+}

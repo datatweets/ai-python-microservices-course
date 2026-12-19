@@ -112,7 +112,10 @@ def provider_of(message: AIMessage | None, default: Provider) -> Provider:
 
 
 class GeminiChatModel(ChatGoogleGenerativeAI):
-    """ChatGoogleGenerativeAI with exactly one visible retry on 429 and 5xx errors."""
+    """ChatGoogleGenerativeAI with exactly one visible retry on 429 and 5xx errors.
+
+    Every call is also priced and logged (app/services/usage.py).
+    """
 
     def _generate(
         self,
@@ -124,12 +127,20 @@ class GeminiChatModel(ChatGoogleGenerativeAI):
         """Call Gemini; on a rate limit or server error wait a moment and try once more."""
         from langchain_google_genai.chat_models import GoogleAPIError, GoogleRateLimitError
 
+        from app.services.usage import record_live_call
+
         try:
-            return super()._generate(messages, stop, run_manager, **kwargs)
+            result = super()._generate(messages, stop, run_manager, **kwargs)
         except (GoogleRateLimitError, GoogleAPIError) as exc:
             logger.warning(f"Gemini call failed ({type(exc).__name__}); retrying once")
             time.sleep(RETRY_WAIT_SECONDS)
-            return super()._generate(messages, stop, run_manager, **kwargs)
+            result = super()._generate(messages, stop, run_manager, **kwargs)
+        message = result.generations[0].message if result.generations else None
+        meta = (message.usage_metadata if isinstance(message, AIMessage) else None) or {}
+        record_live_call(
+            "chat", self.model, int(meta.get("input_tokens", 0)), int(meta.get("output_tokens", 0))
+        )
+        return result
 
 
 def build_gemini_chat(settings: Settings) -> GeminiChatModel:

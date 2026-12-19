@@ -16,10 +16,12 @@ regenerate the synthetic data.
 | `logs/` | device logs, syslog style, one file per serial | Days 2–3 |
 | `eval/golden.jsonl` | 20 golden questions | Days 2, 3, 5 |
 | `eval/demo-requests.jsonl` | 3 diagnose requests with symptoms, for the Day 3 final demo | Days 3–5 |
+| `eval/rack_photos.json` | the rack test set: 13 photos and the verdict each port should get | Day 5 |
 | `recordings/rag/` | real Gemini answers to the golden and demo requests (and the Day 4 voice questions), replayed offline | Days 3–5 |
 | `embeddings/` | pre-computed Gemini and local vectors, query cache | Days 2–5 |
 | `samples/` | small request bodies, a small rack photo (PNG) and a voice clip | Day 1 |
 | `images/` | 4 photos of an SLR 5500 rear panel + `labels.json` (expected verdicts) + `ports.json` (what each photo shows at its ports) | Days 4–5 |
+| `images/harder/` | 9 harder versions of those photos (dark, tilted, cut off, tiny ...) | Day 5 |
 | `audio/` | 6 technician voice questions (16 kHz mono PCM16 WAV) + `transcripts.json` | Days 4–5 |
 | `recordings/vision/` | real Gemini rack checks, keyed by the photo's sha256 | Days 4–5 |
 | `recordings/tts/` | real Gemini spoken answers (WAV) + `index.json` | Days 4–5 |
@@ -132,6 +134,34 @@ story from building the course: an earlier rack-check prompt added "a coax on RE
 usually the receive coax on the wrong jack". With that hint, the model reported exactly
 that fault on the correctly wired rack-01, at confidence 0.98. A hint in a prompt can
 become the answer; confident is not the same as correct.
+
+## The rack test set (`images/harder/`, `eval/rack_photos.json`)
+
+Day 5 evaluates the every-port rack check on 13 photos: the four above, and nine
+harder versions of them in `images/harder/`. Each harder photo is one of the four with
+one thing made worse, the way real site photos go wrong: too dark, washed out, tilted,
+cut off, tiny (480 x 270), heavily compressed, or turned sideways. `scripts/harder_photos.py`
+makes them with Pillow (so anyone gets the same files) and writes `eval/rack_photos.json`:
+for every photo, the verdict each wiring-spec port should get (`match`,
+`possible_mismatch`, or `need_clearer_photo` for a port that is cut off or unreadable).
+
+| File | Made from | What is worse |
+|---|---|---|
+| `rack-05-slr5500-dark-ok.jpg` | rack-01 | very dark |
+| `rack-06-slr5500-dark-rx-on-ref.jpg` | rack-02 | very dark |
+| `rack-07-slr5500-cut-off-rx-on-ref.jpg` | rack-02 | right side cut off: Rx, REF, Tx are not in the photo |
+| `rack-08-slr5500-cut-off-ok.jpg` | rack-01 | left side cut off: AC, Ethernet, AUX are not in the photo |
+| `rack-09-slr5500-tilted-rx-on-ref.jpg` | rack-02 | camera tilted 18 degrees |
+| `rack-10-slr5500-tiny-rx-on-ref.jpg` | rack-02 | only 480 x 270 pixels |
+| `rack-11-slr5500-washed-out-rx-empty.jpg` | rack-03 | over-exposed, low contrast |
+| `rack-12-slr5500-compressed-rx-empty.jpg` | rack-03 | heavy JPEG compression |
+| `rack-13-slr5500-sideways-ok.jpg` | rack-01 | turned 90 degrees |
+
+What the real model did with them (recorded 2026-12-19, in `recordings/ports/`): right on
+the dark, washed-out, compressed and sideways photos, and on the cut-off rack-07. It
+missed the fault on the tilted rack-09 and the tiny rack-10 (it put the receive coax on
+Rx, where the spec says it belongs), and on the cut-off rack-08 it called the ports it
+couldn't see "empty". Day 5's Lab 5.4 finds these, and fixes the tiny photo in Python.
 
 ## Wiring spec and port observations (`wiring/`, `images/ports.json`, `recordings/ports/`)
 

@@ -18,6 +18,7 @@ from pydantic import BaseModel
 from app.config import Settings, get_settings
 from app.paths import find_data_dir
 from app.services.genai_client import build_genai_client
+from app.services.usage import record_live_call
 
 
 class NoRecordingError(LookupError):
@@ -36,7 +37,7 @@ class Reply:
 def ask(system: str, prompt: str, shape: type[BaseModel] | None = None) -> Reply:
     """Send a system prompt and a user prompt. With `shape`, the reply is JSON of that model."""
     settings = get_settings()
-    if settings.llm_provider == "gemini":  # trainer only: needs a key
+    if settings.llm_provider == "gemini":  # "Try it live": needs the trainer's key
         return ask_live(settings, system, prompt, shape)
     path = recording_path(settings, system, prompt)
     if not path.is_file():
@@ -65,11 +66,13 @@ def ask_live(
         model=settings.llm_model, contents=prompt, config=config
     )
     usage = response.usage_metadata
-    return Reply(
-        (response.text or "").strip(),
-        (usage.prompt_token_count or 0) if usage else 0,
-        (usage.candidates_token_count or 0) if usage else 0,
+    input_tokens = (usage.prompt_token_count or 0) if usage else 0
+    # Thinking tokens are billed as output too.
+    output_tokens = (
+        ((usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0)) if usage else 0
     )
+    record_live_call("basics", settings.llm_model, input_tokens, output_tokens, settings=settings)
+    return Reply((response.text or "").strip(), input_tokens, output_tokens)
 
 
 def recording_path(settings: Settings, system: str, prompt: str) -> Path:

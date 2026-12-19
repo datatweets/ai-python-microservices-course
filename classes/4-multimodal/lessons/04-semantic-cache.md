@@ -74,7 +74,7 @@ The KNN search runs inside a **TAG** filter (an exact-value field in the Redis i
 ```text
 X-Cache: hit-semantic            hit-exact | hit-semantic | miss | bypass
 X-Cache-Distance: 0.0156         semantic hits: how close
-X-Cache-Saved-Tokens: 2169       hits: the tokens this request didn't spend
+X-Cache-Saved-Tokens: 2327       hits: the tokens this request didn't spend
 Server-Timing: app;dur=0.9       milliseconds inside our endpoint
 ```
 

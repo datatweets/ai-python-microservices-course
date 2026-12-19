@@ -9,18 +9,22 @@
 
 ## How this workbook works
 
-The same as Days 1 to 3. Every part has a **Learn it** half (the idea, with a small example you can run) and a **Build it** half (numbered steps with a goal, a file, a check and hints).
+The same as Day 3. Every part has a **Learn it** half (the idea, with a small example) and a **Build it** half. Every step is a short card: what to **do**, **where**, and how you know you're **done**. If you're stuck, open the hints, one at a time.
 
-| Mark | What it means |
-| --- | --- |
-| **Build** | You write it. Use the hints, one at a time, only when you're stuck. |
-| **Type along** | The trainer writes it on the projector and you type with them. |
-| **Paste** | The trainer shares the code. You paste it, run the check, and read it together. |
-| **Try it** | Run something and look at the result. |
-| **Watch** | The trainer shows it. Nothing to type. |
-| **If you finish early** | Optional. Skip it if you're short of time. |
+| Icon | Mark | What it means |
+| --- | --- | --- |
+| <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> | **Build** | You write the code yourself. |
+| <img src="../assets/marks/together.svg" width="20" height="20" alt="" align="absmiddle"> | **Together** | The trainer writes it on the projector; you type along. |
+| <img src="../assets/marks/paste.svg" width="20" height="20" alt="" align="absmiddle"> | **Paste** | The trainer shares the code; you paste it, run the check, and read it together. |
+| <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> | **Try it** | Run something and look at the result. |
+| <img src="../assets/marks/watch.svg" width="20" height="20" alt="" align="absmiddle"> | **Watch** | The trainer shows it. Nothing to type. |
+| <img src="../assets/marks/live.svg" width="20" height="20" alt="" align="absmiddle"> | **Live** | This step calls the real model: it costs a little money. |
+| <img src="../assets/marks/done.svg" width="20" height="20" alt="" align="absmiddle"> | **Done when** | What you should see when the step is finished. |
+| <img src="../assets/marks/hint.svg" width="20" height="20" alt="" align="absmiddle"> | **Hints** | Open them one at a time, only if you're stuck. |
 
-When a step's time box runs out, the trainer shares the answer so everyone moves on together. The step numbers match the `TODO(lab4.x)` markers in the code. Lab 4.0 is this morning's plain-Python warm-up.
+When a step's time box runs out, the trainer shares the answer, so everyone moves on together. The step numbers match the `TODO(lab4.x)` markers in the code; Lab 4.0 is this morning's plain-Python warm-up. Every part ends with a **checkpoint**. *If you finish early* sections are optional.
+
+**Your progress, Days 3 to 5:** from the repo root, `bash scripts/progress.sh` shows every lab of the three days: done, or still to do.
 
 **One thing you'll see in every check:** `1 skipped`. That's the test file of the optional WebRTC lab (the bonus at the end). It stays skipped until you install that lab's packages. Ignore it.
 
@@ -38,7 +42,7 @@ When a step's time box runs out, the trainer shares the answer so everyone moves
 | 4. Answer repeats for free | 80 min | A Redis cache in front of `/diagnose`, by key and by meaning |
 | *Break* | 15 min | |
 | 5. Streaming, and a live voice | 25 min | WebSocket or WebRTC, and a live talk with the model |
-| 6. Show it works | 35 min | Your demo, and what comes tomorrow |
+| 6. Show it works | 35 min | The real model, your demo, and what comes tomorrow |
 | *Bonus* | if you finish early | Lab 4.4: receive a browser's microphone over WebRTC |
 
 ---
@@ -58,9 +62,9 @@ question ─▶ seen it, or something that means the same? ─▶ yes: the store
                                                        └─▶ no: ask the model, then remember
 ```
 
-### Step 0.1 · Check your setup · Try it · 10 min
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 0.1 · Check your setup · Try it · 10 min
 
-From the repo root, check what today needs:
+**Do:** check what today needs, from the repo root:
 
 ```bash
 bash scripts/check-setup.sh 4      # last line: All good. You're ready for Day 4.
@@ -77,27 +81,31 @@ make redis-up   # starts Redis 8, for this afternoon's cache
 make check      # every test, and your progress
 ```
 
-`make check` shows Days 1 to 3 finished, and today to do:
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `make check` shows Days 1 to 3 finished, and today to do:
 
 ```text
-================== 54 failed, 165 passed, 6 skipped in 7.41s ===================
+================== 53 failed, 173 passed, 6 skipped in 7.67s ===================
   ✔ Lab 3.4   8/8 passing
   ✘ Lab 4.0   1/16 passing   (15 to go)
   ✘ Lab 4.1   0/14 passing   (14 to go)
-  ✘ Lab 4.2   0/12 passing   (12 to go)
+  ✘ Lab 4.2   1/12 passing   (11 to go)
   ✘ Lab 4.3   0/13 passing   (13 to go)
 ```
 
-**Stuck?**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck?</summary>
 
 | You see | Do this |
 | --- | --- |
 | `Cannot connect to the Docker daemon` | Start Docker Desktop, then run the command again |
 | `Lab 4.3 ... [8 skipped: start Docker]` | Docker isn't running: eight of the cache tests use a real Redis |
 
-### Step 0.2 · It costs nothing today · Read · 2 min
+</details>
 
-Photos, voice and answers all go to Gemini, and every call costs money. So today, as yesterday, you get **recordings**: real Gemini answers, saved once and replayed. A photo's recording is found by the photo's fingerprint, and a voice clip's by its sound. Nobody needs a key. Near the end of the day, the trainer talks to a live model once.
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 0.2 · Recordings first, the real model last · Try it · 2 min
+
+**Do:** read this. Photos, voice and answers all go to Gemini, and every call costs money. So today, as yesterday, most answers are **recordings**: real Gemini answers, saved once and replayed. A photo's recording is found by the photo's fingerprint, and a voice clip's by its sound. At the end of the day, you send a photo and a question to the real model yourself, with yesterday's key (Step 6.2).
+
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** you can say how a photo's recording is found again.
 
 ---
 
@@ -110,13 +118,13 @@ No web, no model yet. Plain Python, three small files, and the shipped photos, c
 <!-- steps -->
 | Step | What | You | Min |
 | --- | --- | --- | --- |
-| 4.0.1 | A photo is bytes | Try it | 5 |
-| 4.0.2 | Make the photo smaller | Build | 8 |
-| 4.0.3 | A sound is bytes too | Try it | 4 |
-| 4.0.4 | How long is it? | Build | 5 |
-| 4.0.5 | One key per question | Build | 7 |
-| 4.0.6 | Remember it, for a while | Build | 8 |
-| 4.0.7 | Same meaning, other words | Build | 8 |
+| 4.0.1 | A photo is bytes | <img src="../assets/marks/try.svg" width="16" height="16" alt="" align="absmiddle"> Try it | 5 |
+| 4.0.2 | Make the photo smaller | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 8 |
+| 4.0.3 | A sound is bytes too | <img src="../assets/marks/try.svg" width="16" height="16" alt="" align="absmiddle"> Try it | 4 |
+| 4.0.4 | How long is it? | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 5 |
+| 4.0.5 | One key per question | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 7 |
+| 4.0.6 | Remember it, for a while | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 8 |
+| 4.0.7 | Same meaning, other words | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 8 |
 | | Learn it, questions and catching up | | 5 |
 <!-- /steps -->
 
@@ -138,9 +146,9 @@ A file is a row of **bytes**: numbers from 0 to 255. What makes it a photo or a 
 
 Files: `basics/photo.py`, `basics/sound.py` and `basics/memo.py`. Each has some given code (read it) and some `TODO(lab4.0)` functions for you. Your progress: `make lab N=0`.
 
-### Step 4.0.1 · A photo is bytes · Try it · 5 min
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.0.1 · A photo is bytes · Try it · 5 min
 
-Open a Python shell with `uv run python`, in the `start` folder:
+**Do:** look at a photo's bytes. Open a Python shell with `uv run python`, in the `start` folder:
 
 ```python
 import base64
@@ -160,11 +168,13 @@ print(len(text), text[:12])
 
 About 365 KB, 1920 × 1080 pixels, and the three bytes every JPEG starts with. As Base64 text, it's a third longer, and starts with `/9j/`: that's `FF D8 FF` written as text. When you see `/9j/` in a JSON body, there's a JPEG inside.
 
-### Step 4.0.2 · Make the photo smaller · Build · 8 min
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** you've seen the photo's size and its first bytes, as numbers and as Base64 (`/9j/`).
+
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.0.2 · Make the photo smaller · Build · 8 min
 
 A phone photo is several megabytes, and its EXIF can hold the GPS position of the site. A vision model needs neither.
 
-**Goal:** a new JPEG of the photo, at most `max_side` pixels on its longest side, and with no EXIF.
+**Do:** a new JPEG of the photo, at most `max_side` pixels on its longest side, and with no EXIF.
 
 **Where:** `shrink` in `basics/photo.py`. **Pillow** (the `PIL` package) is Python's image library, like ImageSharp in .NET. `io.BytesIO` is a file in memory, like a `MemoryStream`.
 
@@ -178,7 +188,7 @@ out = io.BytesIO()                     # a new, empty file in memory
 return out.getvalue()                  # the new file's bytes
 ```
 
-**Check:** `uv run pytest -m lab4_0 -k shrink` → `5 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab4_0 -k shrink` → `5 passed`
 
 **Try it** in a new Python shell:
 
@@ -200,15 +210,17 @@ print(exif_tags(phone), exif_tags(shrink(phone)))
 
 A fifth of the bytes, the same shape. Tag 271 is the camera maker, 34853 the GPS position. The new file has neither, because you never copied them: a new JPEG starts with no EXIF at all.
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. `image.thumbnail((max_side, max_side))` makes the picture fit in that square. It keeps the shape and never makes a picture bigger.
 2. `thumbnail` changes `image` itself and returns `None`. Write it on its own line, not `image = image.thumbnail(...)`.
 3. `image.save(out, "JPEG")` writes the picture into `out` as a JPEG.
 
-### Step 4.0.3 · A sound is bytes too · Try it · 4 min
+</details>
 
-A microphone measures the sound wave many times a second. Each measurement is a **sample**. Python's `wave` module reads the header of a WAV file:
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.0.3 · A sound is bytes too · Try it · 4 min
+
+**Do:** read a WAV file's header. A microphone measures the sound wave many times a second. Each measurement is a **sample**. Python's `wave` module reads the header of a WAV file:
 
 ```python
 import wave
@@ -224,13 +236,15 @@ with wave.open(str(clip_path("q04-sensitivity"))) as reader:
 
 16,000 samples a second, 1 channel (mono), 2 bytes per sample, and 75,268 samples in all. That's **PCM16**: raw 16-bit numbers, nothing compressed. The file on disk is 150,580 bytes: 150,536 bytes of samples, plus the 44-byte header. The given `read_samples` returns only the samples.
 
-### Step 4.0.4 · How long is it? · Build · 5 min
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** you see `16000 1 2 75268`, and can say what each number means.
 
-**Goal:** how many seconds of sound are in some PCM16 bytes.
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.0.4 · How long is it? · Build · 5 min
+
+**Do:** how many seconds of sound are in some PCM16 bytes.
 
 **Where:** `seconds` in `basics/sound.py`. `BYTES_PER_SAMPLE` and `SAMPLE_RATE` are at the top of the file.
 
-**Check:** `uv run pytest -m lab4_0 -k seconds` → `3 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab4_0 -k seconds` → `3 passed`
 
 **Try it:**
 
@@ -247,17 +261,19 @@ print(seconds(pcm), seconds(pcm, rate=8_000))
 
 The same bytes, read at the wrong rate, last twice as long: a player would play them in slow motion. Raw samples don't say their rate. That's why a WAV file has a header, and why you'll check it before you pay for speech-to-text this afternoon.
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. `len(pcm)` counts bytes. One sample is `BYTES_PER_SAMPLE` bytes.
 2. Samples divided by the rate (samples per second) gives seconds.
 3. Divide twice: once by the bytes per sample, once by the rate. Use the `rate` argument, not the constant.
 
-### Step 4.0.5 · One key per question · Build · 7 min
+</details>
+
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.0.5 · One key per question · Build · 7 min
 
 Two technicians type "Fan stopped" and "  fan   STOPPED ". It's the same question, so it should find the same answer.
 
-**Goal:** a key that is the same for the same question, whatever its capitals and spaces.
+**Do:** a key that is the same for the same question, whatever its capitals and spaces.
 
 **Where:** `key` in `basics/memo.py`.
 
@@ -268,7 +284,7 @@ text = ...                          # lower case, single spaces, none at the end
 return hashlib.sha256(...).hexdigest()
 ```
 
-**Check:** `uv run pytest -m lab4_0 -k key` → `2 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab4_0 -k key` → `2 passed`
 
 **Try it:**
 
@@ -286,15 +302,17 @@ True
 
 A **hash** like SHA-256 turns any text into 64 hex characters. The same text always gives the same hash, and a long question becomes a short, safe key.
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. `question.lower()` makes it lower case.
 2. `" ".join(text.split())` squeezes every run of spaces into one, and drops the spaces at the ends.
 3. `hashlib.sha256` wants bytes: `text.encode("utf-8")`.
 
-### Step 4.0.6 · Remember it, for a while · Build · 8 min
+</details>
 
-**Goal:** `put` stores an answer, and `get` finds it again, until it expires.
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.0.6 · Remember it, for a while · Build · 8 min
+
+**Do:** `put` stores an answer, and `get` finds it again, until it expires.
 
 **Where:** `put` and `get` in the class `Memo`, in `basics/memo.py`. Read the class first: `self.entries` is a dict, `Entry` holds the question, the answer and when it expires, and `self.clock()` gives the time now, in seconds. (The tests pass their own clock, so they can jump an hour ahead without waiting.)
 
@@ -311,7 +329,7 @@ def get(self, question):
     return entry.answer
 ```
 
-**Check:** `uv run pytest -m lab4_0 -k "get or expires"` → `2 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab4_0 -k "get or expires"` → `2 passed`
 
 **Try it:**
 
@@ -334,13 +352,15 @@ None
 
 Why forget at all? The manuals change, and an answer is only as good as the manual it came from. The TTL makes sure nothing is served forever.
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. Both methods find the entry by `key(question)`.
 2. `self.clock() + self.ttl_seconds` is the moment the answer expires.
 3. It's expired when `self.clock() >= entry.expires`. Check `entry is None` first.
 
-### Step 4.0.7 · Same meaning, other words · Build · 8 min
+</details>
+
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.0.7 · Same meaning, other words · Build · 8 min
 
 The second question above means the same as the first, but it has another key. On Day 2 you measured meaning with **cosine distance** between two embeddings: 0 is the same meaning. The given `distance` does that for the questions in today's data:
 
@@ -360,7 +380,7 @@ print(round(distance(FAN, "How many repeaters can I put in one cabinet, and how 
 
 Other words, the same question: 0.016. Three words about the same topic: 0.163. Another question: 0.319. A cache that reuses answers by meaning needs a **threshold**: below it, "the same question". Ours is 0.12.
 
-**Goal:** `similar` returns the answer to the closest stored question, if it's within the threshold and hasn't expired.
+**Do:** `similar` returns the answer to the closest stored question, if it's within the threshold and hasn't expired.
 
 **Where:** `similar` in the class `Memo`.
 
@@ -376,7 +396,7 @@ if ...:                            # too far away
 return best.answer
 ```
 
-**Check:** `uv run pytest -m lab4_0 -k similar` → `3 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab4_0 -k similar` → `3 passed`
 
 **Try it,** with the `memo` from Step 4.0.6:
 
@@ -392,13 +412,15 @@ None
 
 The threshold is a trade. Higher, and more questions get a free answer, but some get the answer to a different question. Lower, and it's safer but saves less. The real cache's 0.12 was measured, as you'll see this afternoon.
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. Keep only the entries with `self.clock() < entry.expires`.
 2. `min(alive, key=lambda entry: distance(entry.question, question))` finds the closest one.
 3. Too far away means `distance(best.question, question) > threshold`.
 
-**Done?** `make lab N=0` → `✔ Lab 4.0   16/16 passing`
+</details>
+
+**✔ Checkpoint:** `make lab N=0` → `✔ Lab 4.0   16/16 passing`
 
 That's today in three files. The rest of the day puts each one in the real app: the photo goes to a vision model, the sound to speech-to-text, and the cache in front of `/diagnose`, in Redis.
 
@@ -423,11 +445,11 @@ That's today in three files. The rest of the day puts each one in the real app: 
 <!-- steps -->
 | Step | What | You | Min |
 | --- | --- | --- | --- |
-| 4.1.1 | Prepare the photo | Build | 8 |
-| 4.1.2 | The photo as an inline part | Build | 5 |
-| 4.1.3 | Ask the model, and be honest | Type along | 12 |
-| 4.1.4 | The endpoint | Build | 8 |
-| 4.1.5 | Score the model on four photos | Try it | 6 |
+| 4.1.1 | Prepare the photo | <img src="../assets/marks/paste.svg" width="16" height="16" alt="" align="absmiddle"> Paste | 8 |
+| 4.1.2 | The photo as an inline part | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 5 |
+| 4.1.3 | Ask the model, and be honest | <img src="../assets/marks/together.svg" width="16" height="16" alt="" align="absmiddle"> Together | 12 |
+| 4.1.4 | The endpoint | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 8 |
+| 4.1.5 | Score the model on four photos | <img src="../assets/marks/try.svg" width="16" height="16" alt="" align="absmiddle"> Try it | 6 |
 | | Learn it, questions and catching up | | 31 |
 <!-- /steps -->
 
@@ -468,37 +490,37 @@ A **vision model** is a language model that also reads images. **Multimodal** me
 
 Files: `app/services/vision.py` and `app/api/vision.py`. Given, so read them: `RACK_CHECK_PROMPT` and `PreparedImage` in `app/services/vision.py`, and `RackCheckAnswer` and `RackCheck` in `app/models/multimodal.py`. Your progress: `make lab N=1`. Full background: [Lab 4.1](labs/lab-4-1-rack-check/README.md).
 
-### Step 4.1.1 · Prepare the photo · Build · 8 min
+### <img src="../assets/marks/paste.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.1.1 · Prepare the photo · Paste · 8 min
 
-**Goal:** this morning's `shrink`, made safe for real uploads. It returns a `PreparedImage`: the new JPEG, its size, the original's size, and the original's SHA-256.
+**Do:** paste the trainer's code into `prepare_image` in `app/services/vision.py`, then read it together. It's this morning's `shrink`, made safe for real uploads. It returns a `PreparedImage`: the new JPEG, its size, the original's size, and the original's SHA-256. Find this morning's `shrink` in it, plus three new things:
 
-**Where:** `prepare_image` in `app/services/vision.py`. The TODO's comment lists five steps.
+- `ImageOps.exif_transpose(image)` turns a phone photo upright;
+- `.convert("RGB")` makes any PNG fit in a JPEG;
+- a file Pillow can't read becomes a `415` (`UnsupportedMediaTypeError`), not a crash.
 
-**Check:** `uv run pytest -m lab4_1 -k prepare_image` → `6 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab4_1 -k prepare_image` → `6 passed`
 
-**Hints**
+**Explain it back:** why is the hash taken from the original bytes, not from the smaller JPEG?
 
-1. It's your `shrink`, plus three things: `ImageOps.exif_transpose(image)` turns it upright, `.convert("RGB")` makes any PNG fit in a JPEG, and `quality=JPEG_QUALITY` goes in `save`.
-2. A file Pillow can't read raises `UnidentifiedImageError` or `OSError`. Catch both around the open, and raise `UnsupportedMediaTypeError` instead: the client then gets a 415.
-3. Remember `image.size` before `thumbnail` changes it. The hash is `hashlib.sha256(data).hexdigest()`, of `data`, the original bytes.
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.1.2 · The photo as an inline part · Build · 5 min
 
-### Step 4.1.2 · The photo as an inline part · Build · 5 min
-
-**Goal:** the inline part dict, with `data` as raw bytes in mode `"bytes"`, or as a Base64 string in mode `"base64"`. Any other mode raises `ValueError`.
+**Do:** the inline part dict, with `data` as raw bytes in mode `"bytes"`, or as a Base64 string in mode `"base64"`. Any other mode raises `ValueError`.
 
 **Where:** `to_inline_part` in `app/services/vision.py`.
 
-**Check:** `uv run pytest -m lab4_1 -k inline_part` → `2 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab4_1 -k inline_part` → `2 passed`
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. The photo's bytes are `img.data`, and its type is `img.mime_type`.
 2. `base64.b64encode(...)` gives bytes. `.decode("ascii")` turns them into a string.
 3. One `if`, one `elif` and an `else` that raises.
 
-### Step 4.1.3 · Ask the model, and be honest · Type along · 12 min
+</details>
 
-The heart of the lab. You write it together with the trainer, in this order:
+### <img src="../assets/marks/together.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.1.3 · Ask the model, and be honest · Together · 12 min
+
+**Do:** the heart of the lab. You write it together with the trainer, in this order:
 
 ```python
 # 1. reply = llm.generate([...the photo part..., RACK_CHECK_PROMPT],
@@ -513,11 +535,11 @@ The heart of the lab. You write it together with the trainer, in this order:
 
 **Where:** `check_rack` in `app/services/vision.py`.
 
-**Check:** `uv run pytest -m lab4_1 -k test_check_rack` → `4 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab4_1 -k test_check_rack` → `4 passed`
 
-### Step 4.1.4 · The endpoint · Build · 8 min
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.1.4 · The endpoint · Build · 8 min
 
-**Goal:** `POST /api/v1/inspections/{id}/rack-check` takes a photo, prepares it, checks it, and returns the `RackCheck`.
+**Do:** `POST /api/v1/inspections/{id}/rack-check` takes a photo, prepares it, checks it, and returns the `RackCheck`.
 
 **Where:** `rack_check` in `app/api/vision.py`. The first part is Day 1's upload check.
 
@@ -533,17 +555,19 @@ result = await asyncio.to_thread(...)                        # check_rack
 
 Then log one `rack-check` line and return `result`.
 
-**Check:** `uv run pytest -m lab4_1 -k endpoint` → `2 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab4_1 -k endpoint` → `2 passed`
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. Pillow and the model both block. `asyncio.to_thread` runs them on a worker thread, like `await Task.Run(...)` in C#, so the server keeps serving others.
 2. Pass the function and its arguments separately: `asyncio.to_thread(prepare_image, data, settings.image_max_side)`.
 3. `check_rack` takes `min_confidence=settings.vision_min_confidence`. The log line: `logger.info("rack-check", extra={"fields": {...}})`, with the verdict and the provider.
 
-### Step 4.1.5 · Score the model on four photos · Try it · 6 min
+</details>
 
-Start the API, then run the demo in a second terminal:
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.1.5 · Score the model on four photos · Try it · 6 min
+
+**Do:** start the API, then run the demo in a second terminal:
 
 ```bash
 make run
@@ -570,7 +594,9 @@ curl -s -F 'file=@README.md;type=image/png' \
 
 A 415 with `"detail":"Only PNG and JPEG images are accepted."`: Day 1's check, still working.
 
-**Done?** `make lab N=1` → `✔ Lab 4.1   14/14 passing`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `4/4 verdicts match labels.json`, and the text file gets a `415`.
+
+**✔ Checkpoint:** `make lab N=1` → `✔ Lab 4.1   14/14 passing`
 
 ### Further reading (datatweets.com)
 
@@ -588,11 +614,11 @@ A 415 with `"detail":"Only PNG and JPEG images are accepted."`: Day 1's check, s
 <!-- steps -->
 | Step | What | You | Min |
 | --- | --- | --- | --- |
-| 4.2.1 | A WAV header for raw audio | Build | 8 |
-| 4.2.2 | Transcribe, after checking the format | Build | 12 |
-| 4.2.3 | Speak, briefly, once | Paste | 5 |
-| 4.2.4 | The voice WebSocket | Type along | 25 |
-| 4.2.5 | Ask by voice | Try it | 10 |
+| 4.2.1 | A WAV header for raw audio | <img src="../assets/marks/paste.svg" width="16" height="16" alt="" align="absmiddle"> Paste | 8 |
+| 4.2.2 | Transcribe, after checking the format | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 12 |
+| 4.2.3 | Speak, briefly, once | <img src="../assets/marks/paste.svg" width="16" height="16" alt="" align="absmiddle"> Paste | 5 |
+| 4.2.4 | The voice WebSocket | <img src="../assets/marks/together.svg" width="16" height="16" alt="" align="absmiddle"> Together | 25 |
+| 4.2.5 | Ask by voice | <img src="../assets/marks/try.svg" width="16" height="16" alt="" align="absmiddle"> Try it | 10 |
 | | Learn it, questions and catching up | | 25 |
 <!-- /steps -->
 
@@ -621,64 +647,47 @@ phone ◀── {"type": "answer", transcript, answer, cache, audioBase64} ─�
 
 Files: `app/services/voice.py` and `app/api/voice.py`. Given, so read them: `wav_info` in `app/services/audio.py`, `speech_text` in `app/services/voice.py`, and `receive_audio`, `question_from` and `error_for` in `app/api/voice.py`. Your progress: `make lab N=2`. Full background: [Lab 4.2](labs/lab-4-2-voice-pipeline/README.md).
 
-### Step 4.2.1 · A WAV header for raw audio · Build · 8 min
+### <img src="../assets/marks/paste.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.2.1 · A WAV header for raw audio · Paste · 8 min
 
-**Goal:** the samples with a WAV header in front, made in memory.
+The phone streams bare samples. Speech-to-text wants a WAV file: the same samples with a small header in front that says "16 kHz, mono, 2 bytes per sample". This morning you *read* such a header with the `wave` module. **Do:** the trainer shares the code that *writes* one: paste it into `pcm_to_wav` in `app/services/voice.py`, then read it together.
 
-**Where:** `pcm_to_wav` in `app/services/voice.py`. This morning you *read* a header with the `wave` module. Now you write one.
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab4_2 -k pcm_to_wav` → `2 passed`
 
-**Start from this:**
+**Explain it back:** why does `return buffer.getvalue()` come *after* the `with` block?
 
-```python
-buffer = io.BytesIO()
-with wave.open(buffer, "wb") as wav:
-    ...                                   # 1 channel, 2 bytes per sample, the rate
-    ...                                   # then the samples
-return buffer.getvalue()                  # after the with: closing finishes the header
-```
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.2.2 · Transcribe, after checking the format · Build · 12 min
 
-**Check:** `uv run pytest -m lab4_2 -k pcm_to_wav` → `2 passed`
+**Do:** ask speech-to-text, and return a tidy `Transcript`.
 
-**Hints**
-
-1. Three setters: `setnchannels`, `setsampwidth` and `setframerate`. Then `writeframes(pcm)`.
-2. `setsampwidth` takes **bytes**, not bits: `BYTES_PER_SAMPLE`, which is 2.
-3. `setframerate(rate)`: use the argument, so a test can ask for another rate.
-
-### Step 4.2.2 · Transcribe, after checking the format · Build · 12 min
-
-**Goal:** check the WAV's format, ask speech-to-text, and return a tidy `Transcript`.
-
-**Where:** `transcribe` in `app/services/voice.py`. The TODO's comment has the three steps.
+**Where:** `transcribe` in `app/services/voice.py`. Its first line is given: `check_audio_format(wav)` refuses anything but 16 kHz, mono, 16-bit audio, **before** we pay for a call. You write the rest.
 
 **Start from this:**
 
 ```python
-info = wav_info(wav)
-if ...:                                   # not 16 kHz, mono, 2 bytes per sample
-    raise BadAudioError(...)              # say what you got, and what we need
 reply = stt.transcribe(wav)
 text = ...                                # single spaces; nothing left? UNRECOGNIZED
 return Transcript(text=text, duration_seconds=..., sha256=..., model=..., provider=..., warnings=...)
 ```
 
-**Check:** `uv run pytest -m lab4_2 -k test_transcribe` → `3 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab4_2 -k test_transcribe` → `3 passed`
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
-1. Compare all three at once: `(info.sample_rate, info.channels, info.sample_width) != (SAMPLE_RATE_HZ, 1, 2)`.
-2. `" ".join(reply.text.split()) or UNRECOGNIZED`: `or` gives the second value when the first is empty.
-3. The hash is of the **samples**, not the file: `hashlib.sha256(wav_pcm(wav)).hexdigest()`. The recordings are found by it. The rest comes from `info` and `reply`.
+1. `" ".join(reply.text.split()) or UNRECOGNIZED`: `or` gives the second value when the first is empty.
+2. The clip's length is `wav_info(wav).duration_seconds`. `model`, `provider` and `warnings` come from `reply`.
+3. The hash is of the **samples**, not the file: `hashlib.sha256(wav_pcm(wav)).hexdigest()`. The recordings are found by it.
 
-### Step 4.2.3 · Speak, briefly, once · Paste · 5 min
+</details>
 
-`speak` keeps the first 40 words, looks in the speech cache, and only calls TTS for a sentence it hasn't spoken before. The trainer shares the code: paste it into `speak` in `app/services/voice.py`, then read it together. Look for this morning's idea: a key, and "seen it before?".
+### <img src="../assets/marks/paste.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.2.3 · Speak, briefly, once · Paste · 5 min
 
-**Check:** `uv run pytest -m lab4_2 -k test_speak` → `2 passed`
+**Do:** paste the trainer's code into `speak` in `app/services/voice.py`, then read it together. `speak` keeps the first 40 words, looks in the speech cache, and only calls TTS for a sentence it hasn't spoken before. Look for this morning's idea: a key, and "seen it before?".
 
-### Step 4.2.4 · The voice WebSocket · Type along · 25 min
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab4_2 -k test_speak` → `2 passed`
 
-You write the handler together with the trainer, one stage at a time:
+### <img src="../assets/marks/together.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.2.4 · The voice WebSocket · Together · 25 min
+
+**Do:** write the handler together with the trainer, one stage at a time:
 
 ```python
 await websocket.accept()
@@ -700,11 +709,11 @@ Four rules you'll meet on the way:
 - **`voice.diagnose` returns more than an answer:** `.response` is the answer, `.status` says what the cache did. (The cache comes after lunch; until then it says `bypass`.)
 - **An error becomes one message, then the socket closes.**
 
-**Check:** `uv run pytest -m lab4_2 -k voice_socket` → `5 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab4_2 -k voice_socket` → `5 passed`
 
-### Step 4.2.5 · Ask by voice · Try it · 10 min
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.2.5 · Ask by voice · Try it · 10 min
 
-With `make run` going, in a second terminal:
+**Do:** with `make run` going, ask by voice in a second terminal:
 
 ```bash
 make demo-voice
@@ -716,10 +725,10 @@ make demo-voice
   complete:   150536 bytes, 4.7 s
   transcript: What is the receiver sensitivity of the SLR 5500?  [recorded]
   answer:     answered [recorded, cache bypass]
-              According to the newest source (slr5500-datasheet-2023 published in 2023), the receiver
-              sensitivity is 0.22 uV for both 12 dB SINAD and 5% BER. The older source from 2015 gives a
-              different value of 0.3 uV.
-  audio:      answers/q04-sensitivity-answer.wav (983600 bytes, 20.3 s; open it in VS Code)
+              The receiver sensitivity for the SLR 5500 is 0.22 uV (Sensitivity, 12 dB SINAD and
+              Sensitivity, 5% BER) according to the newer 2023 datasheet, while the older 2015
+              specification lists it as 0.3 uV.
+  audio:      answers/q04-sensitivity-answer.wav (945680 bytes, 19.5 s; open it in VS Code)
 ```
 
 To hear it, click `answers/q04-sensitivity-answer.wav` in VS Code's Explorer: the demo saves the spoken answers in your project. Then the two harder clips:
@@ -730,7 +739,9 @@ make demo-voice CLIPS="q05-storm-noisy q06-price-out-of-scope"
 
 q05 is noisy: read its transcript, then its answer. q06 asks for a price: listen to how it declines.
 
-**Done?** `make lab N=2` → `✔ Lab 4.2   12/12 passing`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** you've heard one spoken answer, and seen how q06 declines.
+
+**✔ Checkpoint:** `make lab N=2` → `✔ Lab 4.2   12/12 passing`
 
 ### Further reading (datatweets.com)
 
@@ -747,12 +758,12 @@ q05 is noisy: read its transcript, then its answer. q06 asks for a price: listen
 <!-- steps -->
 | Step | What | You | Min |
 | --- | --- | --- | --- |
-| 4.3.1 | The exact-match key | Build | 6 |
-| 4.3.2 | Wire the cache around the chain | Build | 8 |
-| 4.3.3 | Look up and store in Redis | Type along | 20 |
-| 4.3.4 | The whole endpoint, with a counting fake | Try it | 3 |
-| 4.3.5 | See it on the real stack | Try it | 10 |
-| 4.3.6 | Clear the old answers | Build | 8 |
+| 4.3.1 | The exact-match key | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 6 |
+| 4.3.2 | Wire the cache around the chain | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 8 |
+| 4.3.3 | Look up and store in Redis | <img src="../assets/marks/together.svg" width="16" height="16" alt="" align="absmiddle"> Together | 20 |
+| 4.3.4 | The whole endpoint, with a counting fake | <img src="../assets/marks/try.svg" width="16" height="16" alt="" align="absmiddle"> Try it | 3 |
+| 4.3.5 | See it on the real stack | <img src="../assets/marks/try.svg" width="16" height="16" alt="" align="absmiddle"> Try it | 10 |
+| 4.3.6 | Clear the old answers | <img src="../assets/marks/build.svg" width="16" height="16" alt="" align="absmiddle"> Build | 8 |
 | | Learn it, questions and catching up | | 25 |
 <!-- /steps -->
 
@@ -788,30 +799,32 @@ fielddx:cache:v{version}:{tenant}:{sha256 of model + question + symptoms}
 ```text
 X-Cache: hit-semantic            hit-exact | hit-semantic | miss | bypass
 X-Cache-Distance: 0.0156         how close, for a semantic hit
-X-Cache-Saved-Tokens: 2169       the tokens this request didn't spend
+X-Cache-Saved-Tokens: 2327       the tokens this request didn't spend
 ```
 
 ### Build it: Lab 4.3, the answer cache
 
 File: `app/services/cache.py`, five TODOs. Given, so read them: `normalize_question`, `symptoms_key`, `prefilter`, `is_cacheable` and `cached_response`, all in that file. Docker must be running: eight of the tests start a real Redis. Your progress: `make lab N=3`. Full background: [Lab 4.3](labs/lab-4-3-semantic-cache/README.md).
 
-### Step 4.3.1 · The exact-match key · Build · 6 min
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.3.1 · The exact-match key · Build · 6 min
 
-**Goal:** this morning's `key`, grown up: the model, the question and the symptoms in the hash; the version and the tenant in front.
+**Do:** this morning's `key`, grown up: the model, the question and the symptoms in the hash; the version and the tenant in front.
 
 **Where:** `exact_key` in `app/services/cache.py`. The TODO shows the exact format.
 
-**Check:** `uv run pytest -m lab4_3 -k exact_key` → `3 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab4_3 -k exact_key` → `3 passed`
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. Three parts, joined by `"\n"`: `req.model.value`, `normalize_question(req.question)` and `symptoms_key(req.symptoms)`.
 2. Hash them as this morning: `hashlib.sha256(text.encode()).hexdigest()`.
 3. `f"{KEY_PREFIX}:v{source_version}:{tenant}:{digest}"`.
 
-### Step 4.3.2 · Wire the cache around the chain · Build · 8 min
+</details>
 
-**Goal:** the whole cache policy, in six lines: look, and on a miss, compute and maybe store.
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.3.2 · Wire the cache around the chain · Build · 8 min
+
+**Do:** the whole cache policy, in six lines: look, and on a miss, compute and maybe store.
 
 **Where:** `answer_with_cache` in `app/services/cache.py`. `compute()` runs yesterday's RAG chain.
 
@@ -827,34 +840,36 @@ if ...:                                    # only answers worth keeping
 return CacheOutcome(response, cache.miss_status)
 ```
 
-**Check:** `uv run pytest -m lab4_3 -k answer_with_cache` → `2 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab4_3 -k answer_with_cache` → `2 passed`
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. A hit has `kind`, `distance` and `saved_tokens`.
 2. `CacheOutcome(cached_response(hit), hit.kind, hit.distance, hit.saved_tokens)`.
 3. `is_cacheable(response)` says no to declines.
 
-### Step 4.3.3 · Look up and store in Redis · Type along · 20 min
+</details>
 
-Two methods of `SemanticCache`, written together. `store` first, because it's simpler:
+### <img src="../assets/marks/together.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.3.3 · Look up and store in Redis · Together · 20 min
+
+**Do:** write two methods of `SemanticCache` together with the trainer. The Redis details are given, in two helpers you read but don't type: `self.nearest(req, embedding)` runs the vector search and returns the nearest stored answer and its distance (or `None`), and `self.index_fields(...)` lists the fields the search index reads. What you write is the idea. `store` first, because it's simpler:
 
 ```python
 # store: in ONE pipeline (one round trip to Redis)
 #   - the answer's JSON under the exact key, with the TTL
-#   - a hash under key + ":vec" with the fields the index searches, and the embedding
+#   - a hash under key + ":vec" with self.index_fields(...)
 #   - the same TTL on the hash
 # lookup:
 #   1. an answer under the exact key?  -> a "hit-exact"
-#   2. else KNN 1 inside self.prefilter(...): the nearest stored question
+#   2. else self.nearest(...): the nearest stored question
 #   3. nothing, or farther than self.threshold?  -> None.  Else a "hit-semantic"
 ```
 
-**Check:** `uv run pytest -m lab4_3 -k "lookup or semantic_hit or expire"` → `4 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab4_3 -k "lookup or semantic_hit or expire"` → `4 passed`
 
-### Step 4.3.4 · The whole endpoint, with a counting fake · Try it · 3 min
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.3.4 · The whole endpoint, with a counting fake · Try it · 3 min
 
-Three tests run `/diagnose` end to end, with a real Redis and a fake model that counts its calls:
+**Do:** run three tests that call `/diagnose` end to end, with a real Redis and a fake model that counts its calls:
 
 ```bash
 uv run pytest -m lab4_3 -k "skips_the_llm or tenants_do_not or reindexing"
@@ -862,9 +877,11 @@ uv run pytest -m lab4_3 -k "skips_the_llm or tenants_do_not or reindexing"
 
 `3 passed`. One question, then the same question in other words: two answers, **one** model call. That's the whole point of the cache, as a test.
 
-### Step 4.3.5 · See it on the real stack · Try it · 10 min
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `3 passed`.
 
-With `make run` going (restart it if it was running before `make redis-up`):
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.3.5 · See it on the real stack · Try it · 10 min
+
+**Do:** with `make run` going (restart it if it was running before `make redis-up`), ask twice in other words:
 
 ```bash
 make demo-cache
@@ -872,10 +889,10 @@ make demo-cache
 
 ```text
   Q: I'm fitting a new fan module in the repeater. How do I know it is seated properly?
-     X-Cache: miss             54.5 ms   tokens 1894+275   cached=False   provider=recorded
+     X-Cache: miss             54.5 ms   tokens 1925+402   cached=False   provider=recorded
   Q: I'm putting a new fan module into the repeater. How can I tell it's seated correctly?
      X-Cache: hit-semantic     24.2 ms   tokens 0+0   cached=True   provider=recorded
-     X-Cache-Distance: 0.0156   X-Cache-Saved-Tokens: 2169
+     X-Cache-Distance: 0.0156   X-Cache-Saved-Tokens: 2327
   Q: I'm fitting a new fan module in the repeater. How do I know it is seated properly?
      X-Cache: hit-exact        22.4 ms   tokens 0+0   cached=True   provider=recorded
 ```
@@ -895,7 +912,7 @@ server-timing: app;dur=16.8
 
 ```text
 x-cache: hit-exact
-x-cache-saved-tokens: 2169
+x-cache-saved-tokens: 2327
 server-timing: app;dur=0.6
 ```
 
@@ -903,15 +920,17 @@ About 17 ms without the cache, under 1 ms with it. Now try `X-Tenant-ID: globex`
 
 The voice uses the same cache: `make demo-voice CLIPS="q01-fan-seated q01-fan-seated"` says `cache miss`, then `cache hit-exact`.
 
-### Step 4.3.6 · Clear the old answers · Build · 8 min
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** you've seen `miss`, then `hit-semantic`, then `hit-exact`.
+
+### <img src="../assets/marks/build.svg" width="20" height="20" alt="" align="absmiddle"> Step 4.3.6 · Clear the old answers · Build · 8 min
 
 After a re-index, the old answers can't be found any more, but they still fill Redis. Clean them up.
 
-**Goal:** delete every key of one index version, and return how many you deleted.
+**Do:** delete every key of one index version, and return how many you deleted.
 
 **Where:** `invalidate` in `app/services/cache.py`.
 
-**Check:** `uv run pytest -m lab4_3 -k invalidate` → `1 passed`
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** `uv run pytest -m lab4_3 -k invalidate` → `1 passed`
 
 **Try it:**
 
@@ -920,13 +939,15 @@ make index ARGS=--full      # every chunk again: the index version goes up by on
 make cache-invalidate       # deletes the keys of the older versions
 ```
 
-**Hints**
+<details><summary><img src="../assets/marks/hint.svg" width="16" height="16" alt="" align="absmiddle"> Stuck? Hints, one at a time</summary>
 
 1. All keys of a version start with `f"{KEY_PREFIX}:v{source_version}:"`. Add `*` for "anything after".
 2. `client.scan_iter(match=..., count=500)` walks them a few hundred at a time. Never `KEYS` in code: it stops Redis while it reads every key.
 3. `client.unlink(key)` deletes one and returns 1. Add them up.
 
-**Done?** `make lab N=3` → `✔ Lab 4.3   13/13 passing`
+</details>
+
+**✔ Checkpoint:** `make lab N=3` → `✔ Lab 4.3   13/13 passing`
 
 ### Further reading (datatweets.com)
 
@@ -943,8 +964,8 @@ make cache-invalidate       # deletes the keys of the older versions
 <!-- steps -->
 | Step | What | You | Min |
 | --- | --- | --- | --- |
-| 5.1 | WebRTC, both sides in one test | Watch | 10 |
-| 5.2 | Talk to a live model | Watch | 6 |
+| 5.1 | WebRTC, both sides in one test | <img src="../assets/marks/watch.svg" width="16" height="16" alt="" align="absmiddle"> Watch | 10 |
+| 5.2 | Talk to a live model | <img src="../assets/marks/watch.svg" width="16" height="16" alt="" align="absmiddle"> Watch | 6 |
 | | Learn it, questions and catching up | | 9 |
 <!-- /steps -->
 
@@ -972,19 +993,23 @@ For a technician asking one question at a time, the WebSocket is the sensible ch
 
 Nothing to build in this part. Use the time to catch up on Labs 4.1 to 4.3 if you need it. Finished? The bonus at the end, Lab 4.4, builds the server side of the first demo.
 
-### Step 5.1 · WebRTC, both sides in one test · Watch · 10 min
+### <img src="../assets/marks/watch.svg" width="20" height="20" alt="" align="absmiddle"> Step 5.1 · WebRTC, both sides in one test · Watch · 10 min
 
-The trainer shows the web page's code first: the browser only swaps two texts with the server (an offer and an answer). Then the trainer runs `make webrtc-check`. A fake browser sends a real second of 48 kHz stereo audio over UDP, and the server turns it into 16 kHz mono PCM16, into the same buffer as your voice socket.
+**Do:** watch. The trainer shows the web page's code first: the browser only swaps two texts with the server (an offer and an answer). Then the trainer runs `make webrtc-check`. A fake browser sends a real second of 48 kHz stereo audio over UDP, and the server turns it into 16 kHz mono PCM16, into the same buffer as your voice socket.
 
 Watch for the number: one second of your speech is 32,000 bytes. The test checks that exactly that arrived. And notice what the test needs that your WebSocket didn't: a direct network path for the UDP packets.
 
-### Step 5.2 · Talk to a live model · Watch · 6 min
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** you can say what WebRTC needs that your WebSocket didn't.
 
-The trainer asks a live Gemini model about a fan alarm, out loud, and then a follow-up. Listen to the answer, and compare it with yours from Part 3:
+### <img src="../assets/marks/watch.svg" width="20" height="20" alt="" align="absmiddle"> Step 5.2 · Talk to a live model · Watch · 6 min
+
+**Do:** watch and listen. The trainer asks a live Gemini model about a fan alarm, out loud, and then a follow-up. Listen to the answer, and compare it with yours from Part 3:
 
 - Does it name a manual or an old repair?
 - Is it about the SLR 5500, or about any fan?
 - The follow-up is ten words long. Look at how many tokens it costs, and why.
+
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** you can answer the three questions above.
 
 ### Further reading (datatweets.com)
 
@@ -996,14 +1021,16 @@ The trainer asks a live Gemini model about a fan alarm, out loud, and then a fol
 
 ## Part 6: Show it works (35 min)
 
-### Step 6.1 · Everything green · Try it · 5 min
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 6.1 · Everything green · Try it · 5 min
+
+**Do:** run every test.
 
 ```bash
 make check
 ```
 
 ```text
-======================== 219 passed, 6 skipped in 5.96s ========================
+======================== 226 passed, 6 skipped in 6.18s ========================
   ✔ Lab 4.0   16/16 passing
   ✔ Lab 4.1   14/14 passing
   ✔ Lab 4.2   12/12 passing
@@ -1012,14 +1039,40 @@ make check
 
 Not green? Ask for the code of the steps you're missing, paste it, and run the check again. Everyone shows a working app.
 
-### Step 6.2 · Your demo · Try it · about 4 min each
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** every lab is ticked, as above.
 
-Show, from your own laptop, with `make run` going:
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> <img src="../assets/marks/live.svg" width="20" height="20" alt="" align="absmiddle"> Step 6.2 · Try it live · Try it · 8 min
+
+**Do:** the same photo and the same question, on the real model. Today's `start/` folder has its own `.env`, so copy yesterday's (it holds the key from the trainer), then switch on live mode in it:
+
+```bash
+cp ../../3-langchain-rag/start/.env .env      # or: cp .env.example .env, and add the key again
+# in .env:  FIELDASSIST_LLM_PROVIDER=gemini
+make run
+```
+
+In a second terminal:
+
+```bash
+curl -s -F "file=@../../../data/images/rack-02-slr5500-rx-on-ref.jpg" \
+  localhost:8000/api/v1/inspections/3fa85f64-5717-4562-b3fc-2c963f66afa6/rack-check
+make demo-voice CLIPS="q01-fan-seated"
+```
+
+Read `provider` (now `gemini`), the verdict and the transcript. In the `make run` terminal, each live call prints one `live-call` line: what it was (`vision`, `speech-to-text`, `chat`, `text-to-speech`), its tokens and its price. A photo and a spoken answer cost less than a cent together, mostly for the speech. Then set `FIELDASSIST_LLM_PROVIDER=recorded` again and restart.
+
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** the photo and the voice answer both say `"provider": "gemini"`, and your `.env` says `FIELDASSIST_LLM_PROVIDER=recorded` again.
+
+### <img src="../assets/marks/try.svg" width="20" height="20" alt="" align="absmiddle"> Step 6.3 · Your demo · Try it · about 3 min each
+
+**Do:** show, from your own laptop, with `make run` going:
 
 1. **A photo:** send `rack-02-slr5500-rx-on-ref.jpg` (or the blurry `rack-04`) with curl, and read the verdict out.
 2. **A voice question, twice:** `make demo-voice CLIPS="q01-fan-seated q01-fan-seated"`. The first says `cache miss`, the second `cache hit-exact`.
 3. **One thing that goes wrong, handled:** stop Redis (`make redis-down`) and ask again; or send a text file as a photo; or use a tenant with a space in it.
 4. **One "why"**, in your own words. For example: why is "cannot tell" better than a guess? Why is a decline never cached? Why is the version in the key?
+
+<img src="../assets/marks/done.svg" width="16" height="16" alt="" align="absmiddle"> **Done when:** you've shown all four, in about three minutes.
 
 ### What you built today
 
@@ -1028,7 +1081,9 @@ Show, from your own laptop, with `make run` going:
 - A repeat question, or the same question in other words, costs no tokens.
 - Each one started as a few lines of plain Python this morning.
 
-Tomorrow you test all of it: the endpoints, the cache with a real Redis, the model's behavior, and a pipeline that runs every test on each change.
+**Where this goes.** On Day 5 you reuse today's photo code: `prepare_image`, `to_inline_part`, the honest "cannot tell" of `check_rack`, the order of your rack-check endpoint, and the labelled photos.
+
+**Tomorrow** you ship one more feature, all the way: every port of a rack, from one photo. You build it from today's rack check, test it on recordings and on the live model, read its bill, measure it on 13 labelled photos, and gate it in a pipeline.
 
 ### Words you met today
 

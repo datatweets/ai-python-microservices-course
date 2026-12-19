@@ -40,7 +40,7 @@ make webrtc-check
     • TODO(lab4.4): Resample every frame and feed the buffer.
 ```
 
-The one passing test checks the given endpoint: an SDP **answer** sent to the offer endpoint gets a 422. Once aiortc is installed, the other labs' test lines change slightly: `1 skipped` disappears and `deselected` grows by 6, because pytest can now collect this file. `make check` then ends with `219 passed, 5 skipped, 6 deselected`.
+The one passing test checks the given endpoint: an SDP **answer** sent to the offer endpoint gets a 422. Once aiortc is installed, the other labs' test lines change slightly: `1 skipped` disappears and `deselected` grows by 6, because pytest can now collect this file. `make check` then ends with `226 passed, 5 skipped, 6 deselected`.
 
 Below, each step's check uses `uv run --group webrtc pytest ...`. The `--group webrtc` keeps aiortc installed. (`make setup` runs a plain `uv sync`, which removes it again; `make webrtc-check` puts it back.)
 

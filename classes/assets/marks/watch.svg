@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" role="img" aria-label="Watch">
+  <rect width="20" height="20" rx="5" fill="#0E7490"/>
+  <path d="M3.6 10c1.6-2.9 3.8-4.3 6.4-4.3s4.8 1.4 6.4 4.3c-1.6 2.9-3.8 4.3-6.4 4.3S5.2 12.9 3.6 10z" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="10" cy="10" r="2" fill="#fff"/>
+</svg>

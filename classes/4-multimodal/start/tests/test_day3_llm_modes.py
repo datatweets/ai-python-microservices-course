@@ -101,7 +101,7 @@ def test_gemini_mode_follows_the_cost_rules(settings: Settings) -> None:
     model = build_gemini_chat(keyed)
     assert isinstance(model, GeminiChatModel)
     assert model.max_retries == 1, "One attempt: no silent SDK retries"
-    assert model.timeout == 20.0 and model.max_output_tokens == 512
+    assert model.timeout == 20.0 and model.max_output_tokens == 1024
     assert model.model == "gemini-3.5-flash-lite"
 
 

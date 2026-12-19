@@ -19,7 +19,7 @@ flowchart LR
     api -->|"answer cache<br/>(Day 4)"| redis[("Redis")]
 ```
 
-The Python service is **stateless**: it keeps nothing between requests. The C# **ACL** (Anti-Corruption Layer) owns the work orders. PGVector holds the manuals, and Redis is only a cache. In the labs, our API talks to a built-in fake of the C# ACL; the trainer shows the real mock (a small ASP.NET Core app in Docker) on the projector. Every AI call runs on **recorded** answers or a deterministic **fake**, so nothing costs money unless the trainer turns on a live call.
+The Python service is **stateless**: it keeps nothing between requests. The C# **ACL** (Anti-Corruption Layer) owns the work orders. PGVector holds the manuals, and Redis is only a cache. In the labs, our API talks to a built-in fake of the C# ACL; the trainer shows the real mock (a small ASP.NET Core app in Docker) on the projector. Most AI calls run on **recorded** answers or a deterministic **fake**, so they cost nothing. At the end of Days 3 and 4, and on Day 5, you call the real model yourself with a key the trainer gives you.
 
 ## The five days
 
@@ -31,7 +31,7 @@ Each day adds one slice. Its starter project already contains the earlier days' 
 | 2 | [Make the Manuals Searchable](classes/2-vector-search/README.md) · PGVector, plus Pinecone | cleaning and flattening legacy data, embeddings, PGVector search | [workbook](classes/2-vector-search/WORKBOOK.md) · [slides (PDF)](classes/2-vector-search/slides/deck.pdf) |
 | 3 | [Answer Questions With Sources](classes/3-langchain-rag/README.md) · LangChain & Gemini | retrieval-augmented answers with citations, declining when unsure | [workbook](classes/3-langchain-rag/WORKBOOK.md) · [slides (PDF)](classes/3-langchain-rag/slides/deck.pdf) |
 | 4 | [Add Photos, Voice, and Caching](classes/4-multimodal/README.md) · multimodal AI & Redis | photo understanding, speech in and out, a Redis semantic cache | [workbook](classes/4-multimodal/WORKBOOK.md) · [slides (PDF)](classes/4-multimodal/slides/deck.pdf) |
-| 5 | [Test the Assistant End to End](classes/5-testing/README.md) · PyTest, Testcontainers & CI | unit, contract and container tests in CI, plus an end-to-end run of the whole assistant | [workbook](classes/5-testing/WORKBOOK.md) · [slides (PDF)](classes/5-testing/slides/deck.pdf) |
+| 5 | [Ship verify-rack](classes/5-capstone-v2/README.md) · a guided project: testing, live AI & CI | one feature taken all the way: every port of a rack from one photo, built, tested on recordings and live, run live with its bill, evaluated on 13 labelled photos, and gated | [workbook](classes/5-capstone-v2/WORKBOOK.md) · [slides (PDF)](classes/5-capstone-v2/slides/deck.pdf) |
 
 Run `git pull` each morning: the trainer may update a day's folder before it runs, and publishes its solution after.
 
@@ -74,17 +74,18 @@ classes/
     slides/                the day's deck (deck.pdf)
     BUILD-PATH.md          the same labs as small nuggets, for Claude Code and catching up
     start/                 your project: basics/ for the morning, then the app, with TODO(labN.M) markers and tests
-    solution/              the finished project (appears at the end of the day)
+    solution/              the finished project (appears at 17:00 on the day)
 mock-acl/                  the mock C# ACL (ASP.NET Core, .NET 10)
 data/samples/              sample inspections, a rack photo, a voice clip
 docker-compose.yml         mock ACL, Postgres + pgvector, Redis
 scripts/check-setup.sh     checks your machine is ready (bash scripts/check-setup.sh N for Day N)
+scripts/progress.sh        your progress: every lab of Days 3 to 5, done or to do (or name days: 1 2 3 4 5)
 slides-theme/              shared slide theme
 ```
 
 ## How solutions arrive
 
-You work in `classes/N-name/start/`. At the end of each class day, the trainer publishes the finished project as `classes/N-name/solution/`. Get it with:
+You work in `classes/N-name/start/`. At 17:00 (Malaysia time) on each class day, the finished project is published as `classes/N-name/solution/`. Get it with:
 
 ```bash
 git pull
@@ -98,7 +99,7 @@ git stash && git pull && git stash pop
 
 Then compare your code with `solution/` at your own pace.
 
-During the day, every lab can be skipped. Each day's README has a "Catch up" section that explains how.
+During the day, every lab can be skipped. Each day's README has a "Catch up" section that explains how. To see where you are across the days, run `bash scripts/progress.sh` from the repo root.
 
 ## Getting help
 

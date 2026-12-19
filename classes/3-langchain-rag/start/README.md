@@ -39,5 +39,6 @@ Search the code for `TODO(lab3.` to find your work. Days 1 and 2 are complete he
 Gemini answers from `data/recordings/rag/`, keyed by a hash of the model id and the full
 prompt. A prompt with no recording is answered by the fake model, and the response
 says `"recording-miss: answered by fake model"`. `fake` uses `FakeDiagnosisLLM` only.
-`gemini` makes live calls (timeout 20 s, at most 512 output tokens, one retry): that is
-the "Go live" step, and it needs `FIELDASSIST_GOOGLE_API_KEY`.
+`gemini` makes live calls (timeout 20 s, at most 1024 output tokens, one retry, at most
+$0.50 per run): that is the "Try it live" step at the end of the day, and it needs the key
+the trainer gives you in `FIELDASSIST_GOOGLE_API_KEY`, in `.env` only.

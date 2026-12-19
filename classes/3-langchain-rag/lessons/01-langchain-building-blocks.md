@@ -19,7 +19,7 @@ In LangChain every chat model extends `BaseChatModel`. `ChatGoogleGenerativeAI` 
 | --- | --- | --- | --- |
 | `recorded` (the default) | `RecordedChatModel` | real Gemini answers, recorded once and replayed from `data/recordings/rag/` | free |
 | `fake` | `FakeDiagnosisLLM` | a deterministic stand-in that copies sentences from the sources | free |
-| `gemini` | `GeminiChatModel` | live `gemini-3.5-flash-lite`, with a 20 s timeout, at most 512 output tokens and one retry | money |
+| `gemini` | `GeminiChatModel` | live `gemini-3.5-flash-lite`, with a 20 s timeout, at most 1024 output tokens and one retry | money (about $0.001 an answer) |
 
 All three are `BaseChatModel`s, so the chains you write never change between modes. Lesson 3.3 explains how a **recording** works.
 

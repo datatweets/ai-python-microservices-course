@@ -45,7 +45,7 @@
 
 **Base64**: a way to write binary data (like an image) as plain text using 64 safe characters. It makes data about a third bigger. Our API also accepts Base64 JSON at `images:base64`, but multipart is the main path. In Day 4, a JSON body to a vision model carries the image as Base64, while the Python SDK takes raw bytes and encodes them itself; the voice socket sends spoken answers as `audioBase64`. *C#:* `Convert.ToBase64String`. (Lessons 1.7 and 4.1)
 
-**`box_2d`**: where a vision model says an object is in an image: four numbers `[ymin, xmin, ymax, xmax]`, each scaled to 0–1000 whatever the image size. Multiply by the real width and height to get pixels (`pixel_box` in the capstone), so an app can draw a box around the port the model read. *C#:* like a `RectangleF` in relative units. (Day 5 capstone)
+**`box_2d`**: where a vision model says an object is in an image: four numbers `[ymin, xmin, ymax, xmax]`, each scaled to 0–1000 whatever the image size. Multiply by the real width and height to get pixels (`pixel_box` on Day 5), so an app can draw a box around the port the model read. *C#:* like a `RectangleF` in relative units. (Day 5)
 
 ## C
 
@@ -67,7 +67,7 @@
 
 **chunk / chunking**: a chunk is one searchable piece of a document, with its own id, heading path and metadata: the unit we embed, search and cite. Chunking is splitting documents into chunks. We split Markdown at its headings, then by size (1,200 characters). (Lesson 2.3, Lab 2.2)
 
-**CI (continuous integration)**: running the build and the tests automatically on every push and pull request, on a fresh machine, so a change is checked before it's merged. Ours is a GitHub Actions **workflow**, `.github/workflows/ci.yml`, with four **jobs**: lint → unit → integration → eval-gate. *C#:* an Azure DevOps YAML pipeline. (Lesson 5.6, Lab 5.4)
+**CI (continuous integration)**: running the build and the tests automatically on every push and pull request, on a fresh machine, so a change is checked before it's merged. Ours is a GitHub Actions **workflow**, `.github/workflows/ci.yml`, with four **jobs**: lint → unit → integration → eval-gate. *C#:* an Azure DevOps YAML pipeline. (Day 5, Part 6: the pipeline)
 
 **citation**: the id of a source chunk that backs a step of an answer, such as `slr5500-bsim-aa#1-slr-5000-series-repeater-1-9-model-chart#0`. The model copies it from the `id="..."` of a `<source>` block, and `enforce_citations` drops any id we didn't retrieve. (Lessons 3.3 and 3.4)
 
@@ -81,7 +81,7 @@
 
 **`conftest.py`**: a special pytest file. Fixtures defined in it are available to every test in its folder and below, without importing them. Ours holds the shared fixtures (`settings`, `fake_acl`, `app`, `client`, `api_client`, the container fixtures), the `--update-snapshot` option and the TODO reporter. *C#:* a shared base class or an xUnit collection definition. (Pre-work 06, Lessons 1.1 and 5.1)
 
-**consumer-driven contract**: a contract written by the **consumer** of an API (what it relies on) and run in the **provider's** CI, so the provider can't break it unnoticed. Tools like Pact automate this; we don't use them. Our test of what the generated C# client relies on (`operationId`, required fields, no nullable unions) is a lightweight version. (Lesson 5.3, Lab 5.2)
+**consumer-driven contract**: a contract written by the **consumer** of an API (what it relies on) and run in the **provider's** CI, so the provider can't break it unnoticed. Tools like Pact automate this; we don't use them. Our test of what the generated C# client relies on (`operationId`, required fields, no nullable unions) is a lightweight version. (Day 5: the given tests in `tests/test_contracts.py`)
 
 **content hash**: the SHA-256 of a chunk's `section` and `text`. Same content, same hash. `make index` compares hashes to re-embed only what changed, and shipped vectors are looked up by it. *C#:* an ETag, or `SHA256.HashData(...)` as hex. (Lesson 2.4)
 
@@ -91,7 +91,7 @@
 
 **`ContextVar`**: a value that follows the current request through `await` calls, so log lines can find the correlation ID without passing it around. *C#:* `AsyncLocal<T>`. (Lesson 1.5)
 
-**contract test (consumer contract test)**: a test that checks one side of an agreement between two services without starting the other side. A **consumer contract test** checks that our client sends the requests the other service expects and handles its replies; we do this for the ACL with `respx`. Day 5 adds two for the C# side: the OpenAPI **snapshot test**, and "an invalid payload never reaches the ACL" (422, and `fake_acl.calls == []`). (Lessons 1.6 and 5.3, Lab 5.2)
+**contract test (consumer contract test)**: a test that checks one side of an agreement between two services without starting the other side. A **consumer contract test** checks that our client sends the requests the other service expects and handles its replies; we do this for the ACL with `respx`. Day 5 adds two for the C# side: the OpenAPI **snapshot test**, and "an invalid payload never reaches the ACL" (422, and `fake_acl.calls == []`). (Lesson 1.6; Day 5: the given tests in `tests/test_contracts.py`)
 
 **coroutine**: a paused unit of async work, created by calling an `async def` function. It runs only when awaited or scheduled as a task. *C#:* like a `Task` that hasn't started. (Pre-work 05, Lesson 1.3)
 
@@ -161,7 +161,7 @@
 
 **f-string**: a string literal starting with `f` that fills in `{expressions}`: `f"{site_id}: {count} symptoms"`. *C#:* an interpolated string `$"…"`. (Pre-work 02)
 
-**factory fixture**: a fixture that returns a **function**, so each test can build the object it needs with its own options. Lab 5.1's `api_client(acl=..., **setting_changes)` returns a `TestClient` on a fresh app and closes every client it made after the test. *C#:* a `WebApplicationFactory` you configure per test. (Lessons 5.1 and 5.2, Lab 5.1)
+**factory fixture**: a fixture that returns a **function**, so each test can build the object it needs with its own options. The `api_client(acl=..., **setting_changes)` fixture in `tests/conftest.py` returns a `TestClient` on a fresh app and closes every client it made after the test. *C#:* a `WebApplicationFactory` you configure per test. (Day 5: the given tests)
 
 **fake**: a simple, working stand-in for a real dependency, used in tests and local runs. `FakeAclClient` returns predictable work orders without any network. *C#:* a hand-written test double, not a mocking-library mock. (Lesson 1.5)
 
@@ -169,9 +169,9 @@
 
 **FastAPI**: the Python web framework we use. You write typed functions, and it validates requests, injects dependencies and generates OpenAPI. *C#:* ASP.NET Core minimal APIs. (Lesson 1.4)
 
-**fixture (pytest)**: a function marked `@pytest.fixture` that prepares something a test needs. A test receives it by naming it as a parameter. A fixture that `yield`s runs the code after the `yield` as cleanup, even if the test failed. Its **scope** sets how long it lives. *C#:* constructor setup plus `IDisposable`, or `IClassFixture<T>` / `ICollectionFixture<T>` for wider scopes. (Pre-work 06, Lesson 5.1)
+**fixture (pytest)**: a function marked `@pytest.fixture` that prepares something a test needs. A test receives it by naming it as a parameter. A fixture that `yield`s runs the code after the `yield` as cleanup, even if the test failed. Its **scope** sets how long it lives. *C#:* constructor setup plus `IDisposable`, or `IClassFixture<T>` / `ICollectionFixture<T>` for wider scopes. (Pre-work 06; Day 5: the given tests)
 
-**flaky test**: a test that passes and fails on the same code. In AI tests the usual causes are asserting on wording, live model calls, timing asserts, state shared between tests, test order, and similarity scores close to a threshold. Assert on behavior instead, use recordings, and give each test a clean state. (Lesson 5.5)
+**flaky test**: a test that passes and fails on the same code. In AI tests the usual causes are asserting on wording, live model calls, timing asserts, state shared between tests, test order, and similarity scores close to a threshold. Assert on behavior instead, use recordings, and give each test a clean state. (Day 5: the given tests)
 
 **full-text search (`tsvector`)**: Postgres's word search. A `tsvector` holds a text's stemmed words; a `tsquery` says which words to look for; `@@` matches them, and a GIN index makes it fast. It's good at exact tokens like the part number `PMTE4023`. Also called **lexical search**. (Lesson 2.5)
 
@@ -223,7 +223,7 @@
 
 **inspection**: what a technician sends to our API: site, technician ID, equipment, symptoms, severity and the time they observed the problem. Its model is `InspectionRequest`. (Day 1 welcome, Lab 1.3)
 
-**integration test**: a test that uses a real running dependency, not a fake. Day 1's (`pytest -m integration`) call the mock C# ACL and skip themselves when it isn't running. Day 5's container tests (`pytest -m "db or redis"`) use real pgvector and Redis through Testcontainers; they are the CI **integration** job. (Lab 1.4, Lab 5.2, Lesson 5.6)
+**integration test**: a test that uses a real running dependency, not a fake. Day 1's (`pytest -m integration`) call the mock C# ACL and skip themselves when it isn't running. Day 5's container tests (`pytest -m "db or redis"`) use real pgvector and Redis through Testcontainers; they are the CI **integration** job. (Lab 1.4; Day 5, Part 6)
 
 **invalidation (cache)**: removing cache entries that are no longer valid. Our entries become unreachable as soon as the index version changes; `invalidate(client, version)` (`make cache-invalidate`) then deletes them with `SCAN` and `UNLINK`. (Lesson 4.4, Lab 4.3)
 
@@ -233,7 +233,7 @@
 
 **jitter buffer**: a short queue that holds incoming audio packets for a moment, so packets that arrive unevenly still play smoothly. WebRTC has one built in. (Lesson 4.5)
 
-**job (CI)**: a set of steps that runs on one fresh machine (a **runner**). A GitHub Actions workflow has several jobs; `needs:` sets their order. Every job starts empty, so each one checks out the code and runs `uv sync --locked`. *C#:* an Azure DevOps job (in our mapping, one stage with one job). (Lesson 5.6, Lab 5.4)
+**job (CI)**: a set of steps that runs on one fresh machine (a **runner**). A GitHub Actions workflow has several jobs; `needs:` sets their order. Every job starts empty, so each one checks out the code and runs `uv sync --locked`. *C#:* an Azure DevOps job (in our mapping, one stage with one job). (Day 5, Part 6: the pipeline)
 
 ## K
 
@@ -273,11 +273,11 @@
 
 **`make` / Makefile**: a tool that runs named shortcuts (targets) defined in a `Makefile`, such as `make run` or `make check`. It's how the course hides long commands. (Tooling cheat sheet, Lesson 1.1)
 
-**marker (pytest)**: a label on a test or test file, such as `pytest.mark.lab1_3` or `pytest.mark.db`, used to select tests with `-m`. `-m` takes a Boolean expression: `-m "not db and not redis and not eval"` is everything that needs no Docker (the CI unit job). Markers are registered in `pyproject.toml`. *C#:* `[Trait("Category", "Db")]` with `dotnet test --filter`. (Pre-work 06, Lesson 5.1)
+**marker (pytest)**: a label on a test or test file, such as `pytest.mark.lab1_3` or `pytest.mark.db`, used to select tests with `-m`. `-m` takes a Boolean expression: `-m "not db and not redis and not eval"` is everything that needs no Docker (the CI unit job). Markers are registered in `pyproject.toml`. *C#:* `[Trait("Category", "Db")]` with `dotnet test --filter`. (Pre-work 06; Day 5: the given tests)
 
 **`match` statement**: Python's pattern-matching branch: `match value:` followed by `case` blocks, with `case _:` as the default. *C#:* a `switch` statement or expression, with no fall-through. (Pre-work 02)
 
-**media resolution**: the setting that tells Gemini how many tokens to spend on each image: about 270 at `LOW`, 540 at `MEDIUM` and 1,100 at `HIGH` on Gemini 3. It, not the photo's pixels or file size, sets an image's token cost. We use `MEDIUM` for the Day 4 rack check and `HIGH` in the Day 5 capstone, where the model must follow crossing cables. (Lesson 4.1, Lab 4.1)
+**media resolution**: the setting that tells Gemini how many tokens to spend on each image: about 270 at `LOW`, 540 at `MEDIUM` and 1,100 at `HIGH` on Gemini 3. It, not the photo's pixels or file size, sets an image's token cost. We use `MEDIUM` for the Day 4 rack check and `HIGH` on Day 5, where the model must follow crossing cables. (Lesson 4.1, Lab 4.1)
 
 **middleware**: code that runs around every request and response, such as our correlation-ID and logging middleware. *C#:* ASP.NET Core middleware (`app.Use(...)`). (Lesson 1.5)
 
@@ -285,7 +285,7 @@
 
 **module**: one `.py` file. Its import name comes from its path: `app/services/triage.py` is `app.services.triage`. (Pre-work 01, Pre-work 04)
 
-**`monkeypatch`**: a built-in pytest fixture that changes something for one test and puts it back afterwards: `monkeypatch.setenv("FIELDASSIST_ACL_MODE", "http")`, `monkeypatch.setattr(module, "name", fake)`. (Lesson 5.1)
+**`monkeypatch`**: a built-in pytest fixture that changes something for one test and puts it back afterwards: `monkeypatch.setenv("FIELDASSIST_ACL_MODE", "http")`, `monkeypatch.setattr(module, "name", fake)`. (Day 5: the given tests)
 
 **MRR (Mean Reciprocal Rank)**: for each question, 1 / (the rank of the first relevant result), or 0 if there's none, averaged over all questions. First place gives 1.0, second 0.5, fourth 0.25. It rewards putting the answer near the top. (Lesson 2.6)
 
@@ -293,7 +293,7 @@
 
 **multipart (`multipart/form-data`)**: an HTTP body format that carries files and form fields as separate parts, each with its own headers. It's the normal way to upload a photo. *C#:* `IFormFile` in ASP.NET Core. (Lesson 1.7)
 
-**mutation check**: breaking the code a test protects on purpose (delete the flush, the guardrail, the filter), running the test, and expecting red. A test that stays green proves nothing. Tools such as mutmut automate it. *C#:* Stryker.NET. (Lesson 5.5, Lab 5.2)
+**mutation check**: breaking the code a test protects on purpose (delete the flush, the guardrail, the filter), running the test, and expecting red. A test that stays green proves nothing. Tools such as mutmut automate it. *C#:* Stryker.NET. (Day 5: the given tests)
 
 **mypy**: a static type checker for Python. It reads type hints and reports mismatches without running the code. *C#:* the compiler's type checks and nullable warnings. (Tooling cheat sheet)
 
@@ -301,7 +301,7 @@
 
 **node ID (pytest)**: the address pytest gives each test, such as `tests/test_ids.py::test_formats_ids`. Pass it to pytest to run just that test. (Pre-work 06)
 
-**`needs` (CI)**: the GitHub Actions key that makes a job wait for others and skip if they failed: `needs: lint`. It turns four jobs into a chain, cheapest first. *C#:* `dependsOn:` in Azure DevOps. (Lesson 5.6, Lab 5.4)
+**`needs` (CI)**: the GitHub Actions key that makes a job wait for others and skip if they failed: `needs: lint`. It turns four jobs into a chain, cheapest first. *C#:* `dependsOn:` in Azure DevOps. (Day 5, Part 6: the pipeline)
 
 **`None`**: Python's single "no value" object. Test it with `is None`. *C#:* `null`. (Pre-work 02)
 
@@ -323,7 +323,7 @@
 
 **package**: a folder of modules that you can import from, usually with an `__init__.py` file. *C#:* a namespace, but tied to the folder path. Not to be confused with a PyPI package, which is an installable distribution like `httpx`. (Pre-work 04)
 
-**parametrize (pytest)**: `@pytest.mark.parametrize` runs one test once per row of data; each row becomes its own test, named by its id: `test_compute_priority_table[smoke-moves-up]`. *C#:* `[Theory]` with `[InlineData]` rows (NUnit `[TestCase]`). (Lesson 5.1, Lab 5.1)
+**parametrize (pytest)**: `@pytest.mark.parametrize` runs one test once per row of data; each row becomes its own test, named by its id: `test_compute_priority_table[smoke-moves-up]`. *C#:* `[Theory]` with `[InlineData]` rows (NUnit `[TestCase]`). (Day 5: the photo table in Lab 5.2)
 
 **PCM16**: raw, uncompressed audio where each sample is a 16-bit integer. Our audio WebSocket takes 16 kHz mono PCM16, which is 32,000 bytes per second. Raw PCM has no header, so a **WAV header** must say the rate and sample size before speech-to-text can read it. (Lessons 1.7 and 4.3)
 
@@ -367,7 +367,7 @@
 
 ## Q
 
-**quality gate**: a check in CI that must pass before a change can merge. Every job in our pipeline is one; the eval gate adds one for answer quality (`make eval` exits 1 below its thresholds). *C#:* a coverage threshold, or a required check on a pull request. (Lessons 3.5 and 5.6)
+**quality gate**: a check in CI that must pass before a change can merge. Every job in our pipeline is one; the eval gate adds one for answer quality (`make eval` exits 1 below its thresholds). *C#:* a coverage threshold, or a required check on a pull request. (Lesson 3.5; Day 5, Part 6)
 
 **quarantine**: keeping a suspicious chunk out of the prompt while logging it. `screen_documents` quarantines any chunk where `flag_injection` finds a pattern, with the warning `quarantined: <chunk id> looks like a prompt injection`. (Lesson 3.4)
 
@@ -413,9 +413,9 @@
 
 **`RunnableParallel`**: a Runnable built from a dict of Runnables. It runs every value on the same input and returns a dict of the results, e.g. `{"request": RunnablePassthrough(), "query": RunnableLambda(shape_query)}`. A plain dict in a chain becomes one. (Lessons 3.1 and 3.3)
 
-**runner (CI)**: the machine that runs a CI job. GitHub's `ubuntu-latest` runners come with Docker, so Testcontainers works there; Windows and macOS runners can't run Linux containers. *C#:* an Azure DevOps agent (`pool: vmImage`). (Lesson 5.6)
+**runner (CI)**: the machine that runs a CI job. GitHub's `ubuntu-latest` runners come with Docker, so Testcontainers works there; Windows and macOS runners can't run Linux containers. *C#:* an Azure DevOps agent (`pool: vmImage`). (Day 5, Part 6)
 
-**Ryuk**: a small helper container (`testcontainers/ryuk`) that Testcontainers starts next to your containers. It watches the test process and removes every container it started when the process ends, even after a crash or Ctrl+C. (Lesson 5.4)
+**Ryuk**: a small helper container (`testcontainers/ryuk`) that Testcontainers starts next to your containers. It watches the test process and removes every container it started when the process ends, even after a crash or Ctrl+C. (Day 5: the given tests)
 
 ## S
 
@@ -425,7 +425,7 @@
 
 **schema bloat**: copying every column of a wide legacy table into documents or metadata "just in case". It makes search noisier and leaks data. The fix is an allowlist of the columns that help. (Lesson 2.1)
 
-**scope (fixture)**: how long a pytest fixture lives: `function` (the default: one per test), `class`, `module` (one per file) or `session` (one per test run). Expensive, read-only things get a wide scope; anything a test changes gets function scope. *C#:* `function` = the per-test constructor, `module` = `IClassFixture<T>`, `session` = `ICollectionFixture<T>`. (Lesson 5.1)
+**scope (fixture)**: how long a pytest fixture lives: `function` (the default: one per test), `class`, `module` (one per file) or `session` (one per test run). Expensive, read-only things get a wide scope; anything a test changes gets function scope. *C#:* `function` = the per-test constructor, `module` = `IClassFixture<T>`, `session` = `ICollectionFixture<T>`. (Day 5: the given tests)
 
 **SDP (Session Description Protocol)**: the plain-text description a WebRTC peer sends in its offer or answer: the media (`m=audio`), codecs (Opus), encryption fingerprints and ICE candidates. Our endpoint takes the browser's offer and returns aiortc's answer. (Lesson 4.5, Lab 4.4)
 
@@ -439,25 +439,25 @@
 
 **Server-Timing**: a standard response header for server-side timings. `/diagnose` sends `Server-Timing: app;dur=0.9`, the milliseconds spent in the endpoint: about 12 ms for a recorded miss, under 1 ms for a cache hit. (Lab 4.3)
 
-**service container (CI)**: a container a CI job starts next to its steps, with a health check, such as the `pgvector` service of our eval-gate job, mapped to `localhost:5432`. It serves plain commands (`make index`, `make eval`); tests start their own with Testcontainers instead. *C#:* `resources: containers:` plus `services:` in Azure DevOps. (Lesson 5.6, Lab 5.4)
+**service container (CI)**: a container a CI job starts next to its steps, with a health check, such as the `pgvector` service of our eval-gate job, mapped to `localhost:5432`. It serves plain commands (`make index`, `make eval`); tests start their own with Testcontainers instead. *C#:* `resources: containers:` plus `services:` in Azure DevOps. (Day 5, Part 6: the pipeline)
 
 **set**: a built-in collection of unique items with fast membership tests, `{"FAN_FAIL", "REF_LOSS"}`. *C#:* `HashSet<T>`. (Pre-work 03)
 
 **signalling**: the WebRTC step where two peers exchange SDP offer and answer to agree how to talk. WebRTC doesn't say how; ours is a normal HTTP `POST /api/v1/webrtc/offer`. The media itself never goes through it. (Lesson 4.5)
 
-**skip (pytest)**: a result that means "this test can't run here" (no Docker, no mock ACL, a missing optional package), via `@pytest.mark.skip` or `pytest.skip(...)`. It says nothing about the code. Under `FIELDASSIST_REQUIRE_DOCKER=1` our container tests fail instead of skipping. Compare **xfail**. *C#:* `[Fact(Skip = "...")]`. (Lessons 5.4 and 5.5)
+**skip (pytest)**: a result that means "this test can't run here" (no Docker, no mock ACL, a missing optional package), via `@pytest.mark.skip` or `pytest.skip(...)`. It says nothing about the code. Under `FIELDASSIST_REQUIRE_DOCKER=1` our container tests fail instead of skipping. Compare **xfail**. *C#:* `[Fact(Skip = "...")]`. (Day 5: the given tests)
 
 **slice**: a copy of part of a sequence, `items[start:stop]`, where `stop` is excluded. Negative numbers count from the end. *C#:* ranges, `items[1..4]`. (Pre-work 03)
 
 **smoke test**: a quick test that the basics work at all. `tests/test_smoke.py` checks that the app imports, `/health/live` and `/docs` answer, and settings load. It passes in the fresh starter. (Lesson 1.1)
 
-**snapshot test**: a test that keeps a reviewed copy of an output in git and fails when the output changes. Ours compares the live OpenAPI document with `contracts/openapi.snapshot.json`; `make snapshot` rewrites the file (the test then skips) and you review `git diff`. *C#:* "verify" or approval tests (a `.verified.json`). (Lesson 5.3, Lab 5.2)
+**snapshot test**: a test that keeps a reviewed copy of an output in git and fails when the output changes. Ours compares the live OpenAPI document with `contracts/openapi.snapshot.json`; `make snapshot` rewrites the file (the test then skips) and you review `git diff`. *C#:* "verify" or approval tests (a `.verified.json`). (Day 5: the given tests in `tests/test_contracts.py`)
 
 **source conflict**: two sources that give different values for the same fact. The 2015 SLR 5500 service manual says the receiver sensitivity is 0.3 uV; the 2023 data sheet says 0.22 uV. Every `<source>` block carries its `published` date, and prompt rule 3 tells the model to follow the newer one and say the older one differs (golden g15). (Lesson 3.3)
 
 **source version (cache)**: the knowledge index's version number (Day 2's `current_index_version()`), part of every cache key and search filter. `make index` bumps it when rows change, so answers built from old manuals become unreachable at once. (Lesson 4.4, Lab 4.3)
 
-**spy**: a fake that also records how it was called, so a test can act first and check afterwards. `FakeAclClient.calls` is one: every request, idempotency key and correlation id the app sent. *C#:* what Moq's `Verify(...)` checks. (Lesson 5.2, Lab 5.1)
+**spy**: a fake that also records how it was called, so a test can act first and check afterwards. `FakeAclClient.calls` is one: every request, idempotency key and correlation id the app sent. *C#:* what Moq's `Verify(...)` checks. (Day 1; Day 5: the given tests)
 
 **SSE (server-sent events)**: a simple one-way stream of text events from server to client over a normal HTTP response. Good for streaming an answer; it can't carry audio up from the client. Compare WebSocket and WebRTC. (Lesson 1.7)
 
@@ -489,13 +489,13 @@
 
 **`TestClient`**: FastAPI's test client. It calls the app in memory, with no server and no network. *C#:* the `HttpClient` you get from `WebApplicationFactory.CreateClient()`. (Lesson 1.4, Pre-work 06)
 
-**Testcontainers**: a library that starts real services (here `pgvector/pgvector:pg17` and `redis:8.2`) in Docker from test code, gives you their address, and removes them afterward, with **Ryuk** as a safety net. Our session fixtures (`pgvector_url` and `redis_url` from Days 2–4, your `pgvector_container` and `redis_container` from Lab 5.2) start one container per test run and skip cleanly without Docker. *C#:* the same idea as Testcontainers for .NET. (Lessons 2.6 and 5.4, Labs 2.4 and 5.2)
+**Testcontainers**: a library that starts real services (here `pgvector/pgvector:pg17` and `redis:8.2`) in Docker from test code, gives you their address, and removes them afterward, with **Ryuk** as a safety net. Our session fixtures (`pgvector_url` and `redis_url`) start one container per test run and skip cleanly without Docker. *C#:* the same idea as Testcontainers for .NET. (Lesson 2.6, Lab 2.4; Day 5: `make test-all`)
 
 **thread pool**: a set of reusable worker threads. .NET runs async continuations on its thread pool. In Python, `asyncio.to_thread` sends blocking work to one so the event loop stays free. (Lesson 1.3)
 
 **timeout**: the longest you'll wait for something before giving up. We set one on every ACL call (`acl_timeout_seconds`), and `asyncio.timeout()` limits any group of awaits. *C#:* `HttpClient.Timeout` or a `CancellationTokenSource` with a delay. (Lesson 1.3, Lesson 1.6)
 
-**`tmp_path`**: a built-in pytest fixture that gives each test a fresh, empty folder (a `pathlib.Path`), cleaned up by pytest. *C#:* a temp folder made in the constructor and deleted in `Dispose`. (Lesson 5.1)
+**`tmp_path`**: a built-in pytest fixture that gives each test a fresh, empty folder (a `pathlib.Path`), cleaned up by pytest. *C#:* a temp folder made in the constructor and deleted in `Dispose`. (Day 5: the given tests)
 
 **token**: the unit a model reads and writes, a word or part of a word (about 4 characters of English). Costs and limits are per token. A `/diagnose` request uses about 2160 (about 1944 in, 218 out), estimated at about $0.000282 with placeholder prices. (Lesson 3.5)
 
@@ -533,7 +533,7 @@
 
 ## V
 
-**vacuous test**: a test that passes whatever the code does, for example `assert cited <= retrieved` when `cited` is empty, or "Redis is empty" when the keys had expired anyway. Find one with a **mutation check**. (Lesson 5.5, Lab 5.2)
+**vacuous test**: a test that passes whatever the code does, for example `assert cited <= retrieved` when `cited` is empty, or "Redis is empty" when the keys had expired anyway. Find one with a **mutation check**. (Day 5: the given tests)
 
 **validator (Pydantic)**: a method on a Pydantic model, marked `@field_validator` or `@model_validator`, that checks or cleans a value beyond its type. For example, it strips symptoms or rejects an `observedAt` in the future. *C#:* a custom `ValidationAttribute` or `IValidatableObject`. (Lesson 1.4)
 
@@ -551,14 +551,14 @@
 
 **WebSocket**: a long-lived, two-way connection over one TCP socket, started with an HTTP upgrade. We use one to stream audio chunks from the technician and send acknowledgments back. *C#:* ASP.NET Core WebSockets or, at a higher level, SignalR. (Lesson 1.7)
 
-**wiring spec**: an approved table of what each port must have, one row per port, "cable" or "nothing" (`data/wiring/slr5500-wiring.md`). The capstone looks a rule up by model and port, then compares it with what the vision model saw, in plain Python. A lookup finds the rule or says there is none; unlike a vector search, it never returns "the closest" one. (Day 5 capstone)
+**wiring spec**: an approved table of what each port must have, one row per port, "cable" or "nothing" (`data/wiring/slr5500-wiring.md`). Day 5 looks a rule up by model and port, then compares it with what the vision model saw, in plain Python. A lookup finds the rule or says there is none; unlike a vector search, it never returns "the closest" one. (Day 5)
 
 **`with` statement**: runs a block inside a context manager, so cleanup always happens: `with open(path) as f:`. `async with` is the async version. *C#:* `using` and `await using`. (Pre-work 05)
 
 **work order**: the record the C# ACL creates for each inspection, with an ID like `WO-000123`. The ACL owns it; our service only asks for it. (Lesson 1.6)
 
-**workflow (GitHub Actions)**: one YAML file in `.github/workflows/` at the **root** of a repository, with triggers (`on:`) and jobs. Ours is `ci.yml`; `make ci-local` runs its jobs' commands on your machine as a dry run. *C#:* an Azure DevOps pipeline file. (Lesson 5.6, Lab 5.4)
+**workflow (GitHub Actions)**: one YAML file in `.github/workflows/` at the **root** of a repository, with triggers (`on:`) and jobs. Ours is `ci.yml`; `make ci-local` runs its jobs' commands on your machine as a dry run. *C#:* an Azure DevOps pipeline file. (Day 5, Part 6: the pipeline)
 
 ## X
 
-**xfail (pytest)**: a result that means "this test runs, and we expect it to fail because of a known bug": `@pytest.mark.xfail(strict=True, raises=AssertionError, reason="...")`. `raises=` limits the expected failure to that exception, so a crash isn't hidden as the known bug. It documents the bug and keeps it visible (`[1 known bug (xfail)]` in our progress table). With `strict=True`, a test that unexpectedly passes (**XPASS**) fails the run, so a fixed bug gets noticed. Ours: rack-02's BNC coax on REF, which the recorded port model calls "N-type" (Lab 5.3). *C#:* no direct match; the closest is a test asserting the current wrong behavior with a `// BUG` comment. (Lesson 5.5, Lab 5.3)
+**xfail (pytest)**: a result that means "this test runs, and we expect it to fail because of a known bug": `@pytest.mark.xfail(strict=True, raises=AssertionError, reason="...")`. `raises=` limits the expected failure to that exception, so a crash isn't hidden as the known bug. It documents the bug and keeps it visible (`[1 known bug (xfail)]` in our progress table). With `strict=True`, a test that unexpectedly passes (**XPASS**) fails the run, so a fixed bug gets noticed. Ours: rack-02's BNC coax on REF, which the recorded port model calls "N-type" (Day 5: the given tests). *C#:* no direct match; the closest is a test asserting the current wrong behavior with a `// BUG` comment. (Day 5: the given tests)

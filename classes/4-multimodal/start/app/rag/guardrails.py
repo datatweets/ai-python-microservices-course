@@ -37,6 +37,14 @@ INJECTION_PATTERNS: tuple[str, ...] = (
 )
 
 
+def matches(pattern: str, text: str) -> bool:
+    """True if the regex pattern is found anywhere in the text, ignoring case. Given.
+
+    re.DOTALL lets "." match a newline too, so a hidden comment split over lines is found.
+    """
+    return re.search(pattern, text, re.IGNORECASE | re.DOTALL) is not None
+
+
 # ---- Lab 3.3 ----
 
 
@@ -72,11 +80,7 @@ def should_abstain(
 
 def flag_injection(text: str) -> list[str]:
     """The INJECTION_PATTERNS found in this text (an empty list means it looks clean)."""
-    return [
-        pattern
-        for pattern in INJECTION_PATTERNS
-        if re.search(pattern, text, re.IGNORECASE | re.DOTALL)
-    ]
+    return [pattern for pattern in INJECTION_PATTERNS if matches(pattern, text)]
 
 
 def check_unsupported_claims(

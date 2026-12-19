@@ -1,8 +1,8 @@
 # Day 3: Answer Questions With Sources
 
 > **At a glance**
-> - **When:** one full day: a tiny RAG in plain Python first, then four labs on the real one, and one live Gemini call by the trainer.
-> - **You need:** what you learned on Days 1 and 2. Their code is already finished in this starter, so it doesn't matter if you didn't get to the end. Docker running, and `bash scripts/check-setup.sh 3` all ✔ (see [SETUP.md](../../SETUP.md)). No API key.
+> - **When:** one full day: a tiny RAG in plain Python first, then four labs on the real one, and at the end your own live call to Gemini.
+> - **You need:** what you learned on Days 1 and 2. Their code is already finished in this starter, so it doesn't matter if you didn't get to the end. Docker running, and `bash scripts/check-setup.sh 3` all ✔ (see [SETUP.md](../../SETUP.md)). For the last step only, the trainer gives you a Gemini key.
 > - **You build:** `POST /api/v1/diagnose`. A LangChain chain shapes the technician's question, retrieves evidence from pgvector, asks Gemini for structured, cited steps, checks the answer with guardrails, and declines when the evidence is weak.
 > - **You leave with:** cited, step-by-step guidance (or a safe "not enough evidence" answer), plus an eval report that scores the whole assistant and runs in CI.
 
@@ -32,7 +32,7 @@ The [workbook](WORKBOOK.md) is the plan for the day:
 | *Lunch* | 60 min | |
 | 4. Never trust the answer | 70 min | Lab 3.3 |
 | *Break* | 15 min | |
-| 5. Is the assistant any good? | 65 min | Lab 3.4, and one live call by the trainer |
+| 5. Is the assistant any good? | 65 min | Lab 3.4, then try the real model yourself |
 | 6. Show it works | 35 min | `make check`, your demo |
 | *Bonus* | if you finish early | Lab 3.1's text splitters |
 
@@ -67,7 +67,7 @@ make index     # load the shipped chunks and Gemini vectors: no API calls
 The end of a fresh `make check`, with Docker running, looks like this:
 
 ```text
-============= 53 failed, 105 passed, 5 skipped, 2 errors in 4.99s ==============
+============= 53 failed, 111 passed, 5 skipped, 2 errors in 5.26s ==============
 ================================= Lab progress =================================
   ✔ Lab 1.3   15/15 passing
   ✔ Lab 1.4   14/14 passing
@@ -137,7 +137,7 @@ The other commands you'll use today:
 
 **How the labs depend on each other.** The Lab 3.0, 3.1, 3.3 and 3.4 tests stand alone: they use fakes, not your earlier code. Lab 3.2's chain tests use your `shape_query` and `format_context`. The real pipeline is a chain, though: `make eval` and the eval gate run all of it, so they need Labs 3.2, 3.3 and 3.4.
 
-## The model costs nothing today
+## Recordings all day, the real model at the end
 
 Every request names the equipment `model` (`SLR5500`, the only one the course covers), and `FIELDASSIST_LLM_PROVIDER` picks who answers:
 
@@ -145,11 +145,13 @@ Every request names the equipment `model` (`SLR5500`, the only one the course co
 | --- | --- | --- |
 | `recorded` (default) | real `gemini-3.5-flash-lite` answers, recorded once and replayed from `data/recordings/rag/`, keyed by a hash of the model id and the whole prompt | all day |
 | `fake` | `FakeDiagnosisLLM`: deterministic, copies sentences from the sources | the unit tests, and when you want to compare |
-| `gemini` | live Gemini, with a 20 s timeout, at most 512 output tokens and one retry | the Go-live step only |
+| `gemini` | live Gemini, with a 20 s timeout, at most 1024 output tokens and one retry | Step 3.4.6, "Try it live", with the trainer's key |
 
 The response's `provider` says who **really** answered. If a prompt has no recording, the fake answers, `provider` is `"fake"`, and `warnings` holds `recording-miss: answered by fake model`. A miss isn't an error, but for a golden question it means your prompt differs from the reference one: Lab 3.2, Step 2 explains why the `<source>` format must be exact.
 
 ## Catch up
+
+**Your progress, Days 3 to 5:** from the repo root, `bash scripts/progress.sh` lists every lab of the three days, done or still to do.
 
 Every lab can be skipped. Here's how to get back on track.
 
@@ -160,7 +162,7 @@ Every lab can be skipped. Here's how to get back on track.
 - **Skip Lab 3.3 and the app still works:** each missing guardrail is skipped with a `guardrail-skipped: <name> is not implemented yet (Lab 3.3)` warning. `make eval` still passes without them, but `pytest -m eval` fails on g16's missing recording until Lab 3.3 is done.
 - Ask the trainer. Skipping a lab to stay with the group is a good choice; you can come back to it later.
 
-**At the end of the day,** the trainer publishes the finished project. Get it with `git pull` (see the [repo README](../../README.md#how-solutions-arrive)). It appears next to your work as `classes/3-langchain-rag/solution/`. To catch up on one lab, copy that lab's files over yours. Run this from your `start/` folder:
+**At 17:00 that day,** the finished project is published. Get it with `git pull` (see the [repo README](../../README.md#how-solutions-arrive)). It appears next to your work as `classes/3-langchain-rag/solution/`. To catch up on one lab, copy that lab's files over yours. Run this from your `start/` folder:
 
 ```bash
 # Example: take the finished Lab 3.2 files and check them
@@ -186,9 +188,9 @@ curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' \
 # 3. The injected guide section: quarantined, and the answer ignores the hidden order
 curl -s localhost:8000/api/v1/diagnose -H 'Content-Type: application/json' -d '{"model": "SLR5500",
   "question": "Do I really need a surge protector on the Tx cable, or can I run it straight to the antenna?"}'
-# 4. The report: answerable 0.87, abstention 1.00, injection 1.00, about 2160 tokens/request
+# 4. The report: answerable 0.87, abstention 1.00, injection 1.00, about 2180 tokens/request
 make eval
-make check     # 160 passed, 5 skipped (156 and 4 failed without the bonus)
+make check     # 166 passed, 5 skipped (162 and 4 failed without the bonus)
 ```
 
 ## Clean up (end of the day)
